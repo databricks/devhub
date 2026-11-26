@@ -8,16 +8,20 @@ import {
   getLegendGroups,
   getMetricLayers,
   getModelShades,
+  getNewModels,
   getNiceMax,
   getParetoNames,
   getPricedModels,
   getProviderOrder,
   getQualityAxis,
+  getScatterNote,
   getSeriesLayers,
   getSpendAxis,
   getStackLayers,
   getTopModelPanels,
+  isNewThisWeek,
   LABEL_ALL_MAX,
+  NEW_LABEL_MAX,
 } from "../src/lib/ai-trends/compute";
 import { benchmarkData, industryData } from "../src/lib/ai-trends/data";
 import {
@@ -25,7 +29,12 @@ import {
   formatDataThrough,
   weekEnd,
 } from "../src/lib/ai-trends/format";
-import { placeLabels } from "../src/lib/ai-trends/label-placement";
+import {
+  placeLabels,
+  placeNewCallouts,
+  RINGED_LABEL_ANGLES,
+  RINGED_LABEL_CLEAR,
+} from "../src/lib/ai-trends/label-placement";
 import type { ShareGroup } from "../src/lib/ai-trends/schema";
 
 const { models } = benchmarkData;
@@ -696,6 +705,297 @@ describe("getLabeledNames", () => {
   });
 });
 
+describe("isNewThisWeek and getNewModels", () => {
+  const row = (
+    name: string,
+    quality: number,
+    cost: number,
+    published_through?: string,
+    added?: string,
+  ) => ({
+    ...makeModel(name, quality, cost),
+    ...(published_through ? { published_through } : {}),
+    ...(added ? { added } : {}),
+  });
+
+  test("a row is new only in the update that first publishes it", () => {
+    const neon = row("Neon (codex)", 91, 4, "2026-11-22", "2026-11-19");
+    expect(isNewThisWeek(neon, "2026-11-22")).toBe(true);
+    expect(isNewThisWeek(neon, "2026-11-29")).toBe(false);
+    expect(isNewThisWeek(row("Old (codex)", 90, 1), "2026-11-22")).toBe(false);
+  });
+
+  test("new shown points, highest quality first, with their run date", () => {
+    const pool = [
+      row("Old (codex)", 90, 1),
+      row("NewA (codex)", 85, 3, "2026-11-22", "2026-11-19"),
+      row("NewB (codex)", 92, 4, "2026-11-22", "2026-11-19"),
+      row("LastWeek (codex)", 93, 2, "2026-11-15", "2026-11-12"),
+    ];
+    expect(getNewModels(pool, pool, "2026-11-22")).toEqual({
+      names: ["NewB (codex)", "NewA (codex)"],
+      added: "2026-11-19",
+    });
+    expect(getNewModels(pool, pool, "2026-11-29")).toEqual({
+      names: [],
+      added: null,
+    });
+  });
+
+  test("the shown point counts when another harness row is the new one", () => {
+    const pool = [
+      row("New (claude code)", 88, 5, "2026-11-22", "2026-11-19"),
+      row("New (codex)", 91, 2),
+    ];
+    expect(getNewModels(pool, [pool[1]], "2026-11-22").names).toEqual([
+      "New (codex)",
+    ]);
+  });
+});
+
+describe("getScatterNote", () => {
+  const copy = {
+    note: "Base.",
+    note_filtered: "Filtered.",
+    note_new: "Points marked New were added in the {date} benchmark run.",
+    note_new_unlabeled: "New in the {date} benchmark run: {names}.",
+  };
+  const note = (all: boolean, newNames: string[], unlabeled: string[] | null) =>
+    getScatterNote(copy, {
+      all,
+      newNames,
+      unlabeled,
+      addedLabel: newNames.length ? "Nov 19, 2026" : null,
+    });
+
+  test("no new point, no sentence", () => {
+    expect(note(false, [], [])).toBe("Base.");
+  });
+
+  test("every new point named on the chart: the 'Points marked New' line", () => {
+    expect(note(false, ["A"], [])).toBe(
+      "Base. Points marked New were added in the Nov 19, 2026 benchmark run.",
+    );
+    expect(note(true, ["A"], [])).toBe(
+      "Filtered. Points marked New were added in the Nov 19, 2026 benchmark run.",
+    );
+  });
+
+  test("any new point without a name (or not placed yet): name them all", () => {
+    expect(
+      note(false, ["Gemini 4 Neon (codex)"], ["Gemini 4 Neon (codex)"]),
+    ).toBe(
+      "Base. New in the Nov 19, 2026 benchmark run: Gemini 4 Neon (codex).",
+    );
+    expect(note(false, ["A", "B", "C"], ["C"])).toBe(
+      "Base. New in the Nov 19, 2026 benchmark run: A, B, and C.",
+    );
+    expect(note(false, ["A", "B", "C", "D", "E"], ["E"])).toBe(
+      "Base. New in the Nov 19, 2026 benchmark run: A, B, C, and 2 more.",
+    );
+    expect(note(false, ["A", "B"], null)).toBe(
+      "Base. New in the Nov 19, 2026 benchmark run: A and B.",
+    );
+  });
+});
+
+describe("placeNewCallouts", () => {
+  const area = { left: 0, top: 0, right: 400, bottom: 300 };
+  const pt = (x: number, y: number, isNew = false, labeled = false) => ({
+    x,
+    y,
+    marker: 24,
+    isNew,
+    labeled,
+  });
+  const size = { fullWidth: () => 120, newWidth: 30, height: 16 };
+  const overlaps = (
+    a: { left: number; top: number; right: number; bottom: number },
+    b: { left: number; top: number; right: number; bottom: number },
+  ) =>
+    a.left < b.right &&
+    b.left < a.right &&
+    a.top < b.bottom &&
+    b.top < a.bottom;
+
+  test("leads away from the nearest neighbour and names the model", () => {
+    // Neighbour below-left, like Gemini 4 carbon under Neon.
+    const [c] = placeNewCallouts(
+      [pt(200, 100, true), pt(191, 116)],
+      [0, 1],
+      [],
+      area,
+      size,
+      { names: true, max: 3 },
+    );
+    expect(c.kind).toBe("callout");
+    if (c.kind !== "callout") return;
+    expect(c.leader.x1).toBeGreaterThan(200);
+    expect(c.text.align).toBe("left");
+    expect(
+      overlaps(c.box, { left: 177, top: 102, right: 205, bottom: 130 }),
+    ).toBe(false);
+  });
+
+  test("a new point with its own label gets a prefix, not a leader", () => {
+    const [c] = placeNewCallouts(
+      [pt(200, 100, true, true)],
+      [0],
+      [],
+      area,
+      size,
+      {
+        names: true,
+        max: 3,
+      },
+    );
+    expect(c.kind).toBe("prefix");
+  });
+
+  test("past the cap, or on phones, it falls back to 'New' only", () => {
+    const items = [pt(100, 60, true), pt(300, 200, true)];
+    const capped = placeNewCallouts(items, [0, 1], [], area, size, {
+      names: true,
+      max: 1,
+    });
+    expect(capped.map((c) => c.kind)).toEqual(["callout", "new-only"]);
+    const phone = placeNewCallouts(items, [0, 1], [], area, size, {
+      names: false,
+      max: 0,
+    });
+    expect(phone.map((c) => c.kind)).toEqual(["new-only", "new-only"]);
+  });
+
+  // Neon over carbon with Fable 5.2 above-right, as on the Nov 19 page.
+  const neonPair = (scale: number, marker: number) => {
+    const at = (x: number, y: number, isNew = false) => ({
+      x: x * scale,
+      y: y * scale,
+      marker,
+      isNew,
+      labeled: false,
+    });
+    return [at(983, 137, true), at(974, 152), at(1045, 119), at(893, 112)];
+  };
+  const own = (
+    items: ReturnType<typeof neonPair>,
+    c: ReturnType<typeof placeNewCallouts>[number],
+  ) => {
+    if (c.kind !== "callout" && c.kind !== "new-only") return false;
+    const edgeBox = (o: (typeof items)[number]) =>
+      Math.hypot(
+        Math.max(c.box.left - o.x, 0, o.x - c.box.right),
+        Math.max(c.box.top - o.y, 0, o.y - c.box.bottom),
+      ) -
+      o.marker / 2;
+    const edgeStart = (o: (typeof items)[number]) =>
+      Math.hypot(c.leader.x0 - o.x, c.leader.y0 - o.y) - o.marker / 2;
+    // The leader starts clearly nearer Neon (3 px), and the label sits clear of other logos.
+    return items
+      .slice(1)
+      .every((o) => edgeStart(o) >= edgeStart(items[0]) + 3 && edgeBox(o) >= 4);
+  };
+  const wide = { left: 0, top: 0, right: 1400, bottom: 400 };
+
+  test("desktop: Neon's callout is clearly Neon's, not carbon's", () => {
+    const items = neonPair(1, 24);
+    const [c] = placeNewCallouts(items, [0, 1, 2, 3], [], wide, size, {
+      names: true,
+      max: 3,
+    });
+    expect(c.kind).toBe("callout");
+    expect(own(items, c)).toBe(true);
+  });
+
+  test("phone: Neon gets a level leader from its own tip, never one that reads as carbon's", () => {
+    // Phone (390): logos 18 px, positions from the settled capture at 651e6e9.
+    const at = (x: number, y: number, isNew = false) => ({
+      x,
+      y,
+      marker: 18,
+      isNew,
+      labeled: false,
+    });
+    const items = [
+      at(259, 417, true),
+      at(257, 433),
+      at(271, 400),
+      at(242, 394),
+    ];
+    const area = { left: 0, top: 300, right: 340, bottom: 520 };
+    const phone = { ...size, newWidth: 26 };
+    const [c] = placeNewCallouts(items, [0, 1, 2, 3], [], area, phone, {
+      names: false,
+      max: 0,
+      level: true,
+    });
+    expect(c.kind).toBe("new-only");
+    if (c.kind !== "new-only") return;
+    expect(c.leader.y0).toBeCloseTo(items[0].y);
+    expect(c.leader.x0).toBeGreaterThan(items[0].x + items[0].marker / 2);
+    expect(c.leader.y1).toBeLessThanOrEqual(items[0].y);
+    expect(own(items, c)).toBe(true);
+    // The old diagonal from the lower-right flank is refused by the guard.
+    const [diag] = placeNewCallouts(items, [0, 1, 2, 3], [], area, phone, {
+      names: false,
+      max: 0,
+    });
+    expect(diag.kind === "none" || own(items, diag)).toBe(true);
+  });
+
+  test("no part of a leader passes within 3 px of another logo, between its ends too", () => {
+    // The Reviewer's case: sampled points pass, but the segment's interior
+    // came 2.396 px from the second neighbour's edge.
+    const items = [pt(100, 100, true), pt(92, 84), pt(100.7008, 123.328)];
+    const placed = placeNewCallouts(items, [0, 1, 2], [], area, size, {
+      names: true,
+      max: 3,
+    });
+    const c = placed[0];
+    // The down-right spot is refused; the callout moves up-right instead.
+    expect(c.kind).toBe("callout");
+    if (c.kind !== "callout") return;
+    expect(c.leader.y1).toBeLessThan(c.leader.y0);
+    const segEdge = (
+      o: (typeof items)[number],
+      ax: number,
+      ay: number,
+      bx: number,
+      by: number,
+    ) => {
+      const dx = bx - ax;
+      const dy = by - ay;
+      const t = Math.max(
+        0,
+        Math.min(
+          1,
+          ((o.x - ax) * dx + (o.y - ay) * dy) / (dx * dx + dy * dy || 1),
+        ),
+      );
+      return (
+        Math.hypot(o.x - (ax + t * dx), o.y - (ay + t * dy)) - o.marker / 2
+      );
+    };
+    const { x0, y0, x1, y1, x2, y2 } = c.leader;
+    for (const o of items.slice(1)) {
+      expect(segEdge(o, x0, y0, x1, y1)).toBeGreaterThanOrEqual(3);
+      expect(segEdge(o, x1, y1, x2, y2)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  test("with no room at all, nothing is drawn (the note names it)", () => {
+    const [c] = placeNewCallouts(
+      [pt(15, 15, true)],
+      [0],
+      [{ left: 0, top: 0, right: 400, bottom: 300 }],
+      area,
+      size,
+      { names: true, max: 3 },
+    );
+    expect(c.kind).toBe("none");
+  });
+});
+
 describe("placeLabels", () => {
   const area = { left: 0, top: 0, right: 400, bottom: 300 };
   const item = (x: number, y: number, priority: number, required = false) => ({
@@ -759,6 +1059,82 @@ describe("placeLabels", () => {
       });
     });
     expect(placements.some((p) => p.leader && !p.hidden)).toBe(true);
+  });
+
+  test("a label with its own offset sits that far out, without a leader", () => {
+    const [p] = placeLabels([{ ...item(200, 150, 1), offset: 16 }], area, 10);
+    expect(p.offset).toBe(16);
+    expect(p.leader).toBe(false);
+    expect(p.box!.bottom).toBeCloseTo(150 - 16);
+  });
+
+  test("a ringed label goes left, level with its point, clear of an unlabeled neighbour", () => {
+    // A ringed point over an unlabeled one, with a logo above-right.
+    const ringed = {
+      ...item(200, 100, 2),
+      offset: 16,
+      angles: RINGED_LABEL_ANGLES,
+      clearOf: RINGED_LABEL_CLEAR,
+    };
+    const placements = placeLabels(
+      [
+        ringed,
+        { ...item(191, 135, 1), labeled: false },
+        { ...item(262, 82, 0), labeled: false },
+      ],
+      area,
+      10,
+    );
+    const p = placements[0];
+    expect(p.hidden).toBe(false);
+    expect(p.angle).toBe(180);
+    expect(p.leader).toBe(false);
+    const d = (x: number, y: number) =>
+      Math.hypot(
+        Math.max(p.box!.left - x, 0, x - p.box!.right),
+        Math.max(p.box!.top - y, 0, y - p.box!.bottom),
+      );
+    expect(d(191, 135)).toBeGreaterThanOrEqual(
+      d(200, 100) + RINGED_LABEL_CLEAR,
+    );
+  });
+
+  test("a ringed label with no side clearly its own is left off (Neon on Nov 19)", () => {
+    const ringed = {
+      ...item(200, 150, 1),
+      offset: 16,
+      angles: [180],
+      clearOf: RINGED_LABEL_CLEAR,
+      required: true,
+    };
+    const [p] = placeLabels(
+      [ringed, { ...item(150, 150, 0), labeled: false, marker: 4 }],
+      area,
+      10,
+    );
+    expect(p.hidden).toBe(true);
+  });
+
+  test("Neon beside carbon, GLM 5.3 and Fable 5.2 (desktop, Nov 19) gets the ring only", () => {
+    const logo = (x: number, y: number) => ({
+      ...item(x, y, 0),
+      labeled: false,
+    });
+    const neon = {
+      ...item(983, 137, 1),
+      width: 117,
+      height: 21.4,
+      marker: 36,
+      offset: 16,
+      angles: RINGED_LABEL_ANGLES,
+      clearOf: RINGED_LABEL_CLEAR,
+    };
+    const [p] = placeLabels(
+      [neon, logo(974, 152), logo(893, 112), logo(1045, 119), logo(782, 144)],
+      { left: 0, top: 0, right: 1300, bottom: 400 },
+      10,
+    );
+    expect(p.hidden).toBe(true);
   });
 
   test("an unlabeled point gets no label but keeps its logo clear", () => {

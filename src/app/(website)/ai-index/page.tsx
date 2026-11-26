@@ -15,6 +15,7 @@ import {
   formatDataThrough,
   WEEKS_NOTE,
 } from "@/lib/ai-trends/format";
+import { getPageNewModels } from "@/lib/ai-trends/new-models";
 import { getShareTitle, getShareVersion } from "@/lib/ai-trends/share-cards";
 import { absoluteSiteUrl, getMetadata } from "@/lib/get-metadata";
 import { Changelog } from "@/components/ai-trends/changelog";
@@ -83,6 +84,8 @@ export default function AiTrendsPage(): ReactNode {
   const weeklyLabel = (asOf: string) =>
     `${formatDataThrough(asOf)} · ${WEEKS_NOTE}`;
   const shareDateLabel = weeklyLabel(share.as_of);
+  const newModels = getPageNewModels();
+  const addedLabel = newModels.addedLabel;
   const walletPlaceholder = share.wallet_placeholder === true;
 
   return (
@@ -213,8 +216,14 @@ export default function AiTrendsPage(): ReactNode {
           <ScatterCard
             title={charts.scatter.title}
             dateLabel={formatBenchmarkRun(runDate)}
-            note={charts.scatter.note}
-            noteFiltered={charts.scatter.note_filtered}
+            notes={charts.scatter}
+            addedLabel={addedLabel}
+            newNames={newModels.names}
+            newTooltip={
+              addedLabel
+                ? charts.scatter.tooltip_new?.replace("{date}", addedLabel)
+                : undefined
+            }
             shareVersion={getShareVersion("scatter")}
             models={pricedModels}
             paretoNames={getParetoNames(pricedModels)}

@@ -7,9 +7,16 @@ import {
   applyChartDefaults,
   ChartDataLabels,
 } from "@/lib/ai-trends/chart-setup";
-import type { FamilyOption, QualityAxis } from "@/lib/ai-trends/compute";
 import {
+  NEW_LABEL_MAX,
+  type FamilyOption,
+  type QualityAxis,
+} from "@/lib/ai-trends/compute";
+import {
+  CALLOUT_COLOR,
   placeLabels,
+  placeNewCallouts,
+  type CalloutPlacement,
   type LabelPlacement,
 } from "@/lib/ai-trends/label-placement";
 import type { BenchmarkModel } from "@/lib/ai-trends/schema";
@@ -34,6 +41,7 @@ const LABEL_OFFSET = 10;
 const LABEL_PADDING = 2;
 // Extra room around each label so near-touching labels aren't hidden as overlaps.
 const LABEL_GAP = 6;
+const LABEL_INK = "#444";
 const LEADER_COLOR = "rgba(68,68,68,0.45)";
 
 type ScatterPoint = {
@@ -41,8 +49,10 @@ type ScatterPoint = {
   y: number;
   label: string;
   frontier: boolean;
+  isNew: boolean;
   harness: string;
   place?: LabelPlacement;
+  callout?: CalloutPlacement;
 };
 
 type HoveredModel = {
@@ -51,6 +61,7 @@ type HoveredModel = {
   cost: number;
   quality: number;
   frontier: boolean;
+  isNew: boolean;
   canvasX: number;
   canvasY: number;
 };
@@ -70,6 +81,9 @@ export function ScatterChart({
   selectedFamilies,
   onSelectedFamiliesChange,
   labeledNames,
+  newNames,
+  newTooltip,
+  onNewUnlabeled,
 }: {
   models: BenchmarkModel[];
   paretoNames: string[];
@@ -79,6 +93,12 @@ export function ScatterChart({
   onSelectedFamiliesChange: (selected: string[]) => void;
   /** Points that carry a label; the rest show their name on hover or tap. */
   labeledNames: Set<string>;
+  /** Points of models added in the newest benchmark run; they get a ring. */
+  newNames: string[];
+  /** Told which visible ringed points have no label after each layout, highest quality first. */
+  onNewUnlabeled?: (names: string[]) => void;
+  /** Tooltip line for a ringed point, e.g. "Added in the Nov 19, 2026 benchmark run". */
+  newTooltip?: string;
 }) {
   const [hovered, setHovered] = useState<HoveredModel | null>(null);
   const narrow = useIsNarrow();
@@ -91,6 +111,8 @@ export function ScatterChart({
   // Read by the chart's label callbacks, so a filter change only needs an update.
   const labeledRef = useRef(labeledNames);
   labeledRef.current = labeledNames;
+  const onNewUnlabeledRef = useRef(onNewUnlabeled);
+  onNewUnlabeledRef.current = onNewUnlabeled;
 
   const { xMin, xMax } = computeCostRange(models);
 
@@ -101,6 +123,7 @@ export function ScatterChart({
     circlesRef.current = [];
 
     const paretoSet = new Set(paretoNames);
+    const newSet = new Set(newNames);
 
     const vendorMap = new Map<string, { color: string; pts: ScatterPoint[] }>();
     models.forEach((m) => {
@@ -112,6 +135,7 @@ export function ScatterChart({
         y: m.quality,
         label: m.name,
         frontier: paretoSet.has(m.name),
+        isNew: newSet.has(m.name),
         harness: m.harness,
       });
     });
@@ -146,9 +170,11 @@ export function ScatterChart({
           display: (ctx: DatalabelsCtx) => {
             const pt = ctx.dataset.data[ctx.dataIndex] as ScatterPoint;
             if (narrow || pt.place?.hidden) return false;
+            // A new point's prefixed label is drawn by the callout plugin.
+            if (pt.callout?.kind === "prefix") return false;
             return labeledRef.current.has(pt.label);
           },
-          color: "#444",
+          color: LABEL_INK,
           font: { size: LABEL_FONT_SIZE, weight: "500" },
           formatter: (v: unknown) => (v as ScatterPoint).label,
           align: (ctx: DatalabelsCtx) =>
@@ -192,21 +218,69 @@ export function ScatterChart({
     const labelPlacementPlugin = {
       id: "labelPlacement",
       afterLayout(chart: Chart) {
-        if (narrow) return;
+        const visibleNew = (labeled: (name: string) => boolean) =>
+          newNames.filter(
+            (name) =>
+              chart.data.datasets.some(
+                (ds, di) =>
+                  ds.label !== "Pareto frontier" &&
+                  chart.isDatasetVisible(di) &&
+                  (ds.data as ScatterPoint[]).some((pt) => pt.label === name),
+              ) && !labeled(name),
+          );
         const { ctx, chartArea, scales } = chart;
-        ctx.save();
-        ctx.font = `500 ${LABEL_FONT_SIZE}px ${Chart.defaults.font.family}`;
         const points = chart.data.datasets.flatMap((ds, di) =>
           ds.label === "Pareto frontier" || !chart.isDatasetVisible(di)
             ? []
             : (ds.data as ScatterPoint[]),
         );
+        const family = Chart.defaults.font.family;
+        const measure = (text: string, weight: string) => {
+          ctx.font = `${weight} ${LABEL_FONT_SIZE}px ${family}`;
+          return ctx.measureText(text).width;
+        };
+        ctx.save();
+        const newWidth = measure("New", "700");
+        const prefixWidth = newWidth + measure(" ", "500");
+        // Phones draw no labels: new points get a leader and "New" only.
+        if (narrow) {
+          const callouts = placeNewCallouts(
+            points.map((pt) => ({
+              x: scales.x.getPixelForValue(pt.x),
+              y: scales.y.getPixelForValue(pt.y),
+              marker: logoSize,
+              isNew: pt.isNew,
+              labeled: false,
+            })),
+            points.map((_, i) => i).sort((a, b) => points[b].y - points[a].y),
+            [],
+            chartArea,
+            {
+              fullWidth: () => 0,
+              newWidth: newWidth + LABEL_PADDING * 2,
+              height: LABEL_FONT_SIZE * 1.2 + LABEL_PADDING * 2,
+            },
+            { names: false, max: 0, level: true },
+          );
+          ctx.restore();
+          points.forEach((pt, i) => {
+            pt.place = undefined;
+            pt.callout = callouts[i];
+          });
+          onNewUnlabeledRef.current?.(visibleNew(() => false));
+          return;
+        }
+        ctx.font = `500 ${LABEL_FONT_SIZE}px ${family}`;
         const placements = placeLabels(
           points.map((pt) => ({
             x: scales.x.getPixelForValue(pt.x),
             y: scales.y.getPixelForValue(pt.y),
+            // A new point's own label gains a "New" prefix, so it needs the room.
             width:
-              ctx.measureText(pt.label).width + LABEL_PADDING * 2 + LABEL_GAP,
+              measure(pt.label, "500") +
+              (pt.isNew ? prefixWidth : 0) +
+              LABEL_PADDING * 2 +
+              LABEL_GAP,
             height: LABEL_FONT_SIZE * 1.2 + LABEL_PADDING * 2 + LABEL_GAP,
             marker: logoSize,
             priority: (pt.frontier ? 1000 : 0) + pt.y,
@@ -216,10 +290,44 @@ export function ScatterChart({
           chartArea,
           LABEL_OFFSET,
         );
+        const xy = points.map((pt) => ({
+          x: scales.x.getPixelForValue(pt.x),
+          y: scales.y.getPixelForValue(pt.y),
+        }));
+        const hasLabel = (i: number) =>
+          labeledRef.current.has(points[i].label) && !placements[i].hidden;
+        const callouts = placeNewCallouts(
+          points.map((pt, i) => ({
+            ...xy[i],
+            marker: logoSize,
+            isNew: pt.isNew,
+            labeled: hasLabel(i),
+          })),
+          points.map((_, i) => i).sort((a, b) => points[b].y - points[a].y),
+          placements.flatMap((p, i) => (hasLabel(i) && p.box ? [p.box] : [])),
+          chartArea,
+          {
+            fullWidth: (i) =>
+              prefixWidth + measure(points[i].label, "500") + LABEL_PADDING * 2,
+            newWidth: newWidth + LABEL_PADDING * 2,
+            height: LABEL_FONT_SIZE * 1.2 + LABEL_PADDING * 2,
+          },
+          { names: true, max: NEW_LABEL_MAX },
+        );
         ctx.restore();
         points.forEach((pt, i) => {
           pt.place = placements[i];
+          pt.callout = callouts[i];
         });
+        const named = new Set(
+          points
+            .filter(
+              (pt) =>
+                pt.callout?.kind === "callout" || pt.callout?.kind === "prefix",
+            )
+            .map((pt) => pt.label),
+        );
+        onNewUnlabeledRef.current?.(visibleNew((name) => named.has(name)));
       },
     };
 
@@ -263,6 +371,97 @@ export function ScatterChart({
       },
     };
 
+    // New models: a red leader and "New" + name, or a "New" prefix on an
+    // existing label. Geometry comes from placeNewCallouts, shared with the
+    // share card.
+    const newCalloutPlugin = {
+      id: "newModelCallout",
+      afterDatasetsDraw(chart: Chart) {
+        const { ctx } = chart;
+        const family = Chart.defaults.font.family;
+        const bold = `700 ${LABEL_FONT_SIZE}px ${family}`;
+        const regular = `500 ${LABEL_FONT_SIZE}px ${family}`;
+        const drawText = (
+          x: number,
+          y: number,
+          align: "left" | "right",
+          name: string | null,
+        ) => {
+          ctx.font = bold;
+          const wNew = ctx.measureText("New").width;
+          ctx.font = regular;
+          const wName = name ? ctx.measureText(` ${name}`).width : 0;
+          const left =
+            align === "left" ? x : x - wNew - wName - LABEL_PADDING * 2;
+          const h = LABEL_FONT_SIZE * 1.2 + LABEL_PADDING * 2;
+          ctx.fillStyle = "rgba(255,255,255,0.88)";
+          ctx.beginPath();
+          ctx.roundRect(
+            left,
+            y - h / 2,
+            wNew + wName + LABEL_PADDING * 2,
+            h,
+            3,
+          );
+          ctx.fill();
+          ctx.textBaseline = "middle";
+          ctx.textAlign = "left";
+          ctx.font = bold;
+          ctx.fillStyle = CALLOUT_COLOR;
+          ctx.fillText("New", left + LABEL_PADDING, y);
+          if (name) {
+            ctx.font = regular;
+            ctx.fillStyle = LABEL_INK;
+            ctx.fillText(` ${name}`, left + LABEL_PADDING + wNew, y);
+          }
+        };
+        ctx.save();
+        chart.data.datasets.forEach((ds, di) => {
+          if (ds.label === "Pareto frontier" || !chart.isDatasetVisible(di))
+            return;
+          (ds.data as ScatterPoint[]).forEach((pt) => {
+            const c = pt.callout;
+            if (!c || c.kind === "none") return;
+            if (c.kind === "prefix") {
+              const box = pt.place?.box;
+              if (!box || pt.place?.hidden) return;
+              // The placed box includes the spacing gap; centre the text in it.
+              ctx.font = bold;
+              const wNew = ctx.measureText("New").width;
+              ctx.font = regular;
+              const w =
+                wNew +
+                ctx.measureText(` ${pt.label}`).width +
+                LABEL_PADDING * 2;
+              drawText(
+                (box.left + box.right) / 2 - w / 2,
+                (box.top + box.bottom) / 2,
+                "left",
+                pt.label,
+              );
+              return;
+            }
+            const { x0, y0, x1, y1, x2, y2 } = c.leader;
+            ctx.strokeStyle = CALLOUT_COLOR;
+            ctx.lineWidth = narrow ? 1.5 : 1;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            drawText(
+              c.text.x,
+              c.text.y,
+              c.text.align,
+              c.kind === "callout" ? pt.label : null,
+            );
+          });
+        });
+        ctx.restore();
+      },
+    };
+
     const overlayPlugin = {
       id: "scatterOverlay",
       afterRender(chart: Chart) {
@@ -280,7 +479,8 @@ export function ScatterChart({
                 "background:transparent;border:none;padding:0;pointer-events:auto;";
               btn.setAttribute(
                 "aria-label",
-                `${ds.label}: ${pt.label}, cost $${pt.x.toFixed(2)}, quality ${pt.y}%`,
+                `${ds.label}: ${pt.isNew ? "New: " : ""}${pt.label}, cost $${pt.x.toFixed(2)}, quality ${pt.y}%` +
+                  (pt.isNew && newTooltip ? `, ${newTooltip}` : ""),
               );
               const baseName = pt.label.split(" (")[0];
 
@@ -294,6 +494,7 @@ export function ScatterChart({
                   cost: pt.x,
                   quality: pt.y,
                   frontier: pt.frontier,
+                  isNew: pt.isNew,
                   canvasX: el.x,
                   canvasY: el.y,
                 });
@@ -377,10 +578,11 @@ export function ScatterChart({
         labelPlacementPlugin,
         ChartDataLabels,
         logoBackdropPlugin,
+        newCalloutPlugin,
         overlayPlugin,
       ],
     } as unknown as ChartConfiguration<"scatter">;
-  }, [models, paretoNames, axis, narrow, logoSize]);
+  }, [models, paretoNames, newNames, newTooltip, axis, narrow, logoSize]);
 
   useEffect(() => {
     const chart = chartRef.current;
@@ -447,6 +649,7 @@ export function ScatterChart({
             <div>Cost/task: ${hovered.cost.toFixed(2)}</div>
             <div>Quality: {hovered.quality}%</div>
             {hovered.frontier && <div>&#9733; Pareto frontier</div>}
+            {hovered.isNew && newTooltip && <div>{newTooltip}</div>}
           </div>
         )}
         <div

@@ -250,6 +250,44 @@ export function getSpendAxis(values: number[]): { max: number; step: number } {
 /** With this many points or fewer on screen, every point gets a label. */
 export const LABEL_ALL_MAX = 10;
 
+/** At most this many new models get a named callout; the note names the rest. */
+export const NEW_LABEL_MAX = 3;
+
+/**
+ * A row is new on the page only in the update that first publishes it: its
+ * `published_through` (written by the factory) equals the page's current
+ * "Data through" date. The next weekly update moves that date, so it's gone.
+ */
+export function isNewThisWeek(
+  row: Pick<BenchmarkModel, "published_through">,
+  dataThroughIso: string,
+): boolean {
+  return row.published_through === dataThroughIso;
+}
+
+/**
+ * Shown points whose model is new this week (any of its rows), highest
+ * quality first, and the benchmark run they were added in, for the note.
+ */
+export function getNewModels(
+  models: BenchmarkModel[],
+  shown: BenchmarkModel[],
+  dataThroughIso: string,
+): { names: string[]; added: string | null } {
+  const fresh = models.filter((m) => isNewThisWeek(m, dataThroughIso));
+  const newModels = new Set(fresh.map((m) => modelName(m.name)));
+  const names = shown
+    .filter((m) => newModels.has(modelName(m.name)))
+    .sort((a, b) => b.quality - a.quality)
+    .map((m) => m.name);
+  const dates = fresh.flatMap((m) => (m.added ? [m.added] : []));
+  const added =
+    names.length > 0 && dates.length > 0
+      ? dates.reduce((x, y) => (y > x ? y : x))
+      : null;
+  return { names, added };
+}
+
 /**
  * Which scatter points carry a label: only the frontier, unless a family
  * filter leaves LABEL_ALL_MAX points or fewer, when every visible point does.
@@ -259,16 +297,19 @@ export function getLabeledNames(
   models: BenchmarkModel[],
   paretoNames: string[],
   selectedFamilies: string[],
+  newNames: string[] = [],
 ): { names: Set<string>; all: boolean } {
   const visible =
     selectedFamilies.length === 0
       ? models
       : models.filter((m) => selectedFamilies.includes(m.vendor));
   const all = selectedFamilies.length > 0 && visible.length <= LABEL_ALL_MAX;
-  const pareto = new Set(paretoNames);
+  // New models off the frontier get a callout instead of a plain label.
+  void newNames;
+  const labeled = new Set(paretoNames);
   return {
     names: new Set(
-      visible.filter((m) => all || pareto.has(m.name)).map((m) => m.name),
+      visible.filter((m) => all || labeled.has(m.name)).map((m) => m.name),
     ),
     all,
   };
@@ -481,4 +522,41 @@ export function getLegendGroups(layers: ChartLayer[]): LegendGroup[] {
     else groups.push({ provider: layer.group, items: [item] });
   }
   return groups;
+}
+
+/** "A", "A and B", "A, B, and C", "A, B, C, and 2 more" (serial comma). */
+function listNames(names: string[]): string {
+  const shown = names.slice(0, NEW_LABEL_MAX);
+  const more = names.length - shown.length;
+  const items = more > 0 ? [...shown, `${more} more`] : shown;
+  if (items.length <= 2) return items.join(" and ");
+  return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+}
+
+/** The scatter's note, with the sentence about new models when any show. */
+export function getScatterNote(
+  copy: {
+    note?: string;
+    note_filtered?: string;
+    note_new?: string;
+    note_new_unlabeled?: string;
+  },
+  state: {
+    all: boolean;
+    /** Visible new points, highest quality first. */
+    newNames: string[];
+    /** New points the chart reports without a named callout; null until it reports. */
+    unlabeled: string[] | null;
+    addedLabel: string | null;
+  },
+): string | undefined {
+  const base = state.all && copy.note_filtered ? copy.note_filtered : copy.note;
+  if (!base || state.newNames.length === 0 || !state.addedLabel) return base;
+  // "Points marked New …" only when every new point is named on the chart;
+  // otherwise (phones, no room, past the cap, or not placed yet) name them all.
+  const allNamed = state.unlabeled !== null && state.unlabeled.length === 0;
+  const sentence = (allNamed ? copy.note_new : copy.note_new_unlabeled)
+    ?.replace("{date}", state.addedLabel)
+    .replace("{names}", listNames(state.newNames));
+  return sentence ? `${base} ${sentence}` : base;
 }

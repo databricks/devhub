@@ -1,6 +1,7 @@
 import { getFamilies } from "./compute";
 import { benchmarkData, contentData, industryData } from "./data";
 import { formatBenchmarkRun, formatDataThrough } from "./format";
+import { getPageNewModels } from "./new-models";
 import { getVendorLogoEntries } from "./vendor-logos";
 
 export type ShareSlug =
@@ -121,7 +122,11 @@ function getChartData(slug: ShareSlug): unknown {
   const { long_term: longTerm, spend } = industryData;
   switch (slug) {
     case "scatter":
-      return { models: benchmarkData.models, logos: getVendorLogoEntries() };
+      return {
+        models: benchmarkData.models,
+        logos: getVendorLogoEntries(),
+        newModels: getPageNewModels(),
+      };
     case "token-share":
       return getShareGroupData("proprietary", "token");
     case "wallet-share":

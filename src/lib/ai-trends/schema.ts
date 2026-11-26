@@ -14,6 +14,10 @@ const benchmarkModelSchema = z.object({
   cost: z.number().nonnegative(),
   avg_turns: nullableMetric,
   avg_latency_min: nullableMetric,
+  /** The benchmark run that brought this model onto the page; written by the factory. */
+  added: isoDate.optional(),
+  /** "Data through" (a Sunday) of the first page update that shipped this row; written by the factory. */
+  published_through: isoDate.optional(),
 });
 
 export const benchmarkDataSchema = z
@@ -178,6 +182,11 @@ const chartCopy = z.object({
   note: z.string().optional(),
   /** The note while a family filter labels every visible point. */
   note_filtered: z.string().optional(),
+  /** Sentences about ringed new models; `{date}` becomes the run they were added in. */
+  note_new: z.string().optional(),
+  /** Names the ringed models the chart left without a label: `{names}`. */
+  note_new_unlabeled: z.string().optional(),
+  tooltip_new: z.string().optional(),
 });
 
 export const contentDataSchema = z.object({

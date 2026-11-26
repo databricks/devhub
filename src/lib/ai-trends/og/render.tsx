@@ -20,6 +20,7 @@ import {
 } from "@/lib/ai-trends/format";
 import type { ShareCard } from "@/lib/ai-trends/share-cards";
 
+import { getPageNewModels } from "../new-models";
 import {
   CHART_HEIGHT,
   CHART_WIDTH,
@@ -137,6 +138,7 @@ function renderChart(slug: string, logos: Record<string, string>): ReactNode {
             QUALITY_AXIS_STEP,
           )}
           paretoNames={getParetoNames(priced)}
+          newNames={getPageNewModels().names}
           logos={logos}
         />
       );

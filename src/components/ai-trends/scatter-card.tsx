@@ -58,8 +58,10 @@ export function ScatterCard({
   );
   const [unlabeled, setUnlabeled] = useState<string[] | null>(null);
   const note = getScatterNote(notes, {
-    // Narrow screens draw no labels, so they never get the filtered note (18981ec).
-    all: labeled.all && !narrow,
+    // Narrow screens draw no labels: they get the phone wording, never the
+    // desktop filtered note (18981ec), but still know a filter is on.
+    all: labeled.all,
+    phone: narrow,
     newNames: visibleNew,
     unlabeled,
     addedLabel,

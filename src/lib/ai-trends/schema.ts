@@ -186,6 +186,9 @@ const chartCopy = z.object({
   note_new: z.string().optional(),
   /** Names the ringed models the chart left without a label: `{names}`. */
   note_new_unlabeled: z.string().optional(),
+  /** Phone versions: phones draw no point labels and have no hover. */
+  note_phone: z.string().optional(),
+  note_filtered_phone: z.string().optional(),
   tooltip_new: z.string().optional(),
 });
 

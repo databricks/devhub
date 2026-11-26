@@ -48,6 +48,8 @@
       "note_filtered": "Built from internal benchmarks on the Databricks codebase. Each model is shown in the harness, Claude Code or Codex, that sits closest to the frontier. Labels show every model in the selected families. The dashed line is still the frontier across all models. Hover or tap any point to see its model and harness.",
       "note_new": "Points marked New were added in the {date} benchmark run.",
       "note_new_unlabeled": "New in the {date} benchmark run: {names}.",
+      "note_phone": "Built from internal benchmarks on the Databricks codebase. Each model is shown in the harness, Claude Code or Codex, that sits closest to the frontier. Points on the dashed line are on the frontier: no other model is both cheaper and better. Tap any point to see its model and harness.",
+      "note_filtered_phone": "Built from internal benchmarks on the Databricks codebase. Each model is shown in the harness, Claude Code or Codex, that sits closest to the frontier. The dashed line is still the frontier across all models. Tap any point to see its model and harness.",
       "tooltip_new": "Added in the {date} benchmark run"
     },
     "top_models": {

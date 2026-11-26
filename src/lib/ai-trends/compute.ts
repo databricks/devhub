@@ -540,9 +540,13 @@ export function getScatterNote(
     note_filtered?: string;
     note_new?: string;
     note_new_unlabeled?: string;
+    note_phone?: string;
+    note_filtered_phone?: string;
   },
   state: {
     all: boolean;
+    /** Phones draw no point labels and have no hover, so they get their own wording. */
+    phone?: boolean;
     /** Visible new points, highest quality first. */
     newNames: string[];
     /** New points the chart reports without a named callout; null until it reports. */
@@ -550,7 +554,10 @@ export function getScatterNote(
     addedLabel: string | null;
   },
 ): string | undefined {
-  const base = state.all && copy.note_filtered ? copy.note_filtered : copy.note;
+  const desktop =
+    state.all && copy.note_filtered ? copy.note_filtered : copy.note;
+  const phone = state.all ? copy.note_filtered_phone : copy.note_phone;
+  const base = state.phone ? (phone ?? desktop) : desktop;
   if (!base || state.newNames.length === 0 || !state.addedLabel) return base;
   // "Points marked New …" only when every new point is named on the chart;
   // otherwise (phones, no room, past the cap, or not placed yet) name them all.

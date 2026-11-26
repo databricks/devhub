@@ -799,6 +799,40 @@ describe("getScatterNote", () => {
   });
 });
 
+describe("getScatterNote on phones", () => {
+  const copy = {
+    note: "Base. Labeled points are on the frontier.",
+    note_filtered: "Filtered. Labels show every model.",
+    note_new: "Points marked New were added in the {date} benchmark run.",
+    note_new_unlabeled: "New in the {date} benchmark run: {names}.",
+    note_phone: "Base. Points on the dashed line are on the frontier.",
+    note_filtered_phone: "Filtered. The dashed line is still the frontier.",
+  };
+  const phone = (all: boolean, newNames: string[]) =>
+    getScatterNote(copy, {
+      all,
+      phone: true,
+      newNames,
+      unlabeled: newNames,
+      addedLabel: newNames.length ? "Nov 19, 2026" : null,
+    });
+
+  test("never mentions labels, and names every new model", () => {
+    expect(phone(false, [])).toBe(
+      "Base. Points on the dashed line are on the frontier.",
+    );
+    expect(phone(false, ["Gemini 4 Neon (codex)"])).toBe(
+      "Base. Points on the dashed line are on the frontier. New in the Nov 19, 2026 benchmark run: Gemini 4 Neon (codex).",
+    );
+  });
+
+  test("with a family filter on, it still names the new models", () => {
+    expect(phone(true, ["Gemini 4 Neon (codex)"])).toBe(
+      "Filtered. The dashed line is still the frontier. New in the Nov 19, 2026 benchmark run: Gemini 4 Neon (codex).",
+    );
+  });
+});
+
 describe("placeNewCallouts", () => {
   const area = { left: 0, top: 0, right: 400, bottom: 300 };
   const pt = (x: number, y: number, isNew = false, labeled = false) => ({

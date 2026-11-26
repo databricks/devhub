@@ -235,7 +235,9 @@
       "quality": 91.4,
       "cost": 3.998,
       "avg_turns": 46.4,
-      "avg_latency_min": 21.1
+      "avg_latency_min": 21.1,
+      "added": "2026-11-19",
+      "published_through": "2026-11-22"
     }
   ]
 }

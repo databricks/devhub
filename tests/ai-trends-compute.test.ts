@@ -638,8 +638,9 @@ describe("getBestPerModel", () => {
 describe("getTopModelPanels", () => {
   const pool = [
     { ...makeModel("A (codex)", 95, 3, "Codex"), avg_latency_min: 20 },
+    // Worse and dearer than A's Codex run, so the chart shows Codex, but faster.
     {
-      ...makeModel("A (claude code)", 90, 1, "Claude Code"),
+      ...makeModel("A (claude code)", 70, 5, "Claude Code"),
       avg_latency_min: 4,
     },
     { ...makeModel("B (codex)", 92, 2, "Codex"), avg_latency_min: 5 },
@@ -650,16 +651,77 @@ describe("getTopModelPanels", () => {
   test("ranks each metric on its own, one bar per model", () => {
     const panels = getTopModelPanels(pool, 3);
     expect(panels.quality.map((b) => b.label)).toEqual(["A", "B", "C"]);
-    expect(panels.time.map((b) => b.label)).toEqual(["D", "A", "B"]);
-    expect(panels.cost.map((b) => b.label)).toEqual(["C", "A", "B"]);
+    expect(panels.time.map((b) => b.label)).toEqual(["D", "B", "A"]);
+    expect(panels.cost.map((b) => b.label)).toEqual(["C", "B", "A"]);
     expect(panels.missingTime).toEqual(["C"]);
   });
 
-  test("shows each model in its best harness for that metric", () => {
+  test("ranks the run the chart shows, not the best value per metric", () => {
+    const chartRun = getBestPerModel(pool).find((m) => m.name.startsWith("A "));
+    expect(chartRun?.harness).toBe("Codex");
     const panels = getTopModelPanels(pool, 3);
-    expect(panels.quality[0]).toMatchObject({ harness: "Codex", value: 95 });
-    expect(panels.time[1]).toMatchObject({ harness: "Claude Code", value: 4 });
-    expect(panels.cost[1]).toMatchObject({ harness: "Claude Code", value: 1 });
+    const a = (bars: { label: string }[]) => bars.find((b) => b.label === "A");
+    expect(a(panels.quality)).toMatchObject({ harness: "Codex", value: 95 });
+    expect(a(panels.time)).toMatchObject({ harness: "Codex", value: 20 });
+    expect(a(panels.cost)).toMatchObject({ harness: "Codex", value: 3 });
+  });
+
+  test("an unpriced model keeps its row in quality and time only", () => {
+    const panels = getTopModelPanels(pool, 5);
+    expect(panels.quality.map((b) => b.label)).toContain("D");
+    expect(panels.time[0]).toMatchObject({ label: "D", value: 1 });
+    expect(panels.cost.map((b) => b.label)).not.toContain("D");
+  });
+
+  test("every model tied at the cutoff is shown, ordered by name", () => {
+    const tied = [
+      makeModel("Zed (codex)", 90, 1),
+      makeModel("Amy (codex)", 90, 2),
+      makeModel("Top (codex)", 99, 3),
+      makeModel("Low (codex)", 80, 0.5),
+    ];
+    const panels = getTopModelPanels(tied, 2);
+    expect(panels.quality.map((b) => b.label)).toEqual(["Top", "Amy", "Zed"]);
+  });
+
+  describe("on the live benchmark", () => {
+    const panels = getTopModelPanels(models, 10);
+
+    test("quality runs to 11 rows: Opus 5.5 and Hydrogen tie at 90.9", () => {
+      expect(panels.quality).toHaveLength(11);
+      expect(panels.quality.slice(9)).toMatchObject([
+        { label: "Claude Opus 5.5", value: 90.9 },
+        { label: "Gemini 4 Hydrogen", value: 90.9 },
+      ]);
+    });
+
+    test("time and cost have no tie at the cutoff: 10 rows each", () => {
+      expect(panels.time).toHaveLength(10);
+      expect(panels.cost).toHaveLength(10);
+    });
+
+    test("ties within the list are ordered by name", () => {
+      const at = (v: number) =>
+        panels.quality.filter((b) => b.value === v).map((b) => b.label);
+      expect(at(93.1)).toEqual(["DeepSeek V4.1 Flash 1017", "GLM 5.3"]);
+      expect(at(92.6)).toEqual(["Claude Fable 5.2", "Claude Sonnet 5.5"]);
+      expect(at(91.4)).toEqual([
+        "Gemini 4 Neon",
+        "Kimi K3.1 Pro",
+        "Muse Ember 1.0",
+      ]);
+    });
+
+    test("every row is the run the chart shows", () => {
+      const chart = new Map(
+        getBestPerModel(models).map((m) => [
+          m.name.replace(/\s+\([^)]*\)$/, ""),
+          m.harness,
+        ]),
+      );
+      for (const bars of [panels.quality, panels.time, panels.cost])
+        for (const b of bars) expect(b.harness).toBe(chart.get(b.label));
+    });
   });
 });
 

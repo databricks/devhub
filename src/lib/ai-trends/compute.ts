@@ -137,37 +137,54 @@ export type TopModelPanels = {
   quality: MetricBar[];
   time: MetricBar[];
   cost: MetricBar[];
-  /** Models with no timing data in any harness, left out of `time`. */
+  /** Models whose ranked run has no timing data, left out of `time`. */
   missingTime: string[];
 };
 
 /**
- * The `count` best models on one metric, one bar per model: each model is
- * shown in whichever harness scores best on that metric.
+ * The run each model is ranked on: the one the cost-vs-quality chart shows
+ * (`getBestPerModel`), so a list can't pick a different harness per metric.
+ * A model with no priced run has no chart point; it keeps its first row, so it
+ * still appears in the quality and time lists.
+ */
+function getChartRuns(models: BenchmarkModel[]): BenchmarkModel[] {
+  const chart = getBestPerModel(models);
+  const charted = new Set(chart.map((m) => modelName(m.name)));
+  const unpriced = new Map<string, BenchmarkModel>();
+  for (const m of models) {
+    const key = modelName(m.name);
+    if (!charted.has(key) && !unpriced.has(key)) unpriced.set(key, m);
+  }
+  return [...chart, ...unpriced.values()];
+}
+
+/**
+ * The `count` best models on one metric, one bar per model, each in the run
+ * the chart shows. Equal values sort by model name, and every model tied
+ * with the last one kept is shown too, so a list can run past `count`.
  */
 function getTopByMetric(
-  models: BenchmarkModel[],
+  runs: BenchmarkModel[],
   count: number,
   value: (m: BenchmarkModel) => number | null,
   direction: "highest" | "lowest",
 ): MetricBar[] {
-  const better = (a: number, b: number) =>
-    direction === "highest" ? a > b : a < b;
-  const best = new Map<string, { model: BenchmarkModel; value: number }>();
-  for (const m of models) {
-    const v = value(m);
-    if (v === null) continue;
-    const key = modelName(m.name);
-    const current = best.get(key);
-    if (!current || better(v, current.value))
-      best.set(key, { model: m, value: v });
-  }
-  return [...best.entries()]
-    .sort(([, a], [, b]) =>
-      direction === "highest" ? b.value - a.value : a.value - b.value,
-    )
-    .slice(0, count)
-    .map(([label, { model, value: v }]) => ({
+  const ranked = runs
+    .flatMap((m) => {
+      const v = value(m);
+      return v === null
+        ? []
+        : [{ label: modelName(m.name), model: m, value: v }];
+    })
+    .sort(
+      (a, b) =>
+        (direction === "highest" ? b.value - a.value : a.value - b.value) ||
+        a.label.localeCompare(b.label),
+    );
+  const cutoff = ranked[count - 1]?.value;
+  return ranked
+    .filter((r, i) => i < count || r.value === cutoff)
+    .map(({ label, model, value: v }) => ({
       label,
       harness: model.harness,
       vendor: model.vendor,
@@ -176,30 +193,18 @@ function getTopByMetric(
     }));
 }
 
-/**
- * Three independent top-N rankings: highest quality, fastest and cheapest.
- */
 export function getTopModelPanels(
   models: BenchmarkModel[],
   count: number,
 ): TopModelPanels {
-  const timed = new Set(
-    models
-      .filter((m) => m.avg_latency_min !== null)
-      .map((m) => modelName(m.name)),
-  );
+  const runs = getChartRuns(models);
   return {
-    quality: getTopByMetric(models, count, (m) => m.quality, "highest"),
-    time: getTopByMetric(models, count, (m) => m.avg_latency_min, "lowest"),
-    cost: getTopByMetric(
-      getPricedModels(models),
-      count,
-      (m) => m.cost,
-      "lowest",
-    ),
-    missingTime: [...new Set(models.map((m) => modelName(m.name)))].filter(
-      (name) => !timed.has(name),
-    ),
+    quality: getTopByMetric(runs, count, (m) => m.quality, "highest"),
+    time: getTopByMetric(runs, count, (m) => m.avg_latency_min, "lowest"),
+    cost: getTopByMetric(getPricedModels(runs), count, (m) => m.cost, "lowest"),
+    missingTime: runs
+      .filter((m) => m.avg_latency_min === null)
+      .map((m) => modelName(m.name)),
   };
 }
 

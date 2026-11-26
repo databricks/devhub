@@ -56,17 +56,17 @@
       "panels": {
         "quality": {
           "title": "Highest Quality",
-          "caption": "Top 10 models, ranked by highest pass rate on the coding benchmark.",
+          "caption": "Top 10 models by highest pass rate on the coding benchmark, each in the harness shown on the chart above. Ties for 10th place are all shown.",
           "axis": "Pass rate (%)"
         },
         "time": {
           "title": "Shortest Time per Task",
-          "caption": "Top 10 models, ranked by shortest average time to finish a task (minutes).",
+          "caption": "Top 10 models by shortest average time to finish a task (minutes), each in the harness shown on the chart above. Ties for 10th place are all shown.",
           "axis": "Average time per task (minutes)"
         },
         "cost": {
           "title": "Lowest Cost per Task",
-          "caption": "Top 10 models, ranked by lowest average cost per task (USD).",
+          "caption": "Top 10 models by lowest average cost per task (USD), each in the harness shown on the chart above. Ties for 10th place are all shown.",
           "axis": "Average cost per task (USD)"
         }
       }

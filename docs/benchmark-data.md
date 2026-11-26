@@ -11,21 +11,21 @@ imported and validated at build time via Zod schemas defined in
 
 Drives the cost/performance scatter (the Pareto frontier section).
 
-| Field                       | Type               | Description                                                             |
-| --------------------------- | ------------------ | ----------------------------------------------------------------------- |
-| `source`                    | string             | Human-readable, public-safe note describing where the data came from.   |
-| `run_date`                  | YYYY-MM-DD         | Date of the benchmark run (the max `as_of` across rows).                |
-| `meta.quality_metric`       | string             | Column name used as the quality axis (`aggregate_mean_score`).          |
-| `meta.quality_metric_label` | string             | Human label for the quality metric.                                     |
-| `meta.note`                 | string             | Displayed in chart footers.                                             |
-| `models[].name`             | string             | `"{model_name} ({harness_display})"` — must be unique across the array. |
-| `models[].vendor`           | string             | Vendor name, e.g. `"Anthropic"`. Drives grouping in the family filter.  |
-| `models[].harness`          | string             | Display name for the harness, e.g. `"Claude Code"`.                     |
-| `models[].color`            | #rrggbb            | Vendor hex color used in the scatter chart for this model.              |
-| `models[].quality`          | number 0–100       | `round(aggregate_mean_score × 100, 1)`.                                 |
-| `models[].cost`             | number ≥ 0         | `round(aggregate_mean_cost_per_task, 3)` in USD per task.               |
-| `models[].avg_turns`        | number ≥ 0 \| null | `round(aggregate_average_turns, 1)`. Null when not measured.            |
-| `models[].avg_latency_min`  | number ≥ 0 \| null | `round(aggregate_average_latency_minutes, 1)`. Null when not measured.  |
+| Field                       | Type               | Description                                                                                                                                                                                                                            |
+| --------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`                    | string             | Human-readable, public-safe note describing where the data came from.                                                                                                                                                                  |
+| `run_date`                  | YYYY-MM-DD         | Date of the benchmark run (the max `as_of` across rows).                                                                                                                                                                               |
+| `meta.quality_metric`       | string             | Column name used as the quality axis (`aggregate_best_score`).                                                                                                                                                                         |
+| `meta.quality_metric_label` | string             | Human label for the quality metric.                                                                                                                                                                                                    |
+| `meta.note`                 | string             | Displayed in chart footers.                                                                                                                                                                                                            |
+| `models[].name`             | string             | `"{model_name} ({harness_display})"` — must be unique across the array.                                                                                                                                                                |
+| `models[].vendor`           | string             | Vendor name, e.g. `"Anthropic"`. Drives grouping in the family filter.                                                                                                                                                                 |
+| `models[].harness`          | string             | Display name for the harness, e.g. `"Claude Code"`.                                                                                                                                                                                    |
+| `models[].color`            | #rrggbb            | Vendor hex color used in the scatter chart for this model.                                                                                                                                                                             |
+| `models[].quality`          | number 0–100       | `round(aggregate_best_score × 100, 1)`: the aggregate pass rate across Databricks' internal coding benchmarks. In one benchmark, each task runs three times and counts as passed if any of its three trials passed; the rest run once. |
+| `models[].cost`             | number ≥ 0         | `round(aggregate_best_cost_per_task, 3)` in USD per task, the cost paired with that score.                                                                                                                                             |
+| `models[].avg_turns`        | number ≥ 0 \| null | `round(aggregate_average_turns, 1)`. Null when not measured.                                                                                                                                                                           |
+| `models[].avg_latency_min`  | number ≥ 0 \| null | `round(aggregate_average_latency_minutes, 1)`. Null when not measured.                                                                                                                                                                 |
 
 ---
 

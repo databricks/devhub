@@ -684,6 +684,30 @@ describe("getTopModelPanels", () => {
     expect(panels.quality.map((b) => b.label)).toEqual(["Top", "Amy", "Zed"]);
   });
 
+  test("a third harness, Antigravity, is ranked like the other two", () => {
+    const three = [
+      { ...makeModel("G (codex)", 80, 2, "Codex"), avg_latency_min: 9 },
+      {
+        ...makeModel("G (claude code)", 78, 2.5, "Claude Code"),
+        avg_latency_min: 8,
+      },
+      // Better and cheaper than both: the chart shows it, with no timing data.
+      makeModel("G (antigravity)", 95, 1, "Antigravity"),
+      { ...makeModel("M (codex)", 85, 3, "Codex"), avg_latency_min: 5 },
+    ];
+    expect(getBestPerModel(three).map((m) => m.name)).toContain(
+      "G (antigravity)",
+    );
+    const panels = getTopModelPanels(three, 10);
+    expect(panels.quality[0]).toMatchObject({
+      label: "G",
+      harness: "Antigravity",
+      value: 95,
+    });
+    expect(panels.time.map((b) => b.label)).toEqual(["M"]);
+    expect(panels.missingTime).toEqual(["G"]);
+  });
+
   describe("on the live benchmark", () => {
     const panels = getTopModelPanels(models, 10);
 

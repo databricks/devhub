@@ -55,6 +55,14 @@ export const RINGED_LABEL_CLEAR = 10;
 const FAR_RING = 2.6;
 /** Clear space kept around every marker. */
 const MARKER_MARGIN = 2;
+/**
+ * A required label with no clear spot in the two rings tries these before it
+ * settles for covering a marker: every 15 degrees, two rings further out, with
+ * a leader. Each spot must cover no marker, sit nearer its own point than any
+ * other, and keep its leader off every other marker.
+ */
+const WIDE_ANGLES = Array.from({ length: 24 }, (_, k) => -90 + k * 15);
+const WIDE_RINGS = [FAR_RING * 1.5, FAR_RING * 2];
 
 /** Mirrors chartjs-plugin-datalabels: the label's edge (or corner) sits `offset` from the marker. */
 function labelBox(item: LabelItem, angle: number, offset: number): Box {
@@ -104,7 +112,7 @@ function placeInOrder(
   order: number[],
   area: Box,
   offset: number,
-): { placements: LabelPlacement[]; unplaced: number[] } {
+): { placements: LabelPlacement[]; unplaced: number[]; covering: number } {
   const markers = items.map(({ x, y, marker }) => {
     const r = marker / 2 + MARKER_MARGIN;
     return { left: x - r, top: y - r, right: x + r, bottom: y + r };
@@ -116,6 +124,8 @@ function placeInOrder(
   const placed: Box[] = [];
   const placements = items.map(() => HIDDEN);
   const unplaced: number[] = [];
+  /** Required labels left covering a marker: the worst outcome. */
+  let covering = 0;
   for (const i of order) {
     if (items[i].labeled === false) continue;
     const near = items[i].offset ?? offset;
@@ -153,7 +163,52 @@ function placeInOrder(
     }
     unplaced.push(i);
     if (!items[i].required || angles) continue;
-    // A required label with no clear spot covers as little marker area as it can.
+    // Next, a wider search: further out, clearly its own, leader clear of logos.
+    const { x: px, y: py } = items[i];
+    const leaderClear = (box: Box) => {
+      const ex = Math.min(Math.max(px, box.left), box.right);
+      const ey = Math.min(Math.max(py, box.top), box.bottom);
+      const len2 = (ex - px) ** 2 + (ey - py) ** 2;
+      return items.every((o, j) => {
+        if (j === i) return true;
+        const t =
+          len2 === 0
+            ? 0
+            : Math.max(
+                0,
+                Math.min(
+                  1,
+                  ((o.x - px) * (ex - px) + (o.y - py) * (ey - py)) / len2,
+                ),
+              );
+        const d = Math.hypot(
+          px + t * (ex - px) - o.x,
+          py + t * (ey - py) - o.y,
+        );
+        return d > o.marker / 2 + MARKER_MARGIN;
+      });
+    };
+    const nearestIsOwn = (box: Box) => {
+      const own = distanceToBox(px, py, box);
+      return items.every(
+        (o, j) => j === i || distanceToBox(o.x, o.y, box) > own,
+      );
+    };
+    const wide = WIDE_RINGS.flatMap((ring) =>
+      WIDE_ANGLES.map((angle) => ({ angle, offset: near * ring })),
+    ).find(({ angle, offset: o }) => {
+      const box = labelBox(items[i], angle, o);
+      return (
+        fits(box) && !coversMarker(box) && nearestIsOwn(box) && leaderClear(box)
+      );
+    });
+    if (wide) {
+      const box = labelBox(items[i], wide.angle, wide.offset);
+      placements[i] = { ...wide, leader: true, hidden: false, box };
+      placed.push(box);
+      continue;
+    }
+    // Last resort: a required label covers as little marker area as it can.
     const fallback = candidates
       .map(({ angle, offset: o }) => {
         const box = labelBox(items[i], angle, o);
@@ -174,9 +229,10 @@ function placeInOrder(
         box: fallback.box,
       };
       placed.push(fallback.box);
+      if (fallback.cover > 0) covering++;
     }
   }
-  return { placements, unplaced };
+  return { placements, unplaced, covering };
 }
 
 /**
@@ -185,9 +241,10 @@ function placeInOrder(
  * eight a ring further out with a leader line. Labels are placed in priority
  * order; when one is left without a spot, it moves to the front of the order
  * and placement reruns, and the arrangement that leaves the fewest labels
- * without a spot wins. Optional labels with no spot are hidden (the tooltip
- * still names the point); required ones take the spot covering the least
- * marker area.
+ * without a spot wins (first, the fewest required labels left covering a
+ * marker). Optional labels with no spot are hidden (the tooltip still names
+ * the point); required ones search wider rings with a leader, and only then
+ * take the spot covering the least marker area.
  */
 export function placeLabels(
   items: LabelItem[],
@@ -207,7 +264,13 @@ export function placeLabels(
     const stuck = current.unplaced[0];
     order = [stuck, ...order.filter((i) => i !== stuck)];
     current = placeInOrder(items, order, area, offset);
-    if (current.unplaced.length < best.unplaced.length) best = current;
+    // Fewest labels covering a marker first, then fewest without a clear spot.
+    if (
+      current.covering < best.covering ||
+      (current.covering === best.covering &&
+        current.unplaced.length < best.unplaced.length)
+    )
+      best = current;
   }
   return best.placements;
 }

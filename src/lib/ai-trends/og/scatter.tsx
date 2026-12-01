@@ -32,21 +32,21 @@ const LABEL_HEIGHT = Math.ceil(LABEL_SIZE * 1.2) + 4;
 /** "New " in bold, as Satori sets it; over-estimated like `labelWidth`. */
 const NEW_PREFIX_WIDTH = Math.ceil(4 * LABEL_SIZE * 0.62);
 
-export function OgScatter({
+/**
+ * The share card's scatter geometry: scales, frontier labels and "New"
+ * callouts, as `OgScatter` draws them. Pure, so tests can check the layout.
+ */
+export function layoutOgScatter({
   models,
   axis,
   paretoNames,
   newNames = [],
-  logos,
 }: {
   models: BenchmarkModel[];
   axis: QualityAxis;
   paretoNames: string[];
-  /** Models new this week, highest quality first: each gets the "New" callout, as on the page. */
   newNames?: string[];
-  /** Vendor name to logo image source; vendors without one get a dot. */
-  logos: Record<string, string>;
-}): ReactNode {
+}) {
   const costs = models.map((m) => m.cost);
   const xMin = Math.min(...costs) * 0.55;
   const xMax = Math.max(...costs) * 1.25;
@@ -117,6 +117,55 @@ export function OgScatter({
       ? [{ m, box, leader: placements[i].leader }]
       : [];
   });
+  return {
+    x,
+    y,
+    left,
+    right,
+    top,
+    bottom,
+    paretoSet,
+    newSet,
+    pareto,
+    yTicks,
+    xTicks,
+    markerSize,
+    callouts,
+    labelBoxes,
+  };
+}
+
+export function OgScatter({
+  models,
+  axis,
+  paretoNames,
+  newNames = [],
+  logos,
+}: {
+  models: BenchmarkModel[];
+  axis: QualityAxis;
+  paretoNames: string[];
+  /** Models new this week, highest quality first: each gets the "New" callout, as on the page. */
+  newNames?: string[];
+  /** Vendor name to logo image source; vendors without one get a dot. */
+  logos: Record<string, string>;
+}): ReactNode {
+  const {
+    x,
+    y,
+    left,
+    right,
+    top,
+    bottom,
+    paretoSet,
+    newSet,
+    pareto,
+    yTicks,
+    xTicks,
+    markerSize,
+    callouts,
+    labelBoxes,
+  } = layoutOgScatter({ models, axis, paretoNames, newNames });
 
   return (
     <div

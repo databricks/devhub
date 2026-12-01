@@ -711,12 +711,16 @@ describe("getTopModelPanels", () => {
   describe("on the live benchmark", () => {
     const panels = getTopModelPanels(models, 10);
 
-    test("quality runs to 11 rows: Opus 5.5 and Hydrogen tie at 90.9", () => {
-      expect(panels.quality).toHaveLength(11);
-      expect(panels.quality.slice(9)).toMatchObject([
-        { label: "Claude Opus 5.5", value: 90.9 },
-        { label: "Gemini 4 Hydrogen", value: 90.9 },
-      ]);
+    test("quality has 10 rows: Hydrogen 3rd in Antigravity, no tie at 10th", () => {
+      expect(panels.quality).toHaveLength(10);
+      expect(panels.quality[2]).toMatchObject({
+        label: "Gemini 4 Hydrogen",
+        harness: "Antigravity",
+        value: 94.3,
+      });
+      expect(panels.quality.map((b) => b.label)).not.toContain(
+        "Claude Opus 5.5",
+      );
     });
 
     test("time and cost have no tie at the cutoff: 10 rows each", () => {
@@ -724,16 +728,26 @@ describe("getTopModelPanels", () => {
       expect(panels.cost).toHaveLength(10);
     });
 
+    test("the Antigravity runs have no timing, so they're named, not ranked", () => {
+      expect(
+        [...panels.missingTime].sort((a, b) => a.localeCompare(b)),
+      ).toEqual([
+        "Gemini 4 carbon",
+        "Gemini 4 Hydrogen",
+        "Gemini 4 Neon",
+        "Muse Ember 1.0",
+      ]);
+      expect(panels.time.map((b) => b.label)).not.toContain(
+        "Gemini 4 Hydrogen",
+      );
+    });
+
     test("ties within the list are ordered by name", () => {
       const at = (v: number) =>
         panels.quality.filter((b) => b.value === v).map((b) => b.label);
       expect(at(93.1)).toEqual(["DeepSeek V4.1 Flash 1017", "GLM 5.3"]);
       expect(at(92.6)).toEqual(["Claude Fable 5.2", "Claude Sonnet 5.5"]);
-      expect(at(91.4)).toEqual([
-        "Gemini 4 Neon",
-        "Kimi K3.1 Pro",
-        "Muse Ember 1.0",
-      ]);
+      expect(at(91.4)).toEqual(["Kimi K3.1 Pro", "Muse Ember 1.0"]);
     });
 
     test("every row is the run the chart shows", () => {

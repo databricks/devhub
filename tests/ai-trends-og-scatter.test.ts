@@ -100,18 +100,16 @@ describe("share card scatter on the live benchmark", () => {
     }
   });
 
-  test("the Nov 28 Antigravity points are marked New, clear of the labels", () => {
+  test("the page's new models are marked New, clear of the labels", () => {
     const marked = models.filter((m, i) => {
       const c = layout.callouts[i];
       return (
         c.kind === "callout" || c.kind === "new-only" || c.kind === "prefix"
       );
     });
-    expect(marked.map((m) => m.name).sort()).toEqual([
-      "Gemini 4 Hydrogen (antigravity)",
-      "Gemini 4 Neon (antigravity)",
-      "Gemini 4 carbon (antigravity)",
-    ]);
+    expect(marked.map((m) => m.name).sort()).toEqual(
+      [...getPageNewModels().names].sort(),
+    );
     models.forEach((m, i) => {
       const c = layout.callouts[i];
       if (c.kind !== "callout" && c.kind !== "new-only") return;

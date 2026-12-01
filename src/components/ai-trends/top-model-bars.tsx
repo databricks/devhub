@@ -179,7 +179,8 @@ function labelFitPlugin(
         state.waitingForFont = true;
         void document.fonts.load(font).then(() => {
           state.waitingForFont = false;
-          chart.update("none");
+          // Chart.js nulls `canvas` on destroy, as when the page is left before the font loads.
+          if (chart.canvas) chart.update("none");
         });
       }
       ctx.save();

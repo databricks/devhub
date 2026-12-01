@@ -93,11 +93,11 @@ export function ScatterChart({
   onSelectedFamiliesChange: (selected: string[]) => void;
   /** Points that carry a label; the rest show their name on hover or tap. */
   labeledNames: Set<string>;
-  /** Points of models added in the newest benchmark run; they get a ring. */
+  /** Points of models added in the newest benchmark run; they get a New callout. */
   newNames: string[];
-  /** Told which visible ringed points have no label after each layout, highest quality first. */
+  /** Told which visible new points have no label after each layout, highest quality first. */
   onNewUnlabeled?: (names: string[]) => void;
-  /** Tooltip line for a ringed point, e.g. "Added in the Nov 19, 2026 benchmark run". */
+  /** Tooltip line for a new point, e.g. "Added in the Nov 19, 2026 benchmark run". */
   newTooltip?: string;
 }) {
   const [hovered, setHovered] = useState<HoveredModel | null>(null);

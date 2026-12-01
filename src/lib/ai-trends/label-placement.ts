@@ -13,15 +13,6 @@ export type LabelItem = {
   required: boolean;
   /** False for a point drawn without a label: its marker is still kept clear. */
   labeled?: boolean;
-  /** This label's own gap from its marker, when it differs from the shared offset. */
-  offset?: number;
-  /**
-   * Strict placement: only these sides, in this order, with no leader ring,
-   * and only where the label is at least `clearOf` px nearer its own point
-   * than any other point, labeled or not. No side passing means no label.
-   */
-  angles?: number[];
-  clearOf?: number;
 };
 
 /**
@@ -44,13 +35,6 @@ type Box = { left: number; top: number; right: number; bottom: number };
 
 /** Sides first, then corners, so labels stay level with their marker when they can. */
 const ANGLES = [-90, 0, 90, 180, -45, 45, 135, -135];
-/**
- * Sides for a ringed new model's label: left, then above (also shifted either
- * way to clear a neighbour), then below-left. Each must be clearly its own.
- */
-export const RINGED_LABEL_ANGLES = [180, -90, -100, -80, -110, -70, 135];
-/** A ringed label sits at least this much nearer its own point than any other. */
-export const RINGED_LABEL_CLEAR = 10;
 /** Labels pushed out this many offsets get a leader line. */
 const FAR_RING = 2.6;
 /** Clear space kept around every marker. */
@@ -117,10 +101,9 @@ function placeInOrder(
     const r = marker / 2 + MARKER_MARGIN;
     return { left: x - r, top: y - r, right: x + r, bottom: y + r };
   });
-  const candidatesFor = (o: number) =>
-    [o, o * FAR_RING].flatMap((ring) =>
-      ANGLES.map((angle) => ({ angle, offset: ring })),
-    );
+  const candidates = [offset, offset * FAR_RING].flatMap((ring) =>
+    ANGLES.map((angle) => ({ angle, offset: ring })),
+  );
   const placed: Box[] = [];
   const placements = items.map(() => HIDDEN);
   const unplaced: number[] = [];
@@ -128,33 +111,19 @@ function placeInOrder(
   let covering = 0;
   for (const i of order) {
     if (items[i].labeled === false) continue;
-    const near = items[i].offset ?? offset;
-    const { angles, clearOf } = items[i];
-    const candidates = angles
-      ? angles.map((angle) => ({ angle, offset: near }))
-      : candidatesFor(near);
-    // Every other point, labeled or not, must sit clearly farther from the label.
-    const ownsIt = (box: Box) => {
-      if (clearOf === undefined) return true;
-      const own = distanceToBox(items[i].x, items[i].y, box);
-      return items.every(
-        (other, j) =>
-          j === i || distanceToBox(other.x, other.y, box) >= own + clearOf,
-      );
-    };
     const fits = (box: Box) =>
       inside(box, area) && !placed.some((p) => overlaps(box, p));
     const coversMarker = (box: Box) =>
       markers.some((m, j) => j !== i && overlaps(box, m));
     const spot = candidates.find(({ angle, offset: o }) => {
       const box = labelBox(items[i], angle, o);
-      return fits(box) && !coversMarker(box) && ownsIt(box);
+      return fits(box) && !coversMarker(box);
     });
     if (spot) {
       const box = labelBox(items[i], spot.angle, spot.offset);
       placements[i] = {
         ...spot,
-        leader: spot.offset > near,
+        leader: spot.offset > offset,
         hidden: false,
         box,
       };
@@ -162,7 +131,7 @@ function placeInOrder(
       continue;
     }
     unplaced.push(i);
-    if (!items[i].required || angles) continue;
+    if (!items[i].required) continue;
     // Next, a wider search: further out, clearly its own, leader clear of logos.
     const { x: px, y: py } = items[i];
     const leaderClear = (box: Box) => {
@@ -195,7 +164,7 @@ function placeInOrder(
       );
     };
     const wide = WIDE_RINGS.flatMap((ring) =>
-      WIDE_ANGLES.map((angle) => ({ angle, offset: near * ring })),
+      WIDE_ANGLES.map((angle) => ({ angle, offset: offset * ring })),
     ).find(({ angle, offset: o }) => {
       const box = labelBox(items[i], angle, o);
       return (
@@ -224,7 +193,7 @@ function placeInOrder(
       placements[i] = {
         angle: fallback.angle,
         offset: fallback.offset,
-        leader: fallback.offset > near,
+        leader: fallback.offset > offset,
         hidden: false,
         box: fallback.box,
       };

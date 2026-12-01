@@ -20,7 +20,7 @@ type ScatterCardProps = Omit<
   dateLabel: string;
   /** The chart's note copy: default, filtered and new-model sentences. */
   notes: Parameters<typeof getScatterNote>[0];
-  /** The run new models were added in, as the page writes dates; null when none are ringed. */
+  /** The run new models were added in, as the page writes dates; null when none are new. */
   addedLabel: string | null;
   shareVersion: string;
 };
@@ -41,14 +41,8 @@ export function ScatterCard({
   // The chart draws no labels on narrow screens, so the filtered note would be wrong there.
   const narrow = useIsNarrow();
   const labeled = useMemo(
-    () =>
-      getLabeledNames(
-        chart.models,
-        chart.paretoNames,
-        selectedFamilies,
-        chart.newNames,
-      ),
-    [chart.models, chart.paretoNames, selectedFamilies, chart.newNames],
+    () => getLabeledNames(chart.models, chart.paretoNames, selectedFamilies),
+    [chart.models, chart.paretoNames, selectedFamilies],
   );
   const visibleFamilies = new Map(chart.models.map((m) => [m.name, m.vendor]));
   const visibleNew = chart.newNames.filter(
@@ -59,7 +53,7 @@ export function ScatterCard({
   const [unlabeled, setUnlabeled] = useState<string[] | null>(null);
   const note = getScatterNote(notes, {
     // Narrow screens draw no labels: they get the phone wording, never the
-    // desktop filtered note (18981ec), but still know a filter is on.
+    // desktop filtered note, but still know a filter is on.
     all: labeled.all,
     phone: narrow,
     newNames: visibleNew,

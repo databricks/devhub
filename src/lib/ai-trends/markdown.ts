@@ -188,13 +188,13 @@ export function describeSpend(
   ].join(" ");
 }
 
-/** The scatter note as the page shows it unfiltered, naming ringed new models. */
+/** The scatter note as the page shows it unfiltered, naming new models. */
 function scatterNote(): string[] {
   const { names, addedLabel } = getPageNewModels();
   const note = getScatterNote(contentData.charts.scatter, {
     all: false,
     newNames: names,
-    // The Markdown page has no chart labels, so it names the ringed models.
+    // The Markdown page has no chart labels, so it names the new models.
     unlabeled: names,
     addedLabel,
   });

@@ -162,17 +162,17 @@ function hash(text: string): string {
 }
 
 /**
- * Changes whenever the card's copy, date, or chart data changes. X caches
- * link cards and their images by URL, so share links carry it as `?v=` to
- * get a fresh preview after a data update.
- */
-/**
  * Bump when the cards' look changes without their data changing, so the
  * versioned image URLs change and LinkedIn and X fetch the new images.
  * 2: the cards load Geist's bold weights, so 600/700 text renders bold.
  */
 const CARD_RENDER_VERSION = 2;
 
+/**
+ * Changes whenever the card's copy, date, or chart data changes. X caches
+ * link cards and their images by URL, so share links carry it as `?v=` to
+ * get a fresh preview after a data update.
+ */
 export function getShareVersion(slug: string): string {
   const card = getShareCard(slug);
   if (!card) throw new Error(`No AI Index share card for "${slug}"`);

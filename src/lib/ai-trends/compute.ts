@@ -302,19 +302,16 @@ export function getLabeledNames(
   models: BenchmarkModel[],
   paretoNames: string[],
   selectedFamilies: string[],
-  newNames: string[] = [],
 ): { names: Set<string>; all: boolean } {
   const visible =
     selectedFamilies.length === 0
       ? models
       : models.filter((m) => selectedFamilies.includes(m.vendor));
   const all = selectedFamilies.length > 0 && visible.length <= LABEL_ALL_MAX;
-  // New models off the frontier get a callout instead of a plain label.
-  void newNames;
-  const labeled = new Set(paretoNames);
+  const pareto = new Set(paretoNames);
   return {
     names: new Set(
-      visible.filter((m) => all || labeled.has(m.name)).map((m) => m.name),
+      visible.filter((m) => all || pareto.has(m.name)).map((m) => m.name),
     ),
     all,
   };

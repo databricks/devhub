@@ -3,7 +3,7 @@ import { benchmarkData, industryData } from "./data";
 import { formatDate, weekEnd } from "./format";
 
 /**
- * The page's ringed new models: shown points whose model joined in the newest
+ * The page's new models: shown points whose model joined in the newest
  * benchmark run, counted against the page's "Data through" date. Shared by
  * the chart, the share card and the Markdown page so all three agree.
  */

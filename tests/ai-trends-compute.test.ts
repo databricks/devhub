@@ -32,8 +32,6 @@ import {
 import {
   placeLabels,
   placeNewCallouts,
-  RINGED_LABEL_ANGLES,
-  RINGED_LABEL_CLEAR,
 } from "../src/lib/ai-trends/label-placement";
 import type { ShareGroup } from "../src/lib/ai-trends/schema";
 
@@ -1042,7 +1040,7 @@ describe("placeNewCallouts", () => {
   });
 
   test("phone: Neon gets a level leader from its own tip, never one that reads as carbon's", () => {
-    // Phone (390): logos 18 px, positions from the settled capture at 651e6e9.
+    // Phone (390): logos 18 px.
     const at = (x: number, y: number, isNew = false) => ({
       x,
       y,
@@ -1078,8 +1076,8 @@ describe("placeNewCallouts", () => {
   });
 
   test("no part of a leader passes within 3 px of another logo, between its ends too", () => {
-    // The Reviewer's case: sampled points pass, but the segment's interior
-    // came 2.396 px from the second neighbour's edge.
+    // Sampled points along this leader pass, but its interior comes
+    // 2.396 px from the second neighbour's edge.
     const items = [pt(100, 100, true), pt(92, 84), pt(100.7008, 123.328)];
     const placed = placeNewCallouts(items, [0, 1, 2], [], area, size, {
       names: true,
@@ -1193,82 +1191,6 @@ describe("placeLabels", () => {
       });
     });
     expect(placements.some((p) => p.leader && !p.hidden)).toBe(true);
-  });
-
-  test("a label with its own offset sits that far out, without a leader", () => {
-    const [p] = placeLabels([{ ...item(200, 150, 1), offset: 16 }], area, 10);
-    expect(p.offset).toBe(16);
-    expect(p.leader).toBe(false);
-    expect(p.box!.bottom).toBeCloseTo(150 - 16);
-  });
-
-  test("a ringed label goes left, level with its point, clear of an unlabeled neighbour", () => {
-    // A ringed point over an unlabeled one, with a logo above-right.
-    const ringed = {
-      ...item(200, 100, 2),
-      offset: 16,
-      angles: RINGED_LABEL_ANGLES,
-      clearOf: RINGED_LABEL_CLEAR,
-    };
-    const placements = placeLabels(
-      [
-        ringed,
-        { ...item(191, 135, 1), labeled: false },
-        { ...item(262, 82, 0), labeled: false },
-      ],
-      area,
-      10,
-    );
-    const p = placements[0];
-    expect(p.hidden).toBe(false);
-    expect(p.angle).toBe(180);
-    expect(p.leader).toBe(false);
-    const d = (x: number, y: number) =>
-      Math.hypot(
-        Math.max(p.box!.left - x, 0, x - p.box!.right),
-        Math.max(p.box!.top - y, 0, y - p.box!.bottom),
-      );
-    expect(d(191, 135)).toBeGreaterThanOrEqual(
-      d(200, 100) + RINGED_LABEL_CLEAR,
-    );
-  });
-
-  test("a ringed label with no side clearly its own is left off (Neon on Nov 19)", () => {
-    const ringed = {
-      ...item(200, 150, 1),
-      offset: 16,
-      angles: [180],
-      clearOf: RINGED_LABEL_CLEAR,
-      required: true,
-    };
-    const [p] = placeLabels(
-      [ringed, { ...item(150, 150, 0), labeled: false, marker: 4 }],
-      area,
-      10,
-    );
-    expect(p.hidden).toBe(true);
-  });
-
-  test("Neon beside carbon, GLM 5.3 and Fable 5.2 (desktop, Nov 19) gets the ring only", () => {
-    const logo = (x: number, y: number) => ({
-      ...item(x, y, 0),
-      labeled: false,
-    });
-    const neon = {
-      ...item(983, 137, 1),
-      width: 117,
-      height: 21.4,
-      marker: 36,
-      offset: 16,
-      angles: RINGED_LABEL_ANGLES,
-      clearOf: RINGED_LABEL_CLEAR,
-    };
-    const [p] = placeLabels(
-      [neon, logo(974, 152), logo(893, 112), logo(1045, 119), logo(782, 144)],
-      { left: 0, top: 0, right: 1300, bottom: 400 },
-      10,
-    );
-    expect(p.hidden).toBe(true);
   });
 
   test("an unlabeled point gets no label but keeps its logo clear", () => {

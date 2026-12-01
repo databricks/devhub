@@ -2,6 +2,7 @@ import {
   getAtLeastLayers,
   getBestPerModel,
   getParetoNames,
+  getScatterNote,
   getTopModelPanels,
   type MetricBar,
 } from "./compute";
@@ -12,6 +13,7 @@ import {
   formatDate,
   WEEKS_NOTE,
 } from "./format";
+import { getPageNewModels } from "./new-models";
 import type { ShareGroup } from "./schema";
 import { getShareCard, getSharePath, type ShareSlug } from "./share-cards";
 
@@ -186,6 +188,19 @@ export function describeSpend(
   ].join(" ");
 }
 
+/** The scatter note as the page shows it unfiltered, naming new models. */
+function scatterNote(): string[] {
+  const { names, addedLabel } = getPageNewModels();
+  const note = getScatterNote(contentData.charts.scatter, {
+    all: false,
+    newNames: names,
+    // The Markdown page has no chart labels, so it names the new models.
+    unlabeled: names,
+    addedLabel,
+  });
+  return note ? [note, ""] : [];
+}
+
 function describeFrontier(): string[] {
   const models = getBestPerModel(benchmarkData.models);
   const frontier = new Set(getParetoNames(models));
@@ -293,7 +308,7 @@ export function renderAiIndexMarkdown(): string {
     "",
     ...describeFrontier(),
     "",
-    ...(charts.scatter.note ? [charts.scatter.note, ""] : []),
+    ...scatterNote(),
     ...shareImageLinks("scatter"),
     "",
     ...topModelSection(panels.quality, top.quality, percent, []),

@@ -45,7 +45,8 @@ export function ShareAreaChart({
           borderWidth: 2,
           pointRadius: 0,
           pointHoverRadius: 4,
-          tension: 0.35,
+          // Straight segments between weekly points: a curve would show values between weeks.
+          tension: 0,
           datalabels: { display: false },
         })),
       },

@@ -1,6 +1,6 @@
 {
-  "source": "Databricks internal coding benchmark, aggregate results exported 2026-11-19, filtered to the latest model per class, plus Claude Fable 5.1",
-  "run_date": "2026-11-19",
+  "source": "Databricks internal coding benchmark, aggregate results exported 2026-11-28, filtered to the latest model per class, plus Claude Fable 5.1",
+  "run_date": "2026-11-28",
   "meta": {
     "quality_metric": "aggregate_best_score",
     "quality_metric_label": "Aggregate pass rate",
@@ -88,24 +88,28 @@
       "avg_latency_min": 53.5
     },
     {
-      "name": "Gemini 4 carbon (claude code)",
+      "name": "Gemini 4 carbon (antigravity)",
       "vendor": "Google",
       "color": "#4285f4",
-      "harness": "Claude Code",
-      "quality": 90.3,
-      "cost": 3.807,
-      "avg_turns": 62,
-      "avg_latency_min": 26.6
+      "harness": "Antigravity",
+      "quality": 90.9,
+      "cost": 4.674,
+      "avg_turns": null,
+      "avg_latency_min": null,
+      "added": "2026-11-28",
+      "published_through": "2026-11-29"
     },
     {
-      "name": "Gemini 4 Hydrogen (codex)",
+      "name": "Gemini 4 Hydrogen (antigravity)",
       "vendor": "Google",
       "color": "#4285f4",
-      "harness": "Codex",
-      "quality": 90.9,
-      "cost": 1.266,
-      "avg_turns": 35.9,
-      "avg_latency_min": 9.5
+      "harness": "Antigravity",
+      "quality": 94.3,
+      "cost": 1.19,
+      "avg_turns": null,
+      "avg_latency_min": null,
+      "added": "2026-11-28",
+      "published_through": "2026-11-29"
     },
     {
       "name": "Gemini Argon 4 (codex)",
@@ -228,14 +232,16 @@
       "avg_latency_min": 5.2
     },
     {
-      "name": "Gemini 4 Neon (codex)",
+      "name": "Gemini 4 Neon (antigravity)",
       "vendor": "Google",
       "color": "#4285f4",
-      "harness": "Codex",
-      "quality": 91.4,
-      "cost": 3.998,
-      "avg_turns": 46.4,
-      "avg_latency_min": 21.1
+      "harness": "Antigravity",
+      "quality": 92.0,
+      "cost": 1.849,
+      "avg_turns": null,
+      "avg_latency_min": null,
+      "added": "2026-11-28",
+      "published_through": "2026-11-29"
     }
   ]
 }

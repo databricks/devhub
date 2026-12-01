@@ -1,6 +1,7 @@
 import { getFamilies } from "./compute";
 import { benchmarkData, contentData, industryData } from "./data";
 import { formatBenchmarkRun, formatDataThrough } from "./format";
+import { getPageNewModels } from "./new-models";
 import { getVendorLogoEntries } from "./vendor-logos";
 
 export type ShareSlug =
@@ -121,7 +122,11 @@ function getChartData(slug: ShareSlug): unknown {
   const { long_term: longTerm, spend } = industryData;
   switch (slug) {
     case "scatter":
-      return { models: benchmarkData.models, logos: getVendorLogoEntries() };
+      return {
+        models: benchmarkData.models,
+        logos: getVendorLogoEntries(),
+        newModels: getPageNewModels(),
+      };
     case "token-share":
       return getShareGroupData("proprietary", "token");
     case "wallet-share":
@@ -157,6 +162,13 @@ function hash(text: string): string {
 }
 
 /**
+ * Bump when the cards' look changes without their data changing, so the
+ * versioned image URLs change and LinkedIn and X fetch the new images.
+ * 2: the cards load Geist's bold weights, so 600/700 text renders bold.
+ */
+const CARD_RENDER_VERSION = 2;
+
+/**
  * Changes whenever the card's copy, date, or chart data changes. X caches
  * link cards and their images by URL, so share links carry it as `?v=` to
  * get a fresh preview after a data update.
@@ -164,5 +176,7 @@ function hash(text: string): string {
 export function getShareVersion(slug: string): string {
   const card = getShareCard(slug);
   if (!card) throw new Error(`No AI Index share card for "${slug}"`);
-  return hash(JSON.stringify([card, getChartData(card.slug)]));
+  return hash(
+    JSON.stringify([card, getChartData(card.slug), CARD_RENDER_VERSION]),
+  );
 }

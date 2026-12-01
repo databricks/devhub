@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
-import { getLabeledNames } from "@/lib/ai-trends/compute";
+import { getLabeledNames, getScatterNote } from "@/lib/ai-trends/compute";
 import { renderCanvasImage } from "@/lib/ai-trends/share-image";
 import { useIsNarrow } from "@/lib/ai-trends/use-narrow";
 
@@ -18,9 +18,10 @@ type ScatterCardProps = Omit<
 > & {
   title: string;
   dateLabel: string;
-  note?: string;
-  /** The note while a family filter labels every visible point. */
-  noteFiltered?: string;
+  /** The chart's note copy: default, filtered and new-model sentences. */
+  notes: Parameters<typeof getScatterNote>[0];
+  /** The run new models were added in, as the page writes dates; null when none are new. */
+  addedLabel: string | null;
   shareVersion: string;
 };
 
@@ -31,8 +32,8 @@ type ScatterCardProps = Omit<
 export function ScatterCard({
   title,
   dateLabel,
-  note,
-  noteFiltered,
+  notes,
+  addedLabel,
   shareVersion,
   ...chart
 }: ScatterCardProps): ReactNode {
@@ -43,6 +44,22 @@ export function ScatterCard({
     () => getLabeledNames(chart.models, chart.paretoNames, selectedFamilies),
     [chart.models, chart.paretoNames, selectedFamilies],
   );
+  const visibleFamilies = new Map(chart.models.map((m) => [m.name, m.vendor]));
+  const visibleNew = chart.newNames.filter(
+    (n) =>
+      selectedFamilies.length === 0 ||
+      selectedFamilies.includes(visibleFamilies.get(n) ?? ""),
+  );
+  const [unlabeled, setUnlabeled] = useState<string[] | null>(null);
+  const note = getScatterNote(notes, {
+    // Narrow screens draw no labels: they get the phone wording, never the
+    // desktop filtered note, but still know a filter is on.
+    all: labeled.all,
+    phone: narrow,
+    newNames: visibleNew,
+    unlabeled,
+    addedLabel,
+  });
   const selectedLabels = chart.families
     .map(({ label }) => label)
     .filter((label) => selectedFamilies.includes(label));
@@ -59,7 +76,7 @@ export function ScatterCard({
     <ChartCard
       title={title}
       dateLabel={dateLabel}
-      note={labeled.all && !narrow && noteFiltered ? noteFiltered : note}
+      note={note}
       shareSlug="scatter"
       shareVersion={shareVersion}
       getShareImage={selectedLabels.length > 0 ? getFilteredImage : undefined}
@@ -69,6 +86,11 @@ export function ScatterCard({
         selectedFamilies={selectedFamilies}
         onSelectedFamiliesChange={setSelectedFamilies}
         labeledNames={labeled.names}
+        onNewUnlabeled={(names) =>
+          setUnlabeled((prev) =>
+            prev && prev.join("\n") === names.join("\n") ? prev : names,
+          )
+        }
       />
     </ChartCard>
   );

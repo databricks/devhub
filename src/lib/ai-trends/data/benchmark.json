@@ -100,14 +100,16 @@
       "published_through": "2026-11-29"
     },
     {
-      "name": "Gemini 4 Hydrogen (codex)",
+      "name": "Gemini 4 Hydrogen (antigravity)",
       "vendor": "Google",
       "color": "#4285f4",
-      "harness": "Codex",
-      "quality": 90.9,
-      "cost": 1.266,
-      "avg_turns": 35.9,
-      "avg_latency_min": 9.5
+      "harness": "Antigravity",
+      "quality": 94.3,
+      "cost": 1.19,
+      "avg_turns": null,
+      "avg_latency_min": null,
+      "added": "2026-11-28",
+      "published_through": "2026-11-29"
     },
     {
       "name": "Gemini Argon 4 (codex)",

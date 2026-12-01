@@ -232,14 +232,16 @@
       "avg_latency_min": 5.2
     },
     {
-      "name": "Gemini 4 Neon (codex)",
+      "name": "Gemini 4 Neon (antigravity)",
       "vendor": "Google",
       "color": "#4285f4",
-      "harness": "Codex",
-      "quality": 91.4,
-      "cost": 3.998,
-      "avg_turns": 46.4,
-      "avg_latency_min": 21.1
+      "harness": "Antigravity",
+      "quality": 92.0,
+      "cost": 1.849,
+      "avg_turns": null,
+      "avg_latency_min": null,
+      "added": "2026-11-28",
+      "published_through": "2026-11-29"
     }
   ]
 }

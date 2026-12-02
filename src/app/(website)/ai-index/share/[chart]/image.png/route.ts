@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
 
+import { loadOgFonts } from "@/lib/ai-trends/og/fonts";
 import { OG_SIZE } from "@/lib/ai-trends/og/frame";
 import { renderShareCard } from "@/lib/ai-trends/og/render";
 import { getShareCard, getShareSlugs } from "@/lib/ai-trends/share-cards";
@@ -37,8 +38,8 @@ export async function GET(
   const { chart } = await params;
   const card = getShareCard(chart);
   if (!card) notFound();
-  return new ImageResponse(
-    renderShareCard(card, await loadLogoDataUris()),
-    OG_SIZE,
-  );
+  return new ImageResponse(renderShareCard(card, await loadLogoDataUris()), {
+    ...OG_SIZE,
+    fonts: await loadOgFonts(),
+  });
 }

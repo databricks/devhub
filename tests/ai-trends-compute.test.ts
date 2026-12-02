@@ -4,21 +4,35 @@ import {
   getAtLeastLayers,
   getBestPerModel,
   getFamilies,
+  getLabeledNames,
   getLegendGroups,
   getMetricLayers,
   getModelShades,
+  getNewModels,
   getNiceMax,
   getParetoNames,
   getPricedModels,
   getProviderOrder,
   getQualityAxis,
+  getScatterNote,
   getSeriesLayers,
   getSpendAxis,
   getStackLayers,
   getTopModelPanels,
+  isNewThisWeek,
+  LABEL_ALL_MAX,
+  NEW_LABEL_MAX,
 } from "../src/lib/ai-trends/compute";
 import { benchmarkData, industryData } from "../src/lib/ai-trends/data";
-import { placeLabels } from "../src/lib/ai-trends/label-placement";
+import {
+  formatBenchmarkRun,
+  formatDataThrough,
+  weekEnd,
+} from "../src/lib/ai-trends/format";
+import {
+  placeLabels,
+  placeNewCallouts,
+} from "../src/lib/ai-trends/label-placement";
 import type { ShareGroup } from "../src/lib/ai-trends/schema";
 
 const { models } = benchmarkData;
@@ -190,6 +204,45 @@ describe("getModelShades", () => {
   test("is deterministic", () => {
     expect(getModelShades("#d97706", 5)).toEqual(getModelShades("#d97706", 5));
   });
+
+  test("Moonshot's #1c1c1c keeps its brand color as the newest and gets a visible middle shade", () => {
+    expect(getModelShades("#1c1c1c", 3)).toEqual([
+      "#999999",
+      "#5a5a5a",
+      "#1c1c1c",
+    ]);
+  });
+
+  /** WCAG relative luminance, the measure the darkening floor uses. */
+  const relativeLuminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+
+  test.each(["#1c1c1c", "#000000", "#1e3207"])(
+    "near-black base %s: newest shade is the base, luminance strictly falls with age",
+    (base) => {
+      for (let count = 2; count <= 6; count++) {
+        const shades = getModelShades(base, count);
+        expect(shades.at(-1)).toBe(base);
+        for (let i = 1; i < count; i++)
+          expect(relativeLuminance(shades[i])).toBeLessThan(
+            relativeLuminance(shades[i - 1]),
+          );
+      }
+    },
+  );
+
+  test("a base above the floor keeps the full darkening toward black", () => {
+    expect(getModelShades("#d97757", 3)).toEqual([
+      "#e6a692",
+      "#da7a5b",
+      "#98533d",
+    ]);
+  });
 });
 
 describe("share stacking", () => {
@@ -274,6 +327,17 @@ describe("share stacking", () => {
 
   for (const key of ["proprietary", "open_source"] as const) {
     for (const metric of ["token", "wallet"] as const) {
+      test(`${key} ${metric} legend reads the stack top to bottom`, () => {
+        const layers = getMetricLayers(
+          getStackLayers(industryData.share.groups[key]),
+          metric,
+        );
+        const legendOrder = getLegendGroups(layers).flatMap((g) =>
+          g.items.map((i) => i.label),
+        );
+        expect(legendOrder).toEqual(layers.map((l) => l.label).reverse());
+      });
+
       test(`${key} ${metric} shares sum to ~100 each week`, () => {
         const layers = getStackLayers(industryData.share.groups[key]);
         industryData.share.weeks.forEach((_, i) => {
@@ -520,6 +584,22 @@ describe("industry data", () => {
       }
     }
   });
+
+  test("Kimi K3 and Kimi K3.1 Pro read as different shades", () => {
+    const moonshot = industryData.share.groups.open_source.series.filter(
+      ({ provider }) => provider === "Moonshot",
+    );
+    const brand = getFamilies(models).find(
+      ({ label }) => label === "Moonshot",
+    )?.color;
+    if (!brand) throw new Error("No Moonshot family in the benchmark data");
+    const shades = getModelShades(brand, moonshot.length);
+    const shadeOf = (label: string) =>
+      shades[moonshot.findIndex((s) => s.label === label)];
+    expect(
+      deltaE(shadeOf("Kimi K3"), shadeOf("Kimi K3.1 Pro")),
+    ).toBeGreaterThanOrEqual(20);
+  });
 });
 
 describe("getBestPerModel", () => {
@@ -556,8 +636,9 @@ describe("getBestPerModel", () => {
 describe("getTopModelPanels", () => {
   const pool = [
     { ...makeModel("A (codex)", 95, 3, "Codex"), avg_latency_min: 20 },
+    // Worse and dearer than A's Codex run, so the chart shows Codex, but faster.
     {
-      ...makeModel("A (claude code)", 90, 1, "Claude Code"),
+      ...makeModel("A (claude code)", 70, 5, "Claude Code"),
       avg_latency_min: 4,
     },
     { ...makeModel("B (codex)", 92, 2, "Codex"), avg_latency_min: 5 },
@@ -568,16 +649,482 @@ describe("getTopModelPanels", () => {
   test("ranks each metric on its own, one bar per model", () => {
     const panels = getTopModelPanels(pool, 3);
     expect(panels.quality.map((b) => b.label)).toEqual(["A", "B", "C"]);
-    expect(panels.time.map((b) => b.label)).toEqual(["D", "A", "B"]);
-    expect(panels.cost.map((b) => b.label)).toEqual(["C", "A", "B"]);
+    expect(panels.time.map((b) => b.label)).toEqual(["D", "B", "A"]);
+    expect(panels.cost.map((b) => b.label)).toEqual(["C", "B", "A"]);
     expect(panels.missingTime).toEqual(["C"]);
   });
 
-  test("shows each model in its best harness for that metric", () => {
+  test("ranks the run the chart shows, not the best value per metric", () => {
+    const chartRun = getBestPerModel(pool).find((m) => m.name.startsWith("A "));
+    expect(chartRun?.harness).toBe("Codex");
     const panels = getTopModelPanels(pool, 3);
-    expect(panels.quality[0]).toMatchObject({ harness: "Codex", value: 95 });
-    expect(panels.time[1]).toMatchObject({ harness: "Claude Code", value: 4 });
-    expect(panels.cost[1]).toMatchObject({ harness: "Claude Code", value: 1 });
+    const a = (bars: { label: string }[]) => bars.find((b) => b.label === "A");
+    expect(a(panels.quality)).toMatchObject({ harness: "Codex", value: 95 });
+    expect(a(panels.time)).toMatchObject({ harness: "Codex", value: 20 });
+    expect(a(panels.cost)).toMatchObject({ harness: "Codex", value: 3 });
+  });
+
+  test("an unpriced model keeps its row in quality and time only", () => {
+    const panels = getTopModelPanels(pool, 5);
+    expect(panels.quality.map((b) => b.label)).toContain("D");
+    expect(panels.time[0]).toMatchObject({ label: "D", value: 1 });
+    expect(panels.cost.map((b) => b.label)).not.toContain("D");
+  });
+
+  test("every model tied at the cutoff is shown, ordered by name", () => {
+    const tied = [
+      makeModel("Zed (codex)", 90, 1),
+      makeModel("Amy (codex)", 90, 2),
+      makeModel("Top (codex)", 99, 3),
+      makeModel("Low (codex)", 80, 0.5),
+    ];
+    const panels = getTopModelPanels(tied, 2);
+    expect(panels.quality.map((b) => b.label)).toEqual(["Top", "Amy", "Zed"]);
+  });
+
+  test("a third harness, Antigravity, is ranked like the other two", () => {
+    const three = [
+      { ...makeModel("G (codex)", 80, 2, "Codex"), avg_latency_min: 9 },
+      {
+        ...makeModel("G (claude code)", 78, 2.5, "Claude Code"),
+        avg_latency_min: 8,
+      },
+      // Better and cheaper than both: the chart shows it, with no timing data.
+      makeModel("G (antigravity)", 95, 1, "Antigravity"),
+      { ...makeModel("M (codex)", 85, 3, "Codex"), avg_latency_min: 5 },
+    ];
+    expect(getBestPerModel(three).map((m) => m.name)).toContain(
+      "G (antigravity)",
+    );
+    const panels = getTopModelPanels(three, 10);
+    expect(panels.quality[0]).toMatchObject({
+      label: "G",
+      harness: "Antigravity",
+      value: 95,
+    });
+    expect(panels.time.map((b) => b.label)).toEqual(["M"]);
+    expect(panels.missingTime).toEqual(["G"]);
+  });
+
+  describe("on the live benchmark", () => {
+    const panels = getTopModelPanels(models, 10);
+
+    test("quality has 10 rows: Hydrogen 3rd in Antigravity, no tie at 10th", () => {
+      expect(panels.quality).toHaveLength(10);
+      expect(panels.quality[2]).toMatchObject({
+        label: "Gemini 4 Hydrogen",
+        harness: "Antigravity",
+        value: 94.3,
+      });
+      expect(panels.quality.map((b) => b.label)).not.toContain(
+        "Claude Opus 5.5",
+      );
+    });
+
+    test("time and cost have no tie at the cutoff: 10 rows each", () => {
+      expect(panels.time).toHaveLength(10);
+      expect(panels.cost).toHaveLength(10);
+    });
+
+    test("the Antigravity runs have no timing, so they're named, not ranked", () => {
+      expect(
+        [...panels.missingTime].sort((a, b) => a.localeCompare(b)),
+      ).toEqual([
+        "Gemini 4 carbon",
+        "Gemini 4 Hydrogen",
+        "Gemini 4 Neon",
+        "Muse Ember 1.0",
+      ]);
+      expect(panels.time.map((b) => b.label)).not.toContain(
+        "Gemini 4 Hydrogen",
+      );
+    });
+
+    test("ties within the list are ordered by name", () => {
+      const at = (v: number) =>
+        panels.quality.filter((b) => b.value === v).map((b) => b.label);
+      expect(at(93.1)).toEqual(["DeepSeek V4.1 Flash 1017", "GLM 5.3"]);
+      expect(at(92.6)).toEqual(["Claude Fable 5.2", "Claude Sonnet 5.5"]);
+      expect(at(91.4)).toEqual(["Kimi K3.1 Pro", "Muse Ember 1.0"]);
+    });
+
+    test("every row is the run the chart shows", () => {
+      const chart = new Map(
+        getBestPerModel(models).map((m) => [
+          m.name.replace(/\s+\([^)]*\)$/, ""),
+          m.harness,
+        ]),
+      );
+      for (const bars of [panels.quality, panels.time, panels.cost])
+        for (const b of bars) expect(b.harness).toBe(chart.get(b.label));
+    });
+  });
+});
+
+describe("getLabeledNames", () => {
+  const priced = getBestPerModel(models);
+  const pareto = getParetoNames(priced);
+
+  test("with no filter, only frontier points are labeled", () => {
+    const { names, all } = getLabeledNames(priced, pareto, []);
+    expect(all).toBe(false);
+    expect([...names].sort()).toEqual([...pareto].sort());
+  });
+
+  test("a filter leaving few points labels every visible point", () => {
+    const pool = [
+      makeModel("A1", 90, 1, "h", "A"),
+      makeModel("A2", 80, 2, "h", "A"),
+      makeModel("B1", 95, 0.5, "h", "B"),
+    ];
+    const { names, all } = getLabeledNames(pool, ["B1"], ["A"]);
+    expect(all).toBe(true);
+    expect([...names].sort()).toEqual(["A1", "A2"]);
+  });
+
+  test("a filter leaving more than the cap labels only its frontier points", () => {
+    const pool = Array.from({ length: LABEL_ALL_MAX + 1 }, (_, i) =>
+      makeModel(`A${i}`, 80 + i, 1 + i, "h", "A"),
+    );
+    const { names, all } = getLabeledNames(pool, ["A0", "A3"], ["A"]);
+    expect(all).toBe(false);
+    expect([...names].sort()).toEqual(["A0", "A3"]);
+  });
+
+  test("the frontier stays global: a family's best point isn't labeled as frontier", () => {
+    const pool = [
+      ...Array.from({ length: LABEL_ALL_MAX + 1 }, (_, i) =>
+        makeModel(`A${i}`, 80 + i * 0.1, 5 + i, "h", "A"),
+      ),
+      makeModel("B1", 99, 0.5, "h", "B"),
+    ];
+    const { names } = getLabeledNames(pool, ["B1"], ["A"]);
+    expect(names.size).toBe(0);
+  });
+});
+
+describe("isNewThisWeek and getNewModels", () => {
+  const row = (
+    name: string,
+    quality: number,
+    cost: number,
+    published_through?: string,
+    added?: string,
+  ) => ({
+    ...makeModel(name, quality, cost),
+    ...(published_through ? { published_through } : {}),
+    ...(added ? { added } : {}),
+  });
+
+  test("a row is new only in the update that first publishes it", () => {
+    const neon = row("Neon (codex)", 91, 4, "2026-11-22", "2026-11-19");
+    expect(isNewThisWeek(neon, "2026-11-22")).toBe(true);
+    expect(isNewThisWeek(neon, "2026-11-29")).toBe(false);
+    expect(isNewThisWeek(row("Old (codex)", 90, 1), "2026-11-22")).toBe(false);
+  });
+
+  test("new shown points, highest quality first, with their run date", () => {
+    const pool = [
+      row("Old (codex)", 90, 1),
+      row("NewA (codex)", 85, 3, "2026-11-22", "2026-11-19"),
+      row("NewB (codex)", 92, 4, "2026-11-22", "2026-11-19"),
+      row("LastWeek (codex)", 93, 2, "2026-11-15", "2026-11-12"),
+    ];
+    expect(getNewModels(pool, pool, "2026-11-22")).toEqual({
+      names: ["NewB (codex)", "NewA (codex)"],
+      added: "2026-11-19",
+    });
+    expect(getNewModels(pool, pool, "2026-11-29")).toEqual({
+      names: [],
+      added: null,
+    });
+  });
+
+  test("the shown point counts when another harness row is the new one", () => {
+    const pool = [
+      row("New (claude code)", 88, 5, "2026-11-22", "2026-11-19"),
+      row("New (codex)", 91, 2),
+    ];
+    expect(getNewModels(pool, [pool[1]], "2026-11-22").names).toEqual([
+      "New (codex)",
+    ]);
+  });
+});
+
+describe("getScatterNote", () => {
+  const copy = {
+    note: "Base.",
+    note_filtered: "Filtered.",
+    note_new: "Points marked New were added in the {date} benchmark run.",
+    note_new_unlabeled: "New in the {date} benchmark run: {names}.",
+  };
+  const note = (all: boolean, newNames: string[], unlabeled: string[] | null) =>
+    getScatterNote(copy, {
+      all,
+      newNames,
+      unlabeled,
+      addedLabel: newNames.length ? "Nov 19, 2026" : null,
+    });
+
+  test("no new point, no sentence", () => {
+    expect(note(false, [], [])).toBe("Base.");
+  });
+
+  test("every new point named on the chart: the 'Points marked New' line", () => {
+    expect(note(false, ["A"], [])).toBe(
+      "Base. Points marked New were added in the Nov 19, 2026 benchmark run.",
+    );
+    expect(note(true, ["A"], [])).toBe(
+      "Filtered. Points marked New were added in the Nov 19, 2026 benchmark run.",
+    );
+  });
+
+  test("any new point without a name (or not placed yet): name them all", () => {
+    expect(
+      note(false, ["Gemini 4 Neon (codex)"], ["Gemini 4 Neon (codex)"]),
+    ).toBe(
+      "Base. New in the Nov 19, 2026 benchmark run: Gemini 4 Neon (codex).",
+    );
+    expect(note(false, ["A", "B", "C"], ["C"])).toBe(
+      "Base. New in the Nov 19, 2026 benchmark run: A, B, and C.",
+    );
+    expect(note(false, ["A", "B", "C", "D", "E"], ["E"])).toBe(
+      "Base. New in the Nov 19, 2026 benchmark run: A, B, C, and 2 more.",
+    );
+    expect(note(false, ["A", "B"], null)).toBe(
+      "Base. New in the Nov 19, 2026 benchmark run: A and B.",
+    );
+  });
+});
+
+describe("getScatterNote on phones", () => {
+  const copy = {
+    note: "Base. Labeled points are on the frontier.",
+    note_filtered: "Filtered. Labels show every model.",
+    note_new: "Points marked New were added in the {date} benchmark run.",
+    note_new_unlabeled: "New in the {date} benchmark run: {names}.",
+    note_phone: "Base. Points on the dashed line are on the frontier.",
+    note_filtered_phone: "Filtered. The dashed line is still the frontier.",
+  };
+  const phone = (all: boolean, newNames: string[]) =>
+    getScatterNote(copy, {
+      all,
+      phone: true,
+      newNames,
+      unlabeled: newNames,
+      addedLabel: newNames.length ? "Nov 19, 2026" : null,
+    });
+
+  test("never mentions labels, and names every new model", () => {
+    expect(phone(false, [])).toBe(
+      "Base. Points on the dashed line are on the frontier.",
+    );
+    expect(phone(false, ["Gemini 4 Neon (codex)"])).toBe(
+      "Base. Points on the dashed line are on the frontier. New in the Nov 19, 2026 benchmark run: Gemini 4 Neon (codex).",
+    );
+  });
+
+  test("with a family filter on, it still names the new models", () => {
+    expect(phone(true, ["Gemini 4 Neon (codex)"])).toBe(
+      "Filtered. The dashed line is still the frontier. New in the Nov 19, 2026 benchmark run: Gemini 4 Neon (codex).",
+    );
+  });
+});
+
+describe("placeNewCallouts", () => {
+  const area = { left: 0, top: 0, right: 400, bottom: 300 };
+  const pt = (x: number, y: number, isNew = false, labeled = false) => ({
+    x,
+    y,
+    marker: 24,
+    isNew,
+    labeled,
+  });
+  const size = { fullWidth: () => 120, newWidth: 30, height: 16 };
+  const overlaps = (
+    a: { left: number; top: number; right: number; bottom: number },
+    b: { left: number; top: number; right: number; bottom: number },
+  ) =>
+    a.left < b.right &&
+    b.left < a.right &&
+    a.top < b.bottom &&
+    b.top < a.bottom;
+
+  test("leads away from the nearest neighbour and names the model", () => {
+    // Neighbour below-left, like Gemini 4 carbon under Neon.
+    const [c] = placeNewCallouts(
+      [pt(200, 100, true), pt(191, 116)],
+      [0, 1],
+      [],
+      area,
+      size,
+      { names: true, max: 3 },
+    );
+    expect(c.kind).toBe("callout");
+    if (c.kind !== "callout") return;
+    expect(c.leader.x1).toBeGreaterThan(200);
+    expect(c.text.align).toBe("left");
+    expect(
+      overlaps(c.box, { left: 177, top: 102, right: 205, bottom: 130 }),
+    ).toBe(false);
+  });
+
+  test("a new point with its own label gets a prefix, not a leader", () => {
+    const [c] = placeNewCallouts(
+      [pt(200, 100, true, true)],
+      [0],
+      [],
+      area,
+      size,
+      {
+        names: true,
+        max: 3,
+      },
+    );
+    expect(c.kind).toBe("prefix");
+  });
+
+  test("past the cap, or on phones, it falls back to 'New' only", () => {
+    const items = [pt(100, 60, true), pt(300, 200, true)];
+    const capped = placeNewCallouts(items, [0, 1], [], area, size, {
+      names: true,
+      max: 1,
+    });
+    expect(capped.map((c) => c.kind)).toEqual(["callout", "new-only"]);
+    const phone = placeNewCallouts(items, [0, 1], [], area, size, {
+      names: false,
+      max: 0,
+    });
+    expect(phone.map((c) => c.kind)).toEqual(["new-only", "new-only"]);
+  });
+
+  // Neon over carbon with Fable 5.2 above-right, as on the Nov 19 page.
+  const neonPair = (scale: number, marker: number) => {
+    const at = (x: number, y: number, isNew = false) => ({
+      x: x * scale,
+      y: y * scale,
+      marker,
+      isNew,
+      labeled: false,
+    });
+    return [at(983, 137, true), at(974, 152), at(1045, 119), at(893, 112)];
+  };
+  const own = (
+    items: ReturnType<typeof neonPair>,
+    c: ReturnType<typeof placeNewCallouts>[number],
+  ) => {
+    if (c.kind !== "callout" && c.kind !== "new-only") return false;
+    const edgeBox = (o: (typeof items)[number]) =>
+      Math.hypot(
+        Math.max(c.box.left - o.x, 0, o.x - c.box.right),
+        Math.max(c.box.top - o.y, 0, o.y - c.box.bottom),
+      ) -
+      o.marker / 2;
+    const edgeStart = (o: (typeof items)[number]) =>
+      Math.hypot(c.leader.x0 - o.x, c.leader.y0 - o.y) - o.marker / 2;
+    // The leader starts clearly nearer Neon (3 px), and the label sits clear of other logos.
+    return items
+      .slice(1)
+      .every((o) => edgeStart(o) >= edgeStart(items[0]) + 3 && edgeBox(o) >= 4);
+  };
+  const wide = { left: 0, top: 0, right: 1400, bottom: 400 };
+
+  test("desktop: Neon's callout is clearly Neon's, not carbon's", () => {
+    const items = neonPair(1, 24);
+    const [c] = placeNewCallouts(items, [0, 1, 2, 3], [], wide, size, {
+      names: true,
+      max: 3,
+    });
+    expect(c.kind).toBe("callout");
+    expect(own(items, c)).toBe(true);
+  });
+
+  test("phone: Neon gets a level leader from its own tip, never one that reads as carbon's", () => {
+    // Phone (390): logos 18 px.
+    const at = (x: number, y: number, isNew = false) => ({
+      x,
+      y,
+      marker: 18,
+      isNew,
+      labeled: false,
+    });
+    const items = [
+      at(259, 417, true),
+      at(257, 433),
+      at(271, 400),
+      at(242, 394),
+    ];
+    const area = { left: 0, top: 300, right: 340, bottom: 520 };
+    const phone = { ...size, newWidth: 26 };
+    const [c] = placeNewCallouts(items, [0, 1, 2, 3], [], area, phone, {
+      names: false,
+      max: 0,
+      level: true,
+    });
+    expect(c.kind).toBe("new-only");
+    if (c.kind !== "new-only") return;
+    expect(c.leader.y0).toBeCloseTo(items[0].y);
+    expect(c.leader.x0).toBeGreaterThan(items[0].x + items[0].marker / 2);
+    expect(c.leader.y1).toBeLessThanOrEqual(items[0].y);
+    expect(own(items, c)).toBe(true);
+    // The old diagonal from the lower-right flank is refused by the guard.
+    const [diag] = placeNewCallouts(items, [0, 1, 2, 3], [], area, phone, {
+      names: false,
+      max: 0,
+    });
+    expect(diag.kind === "none" || own(items, diag)).toBe(true);
+  });
+
+  test("no part of a leader passes within 3 px of another logo, between its ends too", () => {
+    // Sampled points along this leader pass, but its interior comes
+    // 2.396 px from the second neighbour's edge.
+    const items = [pt(100, 100, true), pt(92, 84), pt(100.7008, 123.328)];
+    const placed = placeNewCallouts(items, [0, 1, 2], [], area, size, {
+      names: true,
+      max: 3,
+    });
+    const c = placed[0];
+    // The down-right spot is refused; the callout moves up-right instead.
+    expect(c.kind).toBe("callout");
+    if (c.kind !== "callout") return;
+    expect(c.leader.y1).toBeLessThan(c.leader.y0);
+    const segEdge = (
+      o: (typeof items)[number],
+      ax: number,
+      ay: number,
+      bx: number,
+      by: number,
+    ) => {
+      const dx = bx - ax;
+      const dy = by - ay;
+      const t = Math.max(
+        0,
+        Math.min(
+          1,
+          ((o.x - ax) * dx + (o.y - ay) * dy) / (dx * dx + dy * dy || 1),
+        ),
+      );
+      return (
+        Math.hypot(o.x - (ax + t * dx), o.y - (ay + t * dy)) - o.marker / 2
+      );
+    };
+    const { x0, y0, x1, y1, x2, y2 } = c.leader;
+    for (const o of items.slice(1)) {
+      expect(segEdge(o, x0, y0, x1, y1)).toBeGreaterThanOrEqual(3);
+      expect(segEdge(o, x1, y1, x2, y2)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  test("with no room at all, nothing is drawn (the note names it)", () => {
+    const [c] = placeNewCallouts(
+      [pt(15, 15, true)],
+      [0],
+      [{ left: 0, top: 0, right: 400, bottom: 300 }],
+      area,
+      size,
+      { names: true, max: 3 },
+    );
+    expect(c.kind).toBe("none");
   });
 });
 
@@ -646,6 +1193,18 @@ describe("placeLabels", () => {
     expect(placements.some((p) => p.leader && !p.hidden)).toBe(true);
   });
 
+  test("an unlabeled point gets no label but keeps its logo clear", () => {
+    const placements = placeLabels(
+      [item(100, 100, 1), { ...item(100, 70, 2), labeled: false }],
+      area,
+      10,
+    );
+    expect(placements[1].hidden).toBe(true);
+    // The labeled point can't go on top: the unlabeled logo sits there.
+    expect(placements[0].hidden).toBe(false);
+    expect(placements[0].angle).not.toBe(-90);
+  });
+
   test("hides an optional label with no clear spot but keeps a required one", () => {
     const boxedIn = (required: boolean) =>
       placeLabels(
@@ -662,5 +1221,17 @@ describe("placeLabels", () => {
       )[0];
     expect(boxedIn(false).hidden).toBe(true);
     expect(boxedIn(true).hidden).toBe(false);
+  });
+});
+
+describe("weekly date labels", () => {
+  test("a Monday week start ends on the Sunday six days later", () => {
+    expect(weekEnd("2026-11-09")).toBe("2026-11-15");
+    expect(weekEnd("2026-12-28")).toBe("2027-01-03");
+    expect(formatDataThrough("2026-11-09")).toBe("Data through Nov 15, 2026");
+  });
+
+  test("benchmark runs keep their own run date", () => {
+    expect(formatBenchmarkRun("2026-11-08")).toBe("Benchmark run Nov 8, 2026");
   });
 });

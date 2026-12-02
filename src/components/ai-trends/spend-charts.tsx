@@ -46,7 +46,8 @@ function SpendPanel({
             borderWidth: 2,
             pointRadius: single ? 5 : 0,
             pointBackgroundColor: CHART_BLUE,
-            tension: 0.35,
+            // Straight segments between weekly points: a curve would show values between weeks.
+            tension: 0,
           },
         ],
       },

@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 
-import type { QualityAxis } from "@/lib/ai-trends/compute";
+import { NEW_LABEL_MAX, type QualityAxis } from "@/lib/ai-trends/compute";
+import {
+  CALLOUT_COLOR,
+  placeLabels,
+  placeNewCallouts,
+} from "@/lib/ai-trends/label-placement";
 import type { BenchmarkModel } from "@/lib/ai-trends/schema";
 
 import {
@@ -18,19 +23,30 @@ const PLOT = { left: 56, right: 12, top: 8, bottom: 30 };
 const Y_STEP = 5;
 const LOGO_SIZE = 26;
 const FRONTIER_LOGO_SIZE = 32;
+const LABEL_SIZE = 14;
+const LABEL_OFFSET = 6;
+/** Satori has no text metrics; this over-estimates Inter at LABEL_SIZE a little. */
+const labelWidth = (text: string) =>
+  Math.ceil(text.length * LABEL_SIZE * 0.56) + 6;
+const LABEL_HEIGHT = Math.ceil(LABEL_SIZE * 1.2) + 4;
+/** "New " in bold, as Satori sets it; over-estimated like `labelWidth`. */
+const NEW_PREFIX_WIDTH = Math.ceil(4 * LABEL_SIZE * 0.62);
 
-export function OgScatter({
+/**
+ * The share card's scatter geometry: scales, frontier labels and "New"
+ * callouts, as `OgScatter` draws them. Pure, so tests can check the layout.
+ */
+export function layoutOgScatter({
   models,
   axis,
   paretoNames,
-  logos,
+  newNames = [],
 }: {
   models: BenchmarkModel[];
   axis: QualityAxis;
   paretoNames: string[];
-  /** Vendor name to logo image source; vendors without one get a dot. */
-  logos: Record<string, string>;
-}): ReactNode {
+  newNames?: string[];
+}) {
   const costs = models.map((m) => m.cost);
   const xMin = Math.min(...costs) * 0.55;
   const xMax = Math.max(...costs) * 1.25;
@@ -41,6 +57,8 @@ export function OgScatter({
   const x = logScale(xMin, xMax, left, right);
   const y = linear(axis.min, axis.max, bottom, top);
   const paretoSet = new Set(paretoNames);
+  const newSet = new Set(newNames);
+  const labeledSet = new Set(paretoNames);
   const pareto = models
     .filter((m) => paretoSet.has(m.name))
     .sort((a, b) => a.cost - b.cost);
@@ -49,6 +67,105 @@ export function OgScatter({
   const xTicks = logTicks(xMin, xMax);
   const markerSize = (m: BenchmarkModel) =>
     paretoSet.has(m.name) ? FRONTIER_LOGO_SIZE : LOGO_SIZE;
+  // Same collision-aware placement as the page chart: frontier labels avoid
+  // every logo and each other; new models then get callouts in the space left.
+  const placements = placeLabels(
+    models.map((m) => {
+      const named = labeledSet.has(m.name);
+      return {
+        x: x(m.cost),
+        y: y(m.quality),
+        width: named
+          ? labelWidth(shortName(m.name)) +
+            (newSet.has(m.name) ? NEW_PREFIX_WIDTH : 0)
+          : 0,
+        height: named ? LABEL_HEIGHT : 0,
+        marker: markerSize(m),
+        priority: named ? 1000 + m.quality : 0,
+        required: named,
+      };
+    }),
+    { left, top, right, bottom },
+    LABEL_OFFSET,
+  );
+  const callouts = placeNewCallouts(
+    models.map((m, i) => ({
+      x: x(m.cost),
+      y: y(m.quality),
+      marker: markerSize(m),
+      isNew: newSet.has(m.name),
+      labeled: labeledSet.has(m.name) && !!placements[i].box,
+    })),
+    models
+      .map((_, i) => i)
+      .sort((a, b) => models[b].quality - models[a].quality),
+    models.flatMap((m, i) =>
+      labeledSet.has(m.name) && placements[i].box ? [placements[i].box!] : [],
+    ),
+    { left, top, right, bottom },
+    {
+      fullWidth: (i) =>
+        NEW_PREFIX_WIDTH + labelWidth(shortName(models[i].name)),
+      newWidth: NEW_PREFIX_WIDTH,
+      height: LABEL_HEIGHT,
+    },
+    { names: true, max: NEW_LABEL_MAX },
+  );
+  const labelBoxes = models.flatMap((m, i) => {
+    const box = placements[i].box;
+    return labeledSet.has(m.name) && box
+      ? [{ m, box, leader: placements[i].leader }]
+      : [];
+  });
+  return {
+    x,
+    y,
+    left,
+    right,
+    top,
+    bottom,
+    paretoSet,
+    newSet,
+    pareto,
+    yTicks,
+    xTicks,
+    markerSize,
+    callouts,
+    labelBoxes,
+  };
+}
+
+export function OgScatter({
+  models,
+  axis,
+  paretoNames,
+  newNames = [],
+  logos,
+}: {
+  models: BenchmarkModel[];
+  axis: QualityAxis;
+  paretoNames: string[];
+  /** Models new this week, highest quality first: each gets the "New" callout, as on the page. */
+  newNames?: string[];
+  /** Vendor name to logo image source; vendors without one get a dot. */
+  logos: Record<string, string>;
+}): ReactNode {
+  const {
+    x,
+    y,
+    left,
+    right,
+    top,
+    bottom,
+    paretoSet,
+    newSet,
+    pareto,
+    yTicks,
+    xTicks,
+    markerSize,
+    callouts,
+    labelBoxes,
+  } = layoutOgScatter({ models, axis, paretoNames, newNames });
 
   return (
     <div
@@ -93,6 +210,19 @@ export function OgScatter({
           strokeWidth={2}
           strokeDasharray="7 6"
         />
+        {labelBoxes
+          .filter(({ leader }) => leader)
+          .map(({ m, box }) => (
+            <line
+              key={`leader-${m.name}`}
+              x1={x(m.cost)}
+              y1={y(m.quality)}
+              x2={Math.min(Math.max(x(m.cost), box.left), box.right)}
+              y2={Math.min(Math.max(y(m.quality), box.top), box.bottom)}
+              stroke={MUTED}
+              strokeWidth={1}
+            />
+          ))}
         {models.map((m) =>
           logos[m.vendor] ? (
             // Paper disc so the frontier line passes beneath the logo.
@@ -115,6 +245,21 @@ export function OgScatter({
             />
           ),
         )}
+        {models.map((m, i) => {
+          const c = callouts[i];
+          if (c.kind !== "callout" && c.kind !== "new-only") return null;
+          const l = c.leader;
+          return (
+            <polyline
+              key={`callout-${m.name}`}
+              points={`${l.x0},${l.y0} ${l.x1},${l.y1} ${l.x2},${l.y2}`}
+              fill="none"
+              stroke={CALLOUT_COLOR}
+              strokeWidth={1.5}
+              strokeLinecap="round"
+            />
+          );
+        })}
       </svg>
       {models.map((m) => {
         const src = logos[m.vendor];
@@ -159,20 +304,43 @@ export function OgScatter({
           {formatUsd(v)}
         </OgLabel>
       ))}
-      {pareto.map((m) => {
-        const flip = x(m.cost) > (left + right) / 2;
-        const below = !flip;
+      {labelBoxes.map(({ m, box }) => (
+        <OgLabel
+          key={m.name}
+          x={(box.left + box.right) / 2}
+          y={(box.top + box.bottom) / 2}
+          align="center"
+          width={box.right - box.left}
+          size={LABEL_SIZE}
+          color={INK}
+        >
+          {newSet.has(m.name) ? (
+            <>
+              <span style={{ color: CALLOUT_COLOR, fontWeight: 700 }}>New</span>
+              <span>&nbsp;{shortName(m.name)}</span>
+            </>
+          ) : (
+            shortName(m.name)
+          )}
+        </OgLabel>
+      ))}
+      {models.map((m, i) => {
+        const c = callouts[i];
+        if (c.kind !== "callout" && c.kind !== "new-only") return null;
         return (
           <OgLabel
-            key={m.name}
-            x={x(m.cost) + (flip ? -16 : 16)}
-            y={y(m.quality) + (below ? 24 : -24)}
-            align={flip ? "right" : "left"}
-            width={260}
-            size={14}
+            key={`callout-text-${m.name}`}
+            x={c.text.x}
+            y={c.text.y}
+            align={c.text.align}
+            width={c.box.right - c.box.left}
+            size={LABEL_SIZE}
             color={INK}
           >
-            {shortName(m.name)}
+            <span style={{ color: CALLOUT_COLOR, fontWeight: 700 }}>New</span>
+            {c.kind === "callout" ? (
+              <span>&nbsp;{shortName(m.name)}</span>
+            ) : null}
           </OgLabel>
         );
       })}

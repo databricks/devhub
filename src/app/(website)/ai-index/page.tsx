@@ -10,7 +10,12 @@ import {
   getTopModelPanels,
 } from "@/lib/ai-trends/compute";
 import { benchmarkData, contentData, industryData } from "@/lib/ai-trends/data";
-import { formatDate } from "@/lib/ai-trends/format";
+import {
+  formatBenchmarkRun,
+  formatDataThrough,
+  WEEKS_NOTE,
+} from "@/lib/ai-trends/format";
+import { getPageNewModels } from "@/lib/ai-trends/new-models";
 import { getShareTitle, getShareVersion } from "@/lib/ai-trends/share-cards";
 import { absoluteSiteUrl, getMetadata } from "@/lib/get-metadata";
 import { Changelog } from "@/components/ai-trends/changelog";
@@ -76,7 +81,11 @@ export default function AiTrendsPage(): ReactNode {
   const brandColors = Object.fromEntries(
     getFamilies(models).map(({ label, color }) => [label, color]),
   );
-  const shareUpdated = formatDate(share.as_of);
+  const weeklyLabel = (asOf: string) =>
+    `${formatDataThrough(asOf)} · ${WEEKS_NOTE}`;
+  const shareDateLabel = weeklyLabel(share.as_of);
+  const newModels = getPageNewModels();
+  const addedLabel = newModels.addedLabel;
   const walletPlaceholder = share.wallet_placeholder === true;
 
   return (
@@ -100,6 +109,7 @@ export default function AiTrendsPage(): ReactNode {
       <div className="mx-auto flex w-full max-w-360 flex-col gap-10 px-5 pb-16 md:px-8 md:pb-24">
         <section id="usage" className="flex scroll-mt-24 flex-col gap-5">
           <SectionHeading
+            compactTop
             index={1}
             eyebrow={sections.proprietary.eyebrow}
             title={sections.proprietary.title}
@@ -108,7 +118,7 @@ export default function AiTrendsPage(): ReactNode {
           <ShareSection
             weeks={share.weeks}
             layers={getStackLayers(share.groups.proprietary, brandColors)}
-            updated={shareUpdated}
+            dateLabel={shareDateLabel}
             token={charts.token_share}
             wallet={charts.wallet_share}
             slugs={{ token: "token-share", wallet: "wallet-share" }}
@@ -124,7 +134,7 @@ export default function AiTrendsPage(): ReactNode {
             <ShareSection
               weeks={share.weeks}
               layers={getStackLayers(share.groups.open_source, brandColors)}
-              updated={shareUpdated}
+              dateLabel={shareDateLabel}
               token={charts.open_source_token_share}
               wallet={charts.open_source_wallet_share}
               slugs={{
@@ -150,7 +160,7 @@ export default function AiTrendsPage(): ReactNode {
           />
           <LongTermSection
             weeks={longTerm.weeks}
-            updated={formatDate(longTerm.as_of)}
+            dateLabel={weeklyLabel(longTerm.as_of)}
             providers={{
               copy: charts.providers_used,
               series: longTerm.providers_used,
@@ -174,7 +184,7 @@ export default function AiTrendsPage(): ReactNode {
           />
           <ChartCard
             title={charts.spend.title}
-            updated={formatDate(spend.as_of)}
+            dateLabel={weeklyLabel(spend.as_of)}
             note={charts.spend.note}
             shareSlug="spend"
             shareVersion={getShareVersion("spend")}
@@ -205,8 +215,15 @@ export default function AiTrendsPage(): ReactNode {
           />
           <ScatterCard
             title={charts.scatter.title}
-            updated={formatDate(runDate)}
-            note={charts.scatter.note}
+            dateLabel={formatBenchmarkRun(runDate)}
+            notes={charts.scatter}
+            addedLabel={addedLabel}
+            newNames={newModels.names}
+            newTooltip={
+              addedLabel
+                ? charts.scatter.tooltip_new?.replace("{date}", addedLabel)
+                : undefined
+            }
             shareVersion={getShareVersion("scatter")}
             models={pricedModels}
             paretoNames={getParetoNames(pricedModels)}

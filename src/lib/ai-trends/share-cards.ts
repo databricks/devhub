@@ -1,6 +1,7 @@
 import { getFamilies } from "./compute";
 import { benchmarkData, contentData, industryData } from "./data";
-import { formatDate } from "./format";
+import { formatBenchmarkRun, formatDataThrough } from "./format";
+import { getPageNewModels } from "./new-models";
 import { getVendorLogoEntries } from "./vendor-logos";
 
 export type ShareSlug =
@@ -17,13 +18,13 @@ export type ShareCard = {
   slug: ShareSlug;
   title: string;
   description: string;
-  updated: string;
+  dateLabel: string;
   placeholder?: boolean;
 };
 
 const { charts } = contentData;
-const shareUpdated = formatDate(industryData.share.as_of);
-const longTermUpdated = formatDate(industryData.long_term.as_of);
+const shareDateLabel = formatDataThrough(industryData.share.as_of);
+const longTermDateLabel = formatDataThrough(industryData.long_term.as_of);
 const walletPlaceholder = industryData.share.wallet_placeholder === true;
 
 const CARDS: ShareCard[] = [
@@ -31,51 +32,51 @@ const CARDS: ShareCard[] = [
     slug: "scatter",
     title: charts.scatter.title,
     description: charts.scatter.description,
-    updated: formatDate(benchmarkData.run_date),
+    dateLabel: formatBenchmarkRun(benchmarkData.run_date),
   },
   {
     slug: "token-share",
     title: charts.token_share.title,
     description: charts.token_share.description,
-    updated: shareUpdated,
+    dateLabel: shareDateLabel,
   },
   {
     slug: "wallet-share",
     title: charts.wallet_share.title,
     description: charts.wallet_share.description,
-    updated: shareUpdated,
+    dateLabel: shareDateLabel,
     placeholder: walletPlaceholder,
   },
   {
     slug: "open-source-token-share",
     title: charts.open_source_token_share.title,
     description: charts.open_source_token_share.description,
-    updated: shareUpdated,
+    dateLabel: shareDateLabel,
   },
   {
     slug: "open-source-wallet-share",
     title: charts.open_source_wallet_share.title,
     description: charts.open_source_wallet_share.description,
-    updated: shareUpdated,
+    dateLabel: shareDateLabel,
     placeholder: walletPlaceholder,
   },
   {
     slug: "providers-used",
     title: charts.providers_used.title,
     description: charts.providers_used.description,
-    updated: longTermUpdated,
+    dateLabel: longTermDateLabel,
   },
   {
     slug: "open-weight-share",
     title: charts.open_weight_share.title,
     description: charts.open_weight_share.description,
-    updated: longTermUpdated,
+    dateLabel: longTermDateLabel,
   },
   {
     slug: "spend",
     title: charts.spend.title,
     description: charts.spend.description,
-    updated: formatDate(industryData.spend.as_of),
+    dateLabel: formatDataThrough(industryData.spend.as_of),
   },
 ];
 
@@ -121,7 +122,11 @@ function getChartData(slug: ShareSlug): unknown {
   const { long_term: longTerm, spend } = industryData;
   switch (slug) {
     case "scatter":
-      return { models: benchmarkData.models, logos: getVendorLogoEntries() };
+      return {
+        models: benchmarkData.models,
+        logos: getVendorLogoEntries(),
+        newModels: getPageNewModels(),
+      };
     case "token-share":
       return getShareGroupData("proprietary", "token");
     case "wallet-share":
@@ -157,6 +162,13 @@ function hash(text: string): string {
 }
 
 /**
+ * Bump when the cards' look changes without their data changing, so the
+ * versioned image URLs change and LinkedIn and X fetch the new images.
+ * 2: the cards load Geist's bold weights, so 600/700 text renders bold.
+ */
+const CARD_RENDER_VERSION = 2;
+
+/**
  * Changes whenever the card's copy, date, or chart data changes. X caches
  * link cards and their images by URL, so share links carry it as `?v=` to
  * get a fresh preview after a data update.
@@ -164,5 +176,7 @@ function hash(text: string): string {
 export function getShareVersion(slug: string): string {
   const card = getShareCard(slug);
   if (!card) throw new Error(`No AI Index share card for "${slug}"`);
-  return hash(JSON.stringify([card, getChartData(card.slug)]));
+  return hash(
+    JSON.stringify([card, getChartData(card.slug), CARD_RENDER_VERSION]),
+  );
 }

@@ -135,40 +135,9 @@ type SpendPanel = {
 
 type Point = { x: number; y: number };
 
-/** Chart.js `tension` spline through the points, so the card curves like the page. */
-function splinePath(
-  points: Point[],
-  tension: number,
-  top: number,
-  bottom: number,
-): string {
-  const clampY = (y: number) => Math.min(bottom, Math.max(top, y));
-  const controls = points.map((cur, i) => {
-    const prev = points[i - 1] ?? cur;
-    const next = points[i + 1] ?? cur;
-    const d01 = Math.hypot(cur.x - prev.x, cur.y - prev.y);
-    const d12 = Math.hypot(next.x - cur.x, next.y - cur.y);
-    const total = d01 + d12 || 1;
-    const fa = (tension * d01) / total;
-    const fb = (tension * d12) / total;
-    return {
-      before: {
-        x: cur.x - fa * (next.x - prev.x),
-        y: clampY(cur.y - fa * (next.y - prev.y)),
-      },
-      after: {
-        x: cur.x + fb * (next.x - prev.x),
-        y: clampY(cur.y + fb * (next.y - prev.y)),
-      },
-    };
-  });
-  return points
-    .map((p, i) =>
-      i === 0
-        ? `M${p.x},${p.y}`
-        : `C${controls[i - 1].after.x},${controls[i - 1].after.y} ${controls[i].before.x},${controls[i].before.y} ${p.x},${p.y}`,
-    )
-    .join(" ");
+/** Straight segments between weekly points, as on the page: no values between weeks. */
+function linePath(points: Point[]): string {
+  return points.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
 }
 
 const SPEND_LABEL_HEIGHT = 40;
@@ -196,7 +165,7 @@ function OgSpendArea({
   const ticks: number[] = [];
   for (let v = 0; v <= panel.max + 1e-9; v += panel.step) ticks.push(v);
   const points = panel.values.map((v, i) => ({ x: x(i), y: y(v) }));
-  const line = splinePath(points, 0.35, top, bottom);
+  const line = linePath(points);
   const area = `${line} L${points[points.length - 1].x},${bottom} L${points[0].x},${bottom} Z`;
   const xTicks = [...new Set([0, Math.round(last / 2), last])];
   const axisTitleLength = bottom - top;

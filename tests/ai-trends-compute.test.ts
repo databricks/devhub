@@ -213,6 +213,11 @@ describe("getModelShades", () => {
     ]);
   });
 
+  test("no models means no shades, near-black or not", () => {
+    expect(getModelShades("#1c1c1c", 0)).toEqual([]);
+    expect(getModelShades("#4285f4", 0)).toEqual([]);
+  });
+
   test("near-black brands: brand newest, lightened 0.275 next, darker greys older (palette option B)", () => {
     expect(getModelShades("#1c1c1c", 2)).toEqual(["#5a5a5a", "#1c1c1c"]);
     expect(getModelShades("#1c1c1c", 4)).toEqual([
@@ -284,7 +289,7 @@ describe("getModelShades", () => {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
 
-  // Decision palette-option-b gives bases under luminance 0.02 (#1c1c1c,
+  // The color-blind palette gives bases under luminance 0.02 (#1c1c1c,
   // #000000) their own order, checked below; darker brands above it keep
   // shades whose luminance falls with age.
   test.each(["#1e3207"])(

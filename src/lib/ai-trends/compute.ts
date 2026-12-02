@@ -339,7 +339,7 @@ const MIN_SHADE_CONTRAST = 2.05;
 const MIN_NEWEST_LUMINANCE = 0.03;
 /**
  * A near-black brand (relative luminance below this; Moonshot's #1c1c1c is
- * about 0.012) gets its own shade rule (decision palette-option-b):
+ * about 0.012) gets its own shade rule (the color-blind palette):
  * the newest model is the brand, the next newest is the brand lightened
  * NEAR_BLACK_NEXT toward white, and older models sit between them in darker
  * greys, from NEAR_BLACK_OLDEST down to NEAR_BLACK_OLDER_MIN. That keeps the
@@ -428,6 +428,7 @@ function nearBlackShades(baseColor: string, count: number): string[] {
 }
 
 export function getModelShades(baseColor: string, count: number): string[] {
+  if (count <= 0) return [];
   if (count === 1) return [baseColor];
   if (luminance(baseColor) < NEAR_BLACK_LUMINANCE)
     return nearBlackShades(baseColor, count);

@@ -124,7 +124,7 @@
     {
       "name": "GLM 5.3 (claude code)",
       "vendor": "Zhipu",
-      "color": "#e87ba4",
+      "color": "#dfa6c1",
       "harness": "Claude Code",
       "quality": 93.1,
       "cost": 2.396,
@@ -134,7 +134,7 @@
     {
       "name": "GLM 5.3 Flash (claude code)",
       "vendor": "Zhipu",
-      "color": "#e87ba4",
+      "color": "#dfa6c1",
       "harness": "Claude Code",
       "quality": 89.1,
       "cost": 0.178,
@@ -144,7 +144,7 @@
     {
       "name": "GPT 6 Luna (claude code)",
       "vendor": "OpenAI",
-      "color": "#10a37f",
+      "color": "#0a7c7c",
       "harness": "Claude Code",
       "quality": 89.1,
       "cost": 0.053,
@@ -154,7 +154,7 @@
     {
       "name": "GPT 6.1 Terra (claude code)",
       "vendor": "OpenAI",
-      "color": "#10a37f",
+      "color": "#0a7c7c",
       "harness": "Claude Code",
       "quality": 89.1,
       "cost": 0.12,
@@ -164,7 +164,7 @@
     {
       "name": "GPT 6.2 Astra (claude code)",
       "vendor": "OpenAI",
-      "color": "#10a37f",
+      "color": "#0a7c7c",
       "harness": "Claude Code",
       "quality": 86.9,
       "cost": 0.417,
@@ -174,7 +174,7 @@
     {
       "name": "GPT 6.2 Sol (claude code)",
       "vendor": "OpenAI",
-      "color": "#10a37f",
+      "color": "#0a7c7c",
       "harness": "Claude Code",
       "quality": 89.1,
       "cost": 0.132,
@@ -204,7 +204,7 @@
     {
       "name": "Muse Ember 1.0 (claude code)",
       "vendor": "Meta",
-      "color": "#0866ff",
+      "color": "#1a47b8",
       "harness": "Claude Code",
       "quality": 91.4,
       "cost": 0.038,
@@ -214,7 +214,7 @@
     {
       "name": "Muse Spark Open (claude code)",
       "vendor": "Meta",
-      "color": "#0866ff",
+      "color": "#1a47b8",
       "harness": "Claude Code",
       "quality": 80.6,
       "cost": 0.424,
@@ -224,7 +224,7 @@
     {
       "name": "Muse Wonder (codex)",
       "vendor": "Meta",
-      "color": "#0866ff",
+      "color": "#1a47b8",
       "harness": "Codex",
       "quality": 94.9,
       "cost": 1.532,

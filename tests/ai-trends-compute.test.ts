@@ -207,9 +207,71 @@ describe("getModelShades", () => {
 
   test("Moonshot's #1c1c1c keeps its brand color as the newest and gets a visible middle shade", () => {
     expect(getModelShades("#1c1c1c", 3)).toEqual([
-      "#999999",
+      "#3c3c3c",
       "#5a5a5a",
       "#1c1c1c",
+    ]);
+  });
+
+  test("near-black brands: brand newest, lightened 0.275 next, darker greys older (palette option B)", () => {
+    expect(getModelShades("#1c1c1c", 2)).toEqual(["#5a5a5a", "#1c1c1c"]);
+    expect(getModelShades("#1c1c1c", 4)).toEqual([
+      "#494949",
+      "#2e2e2e",
+      "#5a5a5a",
+      "#1c1c1c",
+    ]);
+    expect(getModelShades("#1c1c1c", 5)).toEqual([
+      "#494949",
+      "#3c3c3c",
+      "#2e2e2e",
+      "#5a5a5a",
+      "#1c1c1c",
+    ]);
+  });
+
+  test("the near-black cap leaves other brands' shades unchanged", () => {
+    // Pinned from the rule before the cap: brands above the near-black
+    // threshold, Reflection AI's dark green included, keep their shades.
+    expect(getModelShades("#d97757", 4)).toEqual([
+      "#e6a692",
+      "#de896d",
+      "#c76d50",
+      "#98533d",
+    ]);
+    expect(getModelShades("#4285f4", 3)).toEqual([
+      "#8fb6f8",
+      "#4c8bf5",
+      "#2e5dab",
+    ]);
+    expect(getModelShades("#6e56f7", 4)).toEqual([
+      "#b7abfb",
+      "#907ef9",
+      "#6b53ef",
+      "#4d3cad",
+    ]);
+    expect(getModelShades("#1e3207", 3)).toEqual([
+      "#9aa38f",
+      "#5c6a4b",
+      "#1e3207",
+    ]);
+  });
+
+  test("palette option B shades for this week's providers", () => {
+    expect(getModelShades("#0a7c7c", 7)).toEqual([
+      "#87bfbf",
+      "#66adad",
+      "#459c9c",
+      "#248a8a",
+      "#0a7878",
+      "#086868",
+      "#075757",
+    ]);
+    expect(getModelShades("#dfa6c1", 4)).toEqual([
+      "#dfa6c1",
+      "#c995ae",
+      "#b2859a",
+      "#9c7487",
     ]);
   });
 
@@ -222,8 +284,11 @@ describe("getModelShades", () => {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
 
-  test.each(["#1c1c1c", "#000000", "#1e3207"])(
-    "near-black base %s: newest shade is the base, luminance strictly falls with age",
+  // Decision palette-option-b gives bases under luminance 0.02 (#1c1c1c,
+  // #000000) their own order, checked below; darker brands above it keep
+  // shades whose luminance falls with age.
+  test.each(["#1e3207"])(
+    "dark base %s: newest shade is the base, luminance strictly falls with age",
     (base) => {
       for (let count = 2; count <= 6; count++) {
         const shades = getModelShades(base, count);
@@ -232,6 +297,21 @@ describe("getModelShades", () => {
           expect(relativeLuminance(shades[i])).toBeLessThan(
             relativeLuminance(shades[i - 1]),
           );
+      }
+    },
+  );
+
+  test.each(["#1c1c1c", "#000000"])(
+    "near-black base %s: newest shade is the base, next newest the lightest, every shade distinct",
+    (base) => {
+      for (let count = 2; count <= 6; count++) {
+        const shades = getModelShades(base, count);
+        expect(shades.at(-1)).toBe(base);
+        for (let i = 0; i < count - 2; i++)
+          expect(relativeLuminance(shades[i])).toBeLessThan(
+            relativeLuminance(shades[count - 2]),
+          );
+        expect(new Set(shades).size).toBe(count);
       }
     },
   );

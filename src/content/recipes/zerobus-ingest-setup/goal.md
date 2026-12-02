@@ -8,7 +8,7 @@ Zerobus Ingest writes into a table that you create and own. It doesn't change th
 
 Zerobus Ingest accepts OAuth tokens. This template uses a service principal with a client ID and a client secret. Zerobus Ingest doesn't document personal access tokens. Zerobus Ingest doesn't run grants for you, so set them before you give a producer the credentials. Set the grants on the table even when you created the table yourself.
 
-1. Confirm the catalog and schema. Check that both exist and that you can create tables in the schema. If either one is missing, ask the user before you create it.
+1. Confirm the catalog and schema. Check that both exist and that you can create tables in the schema. If either one is missing, ask the user before you create it. Run `databricks metastores summary` and check that its region appears in the [region list](https://docs.databricks.com/resources/feature-region-support#ingestion).
 
 2. Create the target table. Use one of the two paths.
 
@@ -34,11 +34,11 @@ Zerobus Ingest accepts OAuth tokens. This template uses a service principal with
 
    To send a new field later, add its column to the table first, then update the producer. To keep fields the table doesn't have from rejecting the record, add a rescue column: a nullable `VARIANT` column with the `zerobus-rescue` tag applied in Unity Catalog ([rescue column](https://docs.databricks.com/ingestion/zerobus-rescue-column)). The [table requirements](https://docs.databricks.com/ingestion/zerobus-concepts#table-requirements) list what the table must satisfy.
 
-   For the OpenTelemetry tables, create the table for each signal the tool sends, from the DDL in the [Create target tables](https://docs.databricks.com/ingestion/opentelemetry/configure#create-tables) section of the OpenTelemetry configuration docs. The tables are `<prefix>_otel_spans`, `<prefix>_otel_logs`, and `<prefix>_otel_metrics`. Use the schema as written. Zerobus Ingest doesn't create or change tables, and the schema is fixed for each signal, so don't design your own columns.
+   For the OpenTelemetry tables, find out which tool the user runs, its version, and which signals it sends. If you don't know the tool's name, find it in the tool's config file or running process, not from the application's programming language. Then create the table for each signal the tool sends, from the DDL in the [Create target tables](https://docs.databricks.com/ingestion/opentelemetry/configure#create-tables) section of the OpenTelemetry configuration docs. The tables are `<prefix>_otel_spans`, `<prefix>_otel_logs`, and `<prefix>_otel_metrics`. Use the schema as written. Zerobus Ingest doesn't create or change tables, and the schema is fixed for each signal, so don't design your own columns.
 
    - Replace `<catalog>`, `<schema>`, and `<prefix>` with the names the user chooses.
    - Create the tables before the tool starts sending data.
-   - The DDL on the configure page sets `delta.enableVariantShredding` to `true`. The runtime each table needs is in the prerequisites. For how shredding applies to each runtime and how to opt out, see [Variant shredding](https://docs.databricks.com/delta/variant-shredding).
+   - The DDL on the configure page sets `delta.enableVariantShredding` to `true`. Reading these tables needs Databricks Runtime 17.3 and above. For how shredding applies to each runtime and how to opt out, see [Variant shredding](https://docs.databricks.com/delta/variant-shredding).
 
 3. Create the service principal. Ask the user before you create it. Create it without a secret for now, with `databricks service-principals create --display-name "zerobus-producer"`. Note the numeric `id` and the `applicationId` in the output. The `applicationId` is the application ID that the grants use.
 
@@ -56,7 +56,7 @@ Zerobus Ingest accepts OAuth tokens. This template uses a service principal with
 
 6. Check the grants. Run `SHOW GRANTS ON TABLE <catalog>.<schema>.<table>`. Expected: the application ID appears with `MODIFY` and `SELECT` on the table. For the OpenTelemetry path, check each table.
 
-7. Create the client secret. Only after the grants pass, run `databricks service-principal-secrets-proxy create <id>` with the numeric `id` from step 3. Store the secret when the command returns it. The secret isn't shown again.
+7. Create the client secret. Only after the grants pass, create it with the numeric `id` from step 3, and send it straight to where the producer reads it instead of printing it, for example `databricks service-principal-secrets-proxy create <id> -o json | jq -r .secret > <gitignored-secret-file>`. Don't repeat the secret to the user. The secret isn't shown again.
 
 8. Set the environment variables. Keep the secret out of code and source control. Set these values for a producer:
    - `ZEROBUS_SERVER_ENDPOINT` is `https://<workspace-id>.zerobus.<region>.<cloud-domain>`. Get the endpoint from [Get your workspace URL and Zerobus Ingest endpoint](https://docs.databricks.com/ingestion/zerobus-ingest#get-your-workspace-url-and-zerobus-ingest-endpoint).

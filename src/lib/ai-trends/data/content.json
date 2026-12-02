@@ -116,6 +116,13 @@
   },
   "changelog": [
     {
+      "date": "2026-11-16",
+      "category": "Publication",
+      "title": "Introducing the Databricks AI Index: The state of enterprise AI tokenomics",
+      "url": "https://www.databricks.com/blog/introducing-databricks-ai-index-state-enterprise-ai-tokenomics",
+      "description": "Introduces the AI Index: which models enterprises adopt, how they spend on them, and how coding agents compare on cost and quality."
+    },
+    {
       "date": "2026-11-04",
       "category": "Publication",
       "title": "The Enterprise Case for Open-Weight Models on Databricks",

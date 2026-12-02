@@ -337,6 +337,19 @@ const MIN_SHADE_CONTRAST = 2.05;
  * otherwise darken into a shade no one can tell from its neighbour.
  */
 const MIN_NEWEST_LUMINANCE = 0.03;
+/**
+ * A near-black brand (relative luminance below this; Moonshot's #1c1c1c is
+ * about 0.012) gets its own shade rule (the color-blind palette):
+ * the newest model is the brand, the next newest is the brand lightened
+ * NEAR_BLACK_NEXT toward white, and older models sit between them in darker
+ * greys, from NEAR_BLACK_OLDEST down to NEAR_BLACK_OLDER_MIN. That keeps the
+ * two newest models far apart and every shade dark enough to read apart
+ * from light brands such as Zhipu's pink under red-green color blindness.
+ */
+const NEAR_BLACK_LUMINANCE = 0.02;
+const NEAR_BLACK_NEXT = 0.275;
+const NEAR_BLACK_OLDEST = 0.2;
+const NEAR_BLACK_OLDER_MIN = 0.08;
 
 function mixHex(hex: string, target: number, amount: number): string {
   const channels = [1, 3, 5].map((start) =>
@@ -400,8 +413,25 @@ function darkenHeadroom(baseColor: string): number {
   return lo;
 }
 
+/** Shades for a near-black brand, oldest first; see NEAR_BLACK_LUMINANCE. */
+function nearBlackShades(baseColor: string, count: number): string[] {
+  const older = count - 2;
+  const amounts = Array.from({ length: older }, (_, i) =>
+    older === 1
+      ? (NEAR_BLACK_OLDEST + NEAR_BLACK_OLDER_MIN) / 2
+      : NEAR_BLACK_OLDEST -
+        (NEAR_BLACK_OLDEST - NEAR_BLACK_OLDER_MIN) * (i / (older - 1)),
+  );
+  return [...amounts, NEAR_BLACK_NEXT, 0].map((amount) =>
+    mixHex(baseColor, 255, amount),
+  );
+}
+
 export function getModelShades(baseColor: string, count: number): string[] {
+  if (count <= 0) return [];
   if (count === 1) return [baseColor];
+  if (luminance(baseColor) < NEAR_BLACK_LUMINANCE)
+    return nearBlackShades(baseColor, count);
   const lighten = lightenHeadroom(baseColor);
   const darken = darkenHeadroom(baseColor);
   return Array.from({ length: count }, (_, i) => {

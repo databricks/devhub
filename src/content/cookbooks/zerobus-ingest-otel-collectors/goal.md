@@ -1,4 +1,4 @@
-Send traces, logs, and metrics from an OpenTelemetry-compatible tool that you already run to Delta tables with Zerobus Ingest. No message bus sits between the tool and the tables.
+Send traces, logs, and metrics from an OpenTelemetry-compatible tool that you already run to Delta tables with Zerobus Ingest. No message bus sits between the tool and the tables. The tables are ordinary Unity Catalog tables, so you can query your traces, logs, and metrics with SQL, ask Genie about them, or process them in Lakeflow pipelines.
 
 ### Components
 

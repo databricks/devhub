@@ -260,7 +260,7 @@ export function ScatterChart({
               newWidth: newWidth + LABEL_PADDING * 2,
               height: LABEL_FONT_SIZE * 1.2 + LABEL_PADDING * 2,
             },
-            { names: false, max: 0, level: true },
+            { names: false, max: 0, level: true, far: true },
           );
           ctx.restore();
           points.forEach((pt, i) => {

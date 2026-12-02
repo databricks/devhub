@@ -252,6 +252,90 @@ const OWN_MARGIN = 3;
 const LEADER_CLEAR = 3;
 /** Leader direction: a shallow diagonal, mirrored to point away from neighbours. */
 const CALLOUT_DIR = { x: 0.64, y: 0.768 };
+/** Phones: longer leaders (in half-logo sizes), tried only when the short ones don't fit. */
+const FAR_LENGTHS = [5, 7, 9];
+/** A longer leader's "New" keeps at least this much (px) from every other logo's edge. */
+const FAR_TEXT_CLEAR = 8;
+/**
+ * Directions for the longer leaders: every 15° (0° is straight down), the
+ * most vertical first, then down before up and right before left.
+ */
+const FAR_DIRS = Array.from({ length: 24 }, (_, k) => {
+  const a = (k * 15 * Math.PI) / 180;
+  return {
+    x: Math.round(Math.sin(a) * 1e9) / 1e9,
+    y: Math.round(Math.cos(a) * 1e9) / 1e9,
+  };
+}).sort((a, b) => Math.abs(b.y) - Math.abs(a.y) || b.y - a.y || b.x - a.x);
+
+/** Distance from point (px, py) to segment a-b. */
+function pointToSegment(
+  px: number,
+  py: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+): number {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const len2 = dx * dx + dy * dy;
+  const t =
+    len2 === 0
+      ? 0
+      : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+type Segment = [number, number, number, number];
+
+/** Distance between two segments (0 when they cross). */
+function segmentToSegment(p: Segment, q: Segment): number {
+  const side = (
+    ax: number,
+    ay: number,
+    bx: number,
+    by: number,
+    cx: number,
+    cy: number,
+  ) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+  const [ax, ay, bx, by] = p;
+  const [cx, cy, dx, dy] = q;
+  if (
+    side(cx, cy, dx, dy, ax, ay) * side(cx, cy, dx, dy, bx, by) < 0 &&
+    side(ax, ay, bx, by, cx, cy) * side(ax, ay, bx, by, dx, dy) < 0
+  )
+    return 0;
+  return Math.min(
+    pointToSegment(ax, ay, ...q),
+    pointToSegment(bx, by, ...q),
+    pointToSegment(cx, cy, ...p),
+    pointToSegment(dx, dy, ...p),
+  );
+}
+
+/** Distance from a segment to a box (0 when it touches or enters it). */
+function segmentToBox(sg: Segment, b: Box): number {
+  const [ax, ay, bx, by] = sg;
+  const inBox = (x: number, y: number) =>
+    x >= b.left && x <= b.right && y >= b.top && y <= b.bottom;
+  if (inBox(ax, ay) || inBox(bx, by)) return 0;
+  const edges: Segment[] = [
+    [b.left, b.top, b.right, b.top],
+    [b.right, b.top, b.right, b.bottom],
+    [b.right, b.bottom, b.left, b.bottom],
+    [b.left, b.bottom, b.left, b.top],
+  ];
+  return Math.min(...edges.map((e) => segmentToSegment(sg, e)));
+}
+
+/** Gap between two boxes (0 when they touch or overlap). */
+function boxToBox(a: Box, b: Box): number {
+  return Math.hypot(
+    Math.max(a.left - b.right, 0, b.left - a.right),
+    Math.max(a.top - b.bottom, 0, b.top - a.bottom),
+  );
+}
 
 export type CalloutItem = {
   /** Marker center and logo size, in canvas pixels. */
@@ -309,6 +393,14 @@ export function placeNewCallouts(
     max: number;
     /** Phones: try a level leader from the point's side tip first. */
     level?: boolean;
+    /**
+     * Phones: after every short callout is placed, a new point left
+     * without one tries longer leaders (FAR_LENGTHS, in FAR_DIRS) and takes
+     * the shortest that passes the same tests, with its text kept
+     * FAR_TEXT_CLEAR from other logos and callouts and its leader clear of
+     * theirs. Short callouts never move for it.
+     */
+    far?: boolean;
   },
 ): CalloutPlacement[] {
   const markers = items.map(({ x, y, marker }) => {
@@ -316,169 +408,233 @@ export function placeNewCallouts(
     return { left: x - r, top: y - r, right: x + r, bottom: y + r };
   });
   const placed: Box[] = [...labels];
+  // Placed callouts' boxes and leader segments, for the longer leaders.
+  const calloutBoxes: Box[] = [];
+  const leaders: Segment[] = [];
   const out: CalloutPlacement[] = items.map(() => ({ kind: "none" }));
   let named = 0;
-  for (const i of order) {
-    const it = items[i];
-    if (!it.isNew) continue;
-    if (it.labeled) {
-      out[i] = { kind: "prefix" };
-      continue;
-    }
-    // Lean away from the nearest other marker first.
-    let near = { dx: 0, dy: -1, d: Infinity };
-    items.forEach((o, j) => {
-      if (j === i) return;
-      const d = Math.hypot(o.x - it.x, o.y - it.y);
-      if (d < near.d) near = { dx: it.x - o.x, dy: it.y - o.y, d };
-    });
-    const dirs = [
-      { x: CALLOUT_DIR.x, y: CALLOUT_DIR.y },
-      { x: -CALLOUT_DIR.x, y: CALLOUT_DIR.y },
-      { x: CALLOUT_DIR.x, y: -CALLOUT_DIR.y },
-      { x: -CALLOUT_DIR.x, y: -CALLOUT_DIR.y },
-    ].sort(
-      (a, b) => b.x * near.dx + b.y * near.dy - (a.x * near.dx + a.y * near.dy),
-    );
-    const r = it.marker / 2;
-    // Each candidate: leader start, elbow and tick end.
-    type Geo = {
-      x0: number;
-      y0: number;
-      x1: number;
-      y1: number;
-      x2: number;
-      sx: number;
-    };
-    const diagonal = (d: { x: number; y: number }): Geo => {
-      const x1 = it.x + 3.1 * r * d.x;
-      return {
-        x0: it.x + (0.8 * r + 2.5) * d.x,
-        y0: it.y + (0.8 * r + 2.5) * d.y,
-        x1,
-        y1: it.y + 3.1 * r * d.y,
-        x2: x1 + Math.sign(d.x) * 4,
-        sx: Math.sign(d.x),
-      };
-    };
-    // Level (or rising at most 15°) from the point's own side tip, on its own row.
-    const level = (sx: number, rise: number): Geo => {
-      const len = 1.6 * r;
-      const x0 = it.x + sx * (r + 1.5);
-      const x1 = x0 + sx * len;
-      return { x0, y0: it.y, x1, y1: it.y - len * Math.tan(rise), x2: x1, sx };
-    };
-    const geos: Geo[] = [
-      ...(opts.level
-        ? [
-            level(1, 0),
-            level(1, Math.PI / 12),
-            level(-1, 0),
-            level(-1, Math.PI / 12),
-          ]
-        : []),
-      ...dirs.map(diagonal),
-    ];
-    // The callout must read as this point's: its leader starts clearly
-    // nearer this point's edge than any other logo's (by OWN_MARGIN), and no
-    // other logo sits right against the leader or the label.
-    const edge = (
-      o: { x: number; y: number; marker: number },
-      px: number,
-      py: number,
-    ) => Math.hypot(px - o.x, py - o.y) - o.marker / 2;
-    const edgeToBox = (o: { x: number; y: number; marker: number }, b: Box) =>
-      Math.hypot(
-        Math.max(b.left - o.x, 0, o.x - b.right),
-        Math.max(b.top - o.y, 0, o.y - b.bottom),
-      ) -
-      o.marker / 2;
-    // Exact distance from a logo's edge to a leader segment, not samples.
-    const edgeToSegment = (
-      o: { x: number; y: number; marker: number },
-      ax: number,
-      ay: number,
-      bx: number,
-      by: number,
-    ) => {
-      const dx = bx - ax;
-      const dy = by - ay;
-      const len2 = dx * dx + dy * dy;
-      const t =
-        len2 === 0
-          ? 0
-          : Math.max(
-              0,
-              Math.min(1, ((o.x - ax) * dx + (o.y - ay) * dy) / len2),
-            );
-      return edge(o, ax + t * dx, ay + t * dy);
-    };
-    const ownedBy = (g: Geo, b: Box) => {
-      const own = edge(it, g.x0, g.y0);
-      return items.every(
-        (o, j) =>
-          j === i ||
-          (edge(o, g.x0, g.y0) >= own + OWN_MARGIN &&
-            edgeToSegment(o, g.x0, g.y0, g.x1, g.y1) >= LEADER_CLEAR &&
-            edgeToSegment(o, g.x1, g.y1, g.x2, g.y1) >= LEADER_CLEAR &&
-            edgeToBox(o, b) >= LEADER_CLEAR + 1),
-      );
-    };
-    const tryWidth = (width: number) => {
-      for (const g of geos) {
-        const { x0, y0, x1, y1, x2 } = g;
-        const align: "left" | "right" = g.sx > 0 ? "left" : "right";
-        const tx = x2 + g.sx * 2;
-        const box: Box = {
-          left: align === "left" ? tx : tx - width,
-          right: align === "left" ? tx + width : tx,
-          top: y1 - size.height / 2,
-          bottom: y1 + size.height / 2,
-        };
-        // The leader's elbow and midpoint must also stay off other logos.
-        const elbow: Box = {
-          left: x1 - 1,
-          right: x1 + 1,
-          top: y1 - 1,
-          bottom: y1 + 1,
-        };
-        const mid: Box = {
-          left: (x0 + x1) / 2 - 1,
-          right: (x0 + x1) / 2 + 1,
-          top: (y0 + y1) / 2 - 1,
-          bottom: (y0 + y1) / 2 + 1,
-        };
-        const clear =
-          ownedBy(g, box) &&
-          inside(box, area) &&
-          !placed.some((p) => overlaps(box, p)) &&
-          !markers.some(
-            (m, j) =>
-              j !== i &&
-              (overlaps(box, m) || overlaps(elbow, m) || overlaps(mid, m)),
-          );
-        if (clear)
-          return {
-            leader: { x0, y0, x1, y1, x2, y2: y1 },
-            text: { x: tx, y: y1, align },
-            box,
-          };
+  // Short callouts first; then, on phones, longer leaders for points left out.
+  const passes = opts.far ? ["short", "far"] : ["short"];
+  for (const pass of passes)
+    for (const i of order) {
+      const it = items[i];
+      if (!it.isNew) continue;
+      if (pass === "far" && out[i].kind !== "none") continue;
+      if (it.labeled) {
+        out[i] = { kind: "prefix" };
+        continue;
       }
-      return null;
-    };
-    const full =
-      opts.names && named < opts.max ? tryWidth(size.fullWidth(i)) : null;
-    if (full) {
-      named++;
-      out[i] = { kind: "callout", ...full };
-      placed.push(full.box);
-      continue;
+      // Lean away from the nearest other marker first.
+      let near = { dx: 0, dy: -1, d: Infinity };
+      items.forEach((o, j) => {
+        if (j === i) return;
+        const d = Math.hypot(o.x - it.x, o.y - it.y);
+        if (d < near.d) near = { dx: it.x - o.x, dy: it.y - o.y, d };
+      });
+      const dirs = [
+        { x: CALLOUT_DIR.x, y: CALLOUT_DIR.y },
+        { x: -CALLOUT_DIR.x, y: CALLOUT_DIR.y },
+        { x: CALLOUT_DIR.x, y: -CALLOUT_DIR.y },
+        { x: -CALLOUT_DIR.x, y: -CALLOUT_DIR.y },
+      ].sort(
+        (a, b) =>
+          b.x * near.dx + b.y * near.dy - (a.x * near.dx + a.y * near.dy),
+      );
+      const r = it.marker / 2;
+      // Each candidate: leader start, elbow and tick end.
+      type Geo = {
+        x0: number;
+        y0: number;
+        x1: number;
+        y1: number;
+        x2: number;
+        sx: number;
+        far?: boolean;
+      };
+      const diagonal = (d: { x: number; y: number }): Geo => {
+        const x1 = it.x + 3.1 * r * d.x;
+        return {
+          x0: it.x + (0.8 * r + 2.5) * d.x,
+          y0: it.y + (0.8 * r + 2.5) * d.y,
+          x1,
+          y1: it.y + 3.1 * r * d.y,
+          x2: x1 + Math.sign(d.x) * 4,
+          sx: Math.sign(d.x),
+        };
+      };
+      // Level (or rising at most 15°) from the point's own side tip, on its own row.
+      const level = (sx: number, rise: number): Geo => {
+        const len = 1.6 * r;
+        const x0 = it.x + sx * (r + 1.5);
+        const x1 = x0 + sx * len;
+        return {
+          x0,
+          y0: it.y,
+          x1,
+          y1: it.y - len * Math.tan(rise),
+          x2: x1,
+          sx,
+        };
+      };
+      // A longer leader n half-logos out, then the same level tick; a vertical
+      // one tries its tick to the right, then to the left.
+      const longer = (d: { x: number; y: number }, n: number): Geo[] =>
+        (d.x === 0 ? [1, -1] : [Math.sign(d.x)]).map((sx) => {
+          const x1 = it.x + n * r * d.x;
+          return {
+            x0: it.x + (0.8 * r + 2.5) * d.x,
+            y0: it.y + (0.8 * r + 2.5) * d.y,
+            x1,
+            y1: it.y + n * r * d.y,
+            x2: x1 + sx * 4,
+            sx,
+            far: true,
+          };
+        });
+      const geos: Geo[] =
+        pass === "far"
+          ? FAR_LENGTHS.flatMap((n) => FAR_DIRS.flatMap((d) => longer(d, n)))
+          : [
+              ...(opts.level
+                ? [
+                    level(1, 0),
+                    level(1, Math.PI / 12),
+                    level(-1, 0),
+                    level(-1, Math.PI / 12),
+                  ]
+                : []),
+              ...dirs.map(diagonal),
+            ];
+      // The callout must read as this point's: its leader starts clearly
+      // nearer this point's edge than any other logo's (by OWN_MARGIN), and no
+      // other logo sits right against the leader or the label.
+      const edge = (
+        o: { x: number; y: number; marker: number },
+        px: number,
+        py: number,
+      ) => Math.hypot(px - o.x, py - o.y) - o.marker / 2;
+      const edgeToBox = (o: { x: number; y: number; marker: number }, b: Box) =>
+        Math.hypot(
+          Math.max(b.left - o.x, 0, o.x - b.right),
+          Math.max(b.top - o.y, 0, o.y - b.bottom),
+        ) -
+        o.marker / 2;
+      // Exact distance from a logo's edge to a leader segment, not samples.
+      const edgeToSegment = (
+        o: { x: number; y: number; marker: number },
+        ax: number,
+        ay: number,
+        bx: number,
+        by: number,
+      ) => {
+        const dx = bx - ax;
+        const dy = by - ay;
+        const len2 = dx * dx + dy * dy;
+        const t =
+          len2 === 0
+            ? 0
+            : Math.max(
+                0,
+                Math.min(1, ((o.x - ax) * dx + (o.y - ay) * dy) / len2),
+              );
+        return edge(o, ax + t * dx, ay + t * dy);
+      };
+      const ownedBy = (g: Geo, b: Box) => {
+        const own = edge(it, g.x0, g.y0);
+        return items.every(
+          (o, j) =>
+            j === i ||
+            (edge(o, g.x0, g.y0) >= own + OWN_MARGIN &&
+              edgeToSegment(o, g.x0, g.y0, g.x1, g.y1) >= LEADER_CLEAR &&
+              edgeToSegment(o, g.x1, g.y1, g.x2, g.y1) >= LEADER_CLEAR &&
+              edgeToBox(o, b) >= LEADER_CLEAR + 1),
+        );
+      };
+      const tryWidth = (width: number) => {
+        for (const g of geos) {
+          const { x0, y0, x1, y1, x2 } = g;
+          const align: "left" | "right" = g.sx > 0 ? "left" : "right";
+          const tx = x2 + g.sx * 2;
+          const box: Box = {
+            left: align === "left" ? tx : tx - width,
+            right: align === "left" ? tx + width : tx,
+            top: y1 - size.height / 2,
+            bottom: y1 + size.height / 2,
+          };
+          // The leader's elbow and midpoint must also stay off other logos.
+          const elbow: Box = {
+            left: x1 - 1,
+            right: x1 + 1,
+            top: y1 - 1,
+            bottom: y1 + 1,
+          };
+          const mid: Box = {
+            left: (x0 + x1) / 2 - 1,
+            right: (x0 + x1) / 2 + 1,
+            top: (y0 + y1) / 2 - 1,
+            bottom: (y0 + y1) / 2 + 1,
+          };
+          // A longer leader's text sits well clear of other logos, its own
+          // logo and other callouts, and its leader keeps off theirs.
+          const segs: Segment[] = [
+            [x0, y0, x1, y1],
+            [x1, y1, x2, y1],
+          ];
+          const farClear =
+            !g.far ||
+            (!overlaps(box, markers[i]) &&
+              items.every(
+                (o, j) => j === i || edgeToBox(o, box) >= FAR_TEXT_CLEAR,
+              ) &&
+              calloutBoxes.every((c) => boxToBox(box, c) >= FAR_TEXT_CLEAR) &&
+              leaders.every((l) => segmentToBox(l, box) >= LEADER_CLEAR) &&
+              segs.every(
+                (sg) =>
+                  leaders.every(
+                    (l) => segmentToSegment(sg, l) >= LEADER_CLEAR,
+                  ) &&
+                  calloutBoxes.every(
+                    (c) => segmentToBox(sg, c) >= LEADER_CLEAR,
+                  ),
+              ));
+          const clear =
+            farClear &&
+            ownedBy(g, box) &&
+            inside(box, area) &&
+            !placed.some((p) => overlaps(box, p)) &&
+            !markers.some(
+              (m, j) =>
+                j !== i &&
+                (overlaps(box, m) || overlaps(elbow, m) || overlaps(mid, m)),
+            );
+          if (clear)
+            return {
+              leader: { x0, y0, x1, y1, x2, y2: y1 },
+              text: { x: tx, y: y1, align },
+              box,
+            };
+        }
+        return null;
+      };
+      const full =
+        opts.names && named < opts.max ? tryWidth(size.fullWidth(i)) : null;
+      const keep = (c: NonNullable<typeof full>) => {
+        placed.push(c.box);
+        calloutBoxes.push(c.box);
+        const { x0, y0, x1, y1, x2 } = c.leader;
+        leaders.push([x0, y0, x1, y1], [x1, y1, x2, y1]);
+      };
+      if (full) {
+        named++;
+        out[i] = { kind: "callout", ...full };
+        keep(full);
+        continue;
+      }
+      const short = tryWidth(size.newWidth);
+      if (short) {
+        out[i] = { kind: "new-only", ...short };
+        keep(short);
+      }
     }
-    const short = tryWidth(size.newWidth);
-    if (short) {
-      out[i] = { kind: "new-only", ...short };
-      placed.push(short.box);
-    }
-  }
   return out;
 }

@@ -1200,6 +1200,191 @@ describe("placeNewCallouts", () => {
     }
   });
 
+  // The cost-vs-quality chart on phones, as the Nov 28, 2026 benchmark run
+  // draws it (logo centres from the built page at 390 and 360; [x, y, new]).
+  // Index 12 is Gemini 4 carbon, 13 Hydrogen, 15 Neon, all new that week.
+  const phoneCharts: Record<
+    string,
+    {
+      area: { left: number; top: number; right: number; bottom: number };
+      points: number[][];
+    }
+  > = {
+    // 390: chart area left 64.2, top 10.5, right 305.5, bottom 354.9
+    390: {
+      area: { left: 64.2, top: 10.5, right: 305.5, bottom: 354.9 },
+      points: [
+        [84.4, 129.0],
+        [165.9, 277.7],
+        [209.4, 80.8],
+        [194.1, 129.0],
+        [212.8, 254.3],
+        [95.7, 160.7],
+        [123.3, 160.7],
+        [165.4, 191.0],
+        [126.5, 160.7],
+        [224.5, 105.6],
+        [136.6, 160.7],
+        [278.8, 246.1],
+        [247.1, 135.9, 1],
+        [200.8, 89.0, 1],
+        [271.7, 207.5],
+        [215.7, 120.7, 1],
+        [195.6, 105.6],
+        [262.9, 65.6],
+        [253.7, 112.4],
+        [132.6, 215.8],
+        [193.5, 135.9],
+        [168.0, 112.4],
+        [165.5, 317.7],
+      ],
+    },
+    // 360: chart area left 64.2, top 10.5, right 275.5, bottom 353.2
+    360: {
+      area: { left: 64.2, top: 10.5, right: 275.5, bottom: 353.2 },
+      points: [
+        [81.9, 128.4],
+        [153.3, 276.4],
+        [191.3, 80.4],
+        [177.9, 128.4],
+        [194.4, 253.1],
+        [91.7, 159.9],
+        [115.9, 159.9],
+        [152.8, 190.1],
+        [118.8, 159.9],
+        [204.6, 105.1],
+        [127.6, 159.9],
+        [252.2, 244.9],
+        [224.3, 135.2, 1],
+        [183.8, 88.6, 1],
+        [245.9, 206.5],
+        [196.9, 120.2, 1],
+        [179.3, 105.1],
+        [238.2, 65.3],
+        [230.2, 111.9],
+        [124.1, 214.7],
+        [177.4, 135.2],
+        [155.1, 111.9],
+        [152.9, 316.2],
+      ],
+    },
+  };
+  const phoneSize = { fullWidth: () => 0, newWidth: 25, height: 15.4 };
+  const phoneCallouts = (width: string, far: boolean) => {
+    const { area, points } = phoneCharts[width];
+    const items = points.map(([x, y, isNew]) => ({
+      x,
+      y,
+      marker: 18,
+      isNew: isNew === 1,
+      labeled: false,
+    }));
+    const order = items
+      .map((_, i) => i)
+      .sort((a, b) => items[a].y - items[b].y);
+    return {
+      items,
+      out: placeNewCallouts(items, order, [], area, phoneSize, {
+        names: false,
+        max: 0,
+        level: true,
+        far,
+      }),
+    };
+  };
+
+  test("phone 390: boxed-in Neon gets a longer leader that starts at Neon", () => {
+    const { items, out } = phoneCallouts("390", true);
+    const neon = out[15];
+    expect(neon.kind).toBe("new-only");
+    if (neon.kind !== "new-only") return;
+    const edge = (o: (typeof items)[number], x: number, y: number) =>
+      Math.hypot(x - o.x, y - o.y) - o.marker / 2;
+    const own = edge(items[15], neon.leader.x0, neon.leader.y0);
+    const gap = (
+      a: { left: number; top: number; right: number; bottom: number },
+      x: number,
+      y: number,
+    ) =>
+      Math.hypot(
+        Math.max(a.left - x, 0, x - a.right),
+        Math.max(a.top - y, 0, y - a.bottom),
+      );
+    items.forEach((o, j) => {
+      if (j === 15) return;
+      // Nearer Neon's edge by 3 px, and "New" 8 px clear of every other logo.
+      expect(edge(o, neon.leader.x0, neon.leader.y0)).toBeGreaterThanOrEqual(
+        own + 3,
+      );
+      expect(gap(neon.box, o.x, o.y) - o.marker / 2).toBeGreaterThanOrEqual(8);
+    });
+    // Clear of Hydrogen's and carbon's callouts: their text, and their leaders.
+    for (const k of [12, 13]) {
+      const c = out[k];
+      if (c.kind !== "new-only") throw new Error(`no callout for ${k}`);
+      expect(
+        Math.hypot(
+          Math.max(neon.box.left - c.box.right, 0, c.box.left - neon.box.right),
+          Math.max(neon.box.top - c.box.bottom, 0, c.box.top - neon.box.bottom),
+        ),
+      ).toBeGreaterThanOrEqual(8);
+      // Neon's leader is vertical: no point of it is inside or within 3 px of their text.
+      for (let y = neon.leader.y0; y <= neon.leader.y1; y += 0.5)
+        expect(gap(c.box, neon.leader.x0, y)).toBeGreaterThanOrEqual(3);
+    }
+    // The shortest longer leader: 5 half-logos, straight down.
+    expect(neon.leader.x1).toBeCloseTo(items[15].x);
+    expect(neon.leader.y1).toBeCloseTo(items[15].y + 5 * 9);
+  });
+
+  test("phone 360: Neon gets nothing, because carbon's callout fills the room below it", () => {
+    // At 360 carbon's own "New" leads down-left into the space under Neon.
+    // Every longer leader for Neon would cross that leader or run through
+    // that "New", so nothing is drawn and the note names Neon.
+    const { out } = phoneCallouts("360", true);
+    expect(out[15].kind).toBe("none");
+  });
+
+  for (const width of ["390", "360"]) {
+    test(`phone ${width}: Hydrogen and carbon keep their short leaders`, () => {
+      const before = phoneCallouts(width, false).out;
+      const after = phoneCallouts(width, true).out;
+      // Without the longer leaders Neon gets nothing, as before this change.
+      expect(before[15].kind).toBe("none");
+      expect(after[12]).toEqual(before[12]);
+      expect(after[13]).toEqual(before[13]);
+      expect(before[12].kind).toBe("new-only");
+      expect(before[13].kind).toBe("new-only");
+      after.forEach((c, i) => {
+        if (i !== 15) expect(c).toEqual(before[i]);
+      });
+    });
+  }
+
+  test("phone: a fully boxed-in new point still gets nothing", () => {
+    // Logos every 20 px in every direction, out past the longest leader.
+    const items = [{ x: 200, y: 200, marker: 18, isNew: true, labeled: false }];
+    for (let gx = -6; gx <= 6; gx++)
+      for (let gy = -6; gy <= 6; gy++)
+        if (gx || gy)
+          items.push({
+            x: 200 + gx * 20,
+            y: 200 + gy * 20,
+            marker: 18,
+            isNew: false,
+            labeled: false,
+          });
+    const [c] = placeNewCallouts(
+      items,
+      items.map((_, i) => i),
+      [],
+      { left: 0, top: 0, right: 400, bottom: 400 },
+      phoneSize,
+      { names: false, max: 0, level: true, far: true },
+    );
+    expect(c.kind).toBe("none");
+  });
+
   test("with no room at all, nothing is drawn (the note names it)", () => {
     const [c] = placeNewCallouts(
       [pt(15, 15, true)],

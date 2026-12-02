@@ -56,7 +56,7 @@ Zerobus Ingest accepts OAuth tokens. This template uses a service principal with
 
 6. Check the grants. Run `SHOW GRANTS ON TABLE <catalog>.<schema>.<table>`. Expected: the application ID appears with `MODIFY` and `SELECT` on the table. For the OpenTelemetry path, check each table.
 
-7. Create the client secret. Only after the grants pass, create it with the numeric `id` from step 3, and send it straight to where the producer reads it instead of printing it, for example `databricks service-principal-secrets-proxy create <id> -o json | jq -r .secret > <gitignored-secret-file>`. Don't repeat the secret to the user. The secret isn't shown again.
+7. Create the client secret. Only after the grants pass, create it with the numeric `id` from step 3, and send it straight to where the producer reads it instead of printing it, for example `databricks service-principal-secrets-proxy create <id> -o json | jq -r .secret > <gitignored-secret-file>`. If `jq` isn't installed, extract the `secret` field with another JSON parser. Don't repeat the secret to the user. The secret isn't shown again.
 
 8. Set the environment variables. Keep the secret out of code and source control. Set these values for a producer:
    - `ZEROBUS_SERVER_ENDPOINT` is `https://<workspace-id>.zerobus.<region>.<cloud-domain>`. Get the endpoint from [Get your workspace URL and Zerobus Ingest endpoint](https://docs.databricks.com/ingestion/zerobus-ingest#get-your-workspace-url-and-zerobus-ingest-endpoint).

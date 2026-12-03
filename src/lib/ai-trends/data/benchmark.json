@@ -1,6 +1,6 @@
 {
-  "source": "Databricks internal coding benchmark, aggregate results exported 2026-11-28, filtered to the latest model per class, plus Claude Fable 5.1",
-  "run_date": "2026-11-28",
+  "source": "Databricks internal coding benchmark, aggregate results exported 2026-12-03, filtered to the latest model per class, plus Claude Fable 5.1",
+  "run_date": "2026-12-01",
   "meta": {
     "quality_metric": "aggregate_best_score",
     "quality_metric_label": "Aggregate pass rate",
@@ -32,7 +32,7 @@
       "vendor": "Anthropic",
       "color": "#d97757",
       "harness": "Claude Code",
-      "quality": 92.6,
+      "quality": 92.0,
       "cost": 5.693,
       "avg_turns": 43.2,
       "avg_latency_min": 49.9

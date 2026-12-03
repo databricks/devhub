@@ -122,14 +122,16 @@
       "avg_latency_min": 23.4
     },
     {
-      "name": "GLM 5.3 (claude code)",
+      "name": "GLM 5.4 (claude code)",
       "vendor": "Zhipu",
       "color": "#dfa6c1",
       "harness": "Claude Code",
-      "quality": 93.1,
-      "cost": 2.396,
-      "avg_turns": 94.3,
-      "avg_latency_min": 38
+      "quality": 92.6,
+      "cost": 1.405,
+      "avg_turns": 65.5,
+      "avg_latency_min": 17.9,
+      "added": "2026-12-03",
+      "published_through": "2026-11-29"
     },
     {
       "name": "GLM 5.3 Flash (claude code)",

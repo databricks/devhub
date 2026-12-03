@@ -164,14 +164,14 @@
       "avg_latency_min": 5.3
     },
     {
-      "name": "GPT 6.2 Astra (claude code)",
+      "name": "GPT 6.2 Astra (codex)",
       "vendor": "OpenAI",
       "color": "#0a7c7c",
-      "harness": "Claude Code",
-      "quality": 86.9,
-      "cost": 0.417,
-      "avg_turns": 11.2,
-      "avg_latency_min": 4.3
+      "harness": "Codex",
+      "quality": 87.4,
+      "cost": 0.725,
+      "avg_turns": 11.0,
+      "avg_latency_min": 2.9
     },
     {
       "name": "GPT 6.2 Sol (claude code)",

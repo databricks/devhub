@@ -35,8 +35,10 @@ import {
   placeNewCallouts,
 } from "../src/lib/ai-trends/label-placement";
 import type { ShareGroup } from "../src/lib/ai-trends/schema";
+import nov28Data from "./fixtures/ai-index/benchmark-2026-11-28.json";
 
 const { models } = benchmarkData;
+const nov28 = nov28Data as typeof benchmarkData;
 
 const makeModel = (
   name: string,
@@ -792,7 +794,10 @@ describe("getTopModelPanels", () => {
     expect(panels.missingTime).toEqual(["G"]);
   });
 
-  describe("on the live benchmark", () => {
+  // The Nov 28, 2026 page, pinned: these name its exact rows, so they read a
+  // frozen copy (public main fcef2d2), not the live data a run updates.
+  describe("on the Nov 28, 2026 benchmark (pinned)", () => {
+    const models = nov28.models;
     const panels = getTopModelPanels(models, 10);
 
     test("quality has 10 rows: Hydrogen 3rd in Antigravity, no tie at 10th", () => {
@@ -844,6 +849,26 @@ describe("getTopModelPanels", () => {
       for (const bars of [panels.quality, panels.time, panels.cost])
         for (const b of bars) expect(b.harness).toBe(chart.get(b.label));
     });
+  });
+});
+
+describe("getTopModelPanels on the live benchmark", () => {
+  const panels = getTopModelPanels(models, 10);
+
+  test("each list is in order: best value first, ties by name", () => {
+    const sorted = (bars: { label: string; value: number }[], best: 1 | -1) =>
+      bars.every((b, i) => {
+        if (i === 0) return true;
+        const a = bars[i - 1];
+        return (
+          best * (a.value - b.value) > 0 ||
+          (a.value === b.value && a.label.localeCompare(b.label) <= 0)
+        );
+      });
+    expect(panels.quality.length).toBeGreaterThan(0);
+    expect(sorted(panels.quality, 1)).toBe(true);
+    expect(sorted(panels.time, -1)).toBe(true);
+    expect(sorted(panels.cost, -1)).toBe(true);
   });
 });
 

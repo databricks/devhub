@@ -1,6 +1,6 @@
 {
   "source": "Databricks internal coding benchmark, aggregate results exported 2026-12-03, filtered to the latest model per class, plus Claude Fable 5.1",
-  "run_date": "2026-12-01",
+  "run_date": "2026-12-03",
   "meta": {
     "quality_metric": "aggregate_best_score",
     "quality_metric_label": "Aggregate pass rate",
@@ -241,6 +241,18 @@
       "avg_turns": null,
       "avg_latency_min": null,
       "added": "2026-11-28",
+      "published_through": "2026-11-29"
+    },
+    {
+      "name": "Ergo (claude code)",
+      "vendor": "Amazon",
+      "color": "#a65800",
+      "harness": "Claude Code",
+      "quality": 93.1,
+      "cost": 1.088,
+      "avg_turns": 76.3,
+      "avg_latency_min": 25.0,
+      "added": "2026-12-03",
       "published_through": "2026-11-29"
     }
   ]

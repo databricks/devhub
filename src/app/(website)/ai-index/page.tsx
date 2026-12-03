@@ -218,12 +218,16 @@ export default function AiTrendsPage(): ReactNode {
             dateLabel={formatBenchmarkRun(runDate)}
             notes={charts.scatter}
             addedLabel={addedLabel}
+            addedLabels={newModels.addedLabels}
             newNames={newModels.names}
-            newTooltip={
-              addedLabel
-                ? charts.scatter.tooltip_new?.replace("{date}", addedLabel)
-                : undefined
-            }
+            newTooltips={Object.fromEntries(
+              newModels.names.flatMap((name) => {
+                const label = newModels.addedLabels[name] ?? addedLabel;
+                const tip =
+                  label && charts.scatter.tooltip_new?.replace("{date}", label);
+                return tip ? [[name, tip]] : [];
+              }),
+            )}
             shareVersion={getShareVersion("scatter")}
             models={pricedModels}
             paretoNames={getParetoNames(pricedModels)}

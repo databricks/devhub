@@ -22,6 +22,7 @@ import {
   isNewThisWeek,
   LABEL_ALL_MAX,
   NEW_LABEL_MAX,
+  newCalloutOrder,
 } from "../src/lib/ai-trends/compute";
 import { benchmarkData, industryData } from "../src/lib/ai-trends/data";
 import {
@@ -918,11 +919,33 @@ describe("isNewThisWeek and getNewModels", () => {
     expect(getNewModels(pool, pool, "2026-11-22")).toEqual({
       names: ["NewB (codex)", "NewA (codex)"],
       added: "2026-11-19",
+      addedBy: { "NewB (codex)": "2026-11-19", "NewA (codex)": "2026-11-19" },
     });
     expect(getNewModels(pool, pool, "2026-11-29")).toEqual({
       names: [],
       added: null,
+      addedBy: {},
     });
+  });
+
+  test("a week with two runs: latest run first, each name with its own date", () => {
+    // Last run's rows are still new in the data week when this run's arrive.
+    const pool = [
+      row("Earlier A (codex)", 88.4, 2.6, "2026-10-25", "2026-10-21"),
+      row("Earlier B (codex)", 86.7, 3.1, "2026-10-25", "2026-10-21"),
+      row("Later A (claude code)", 87.9, 1.7, "2026-10-25", "2026-10-24"),
+      row("Later B (claude code)", 87.2, 2.3, "2026-10-25", "2026-10-24"),
+    ];
+    const got = getNewModels(pool, pool, "2026-10-25");
+    expect(got.names).toEqual([
+      "Later A (claude code)",
+      "Later B (claude code)",
+      "Earlier A (codex)",
+      "Earlier B (codex)",
+    ]);
+    expect(got.added).toBe("2026-10-24");
+    expect(got.addedBy["Earlier A (codex)"]).toBe("2026-10-21");
+    expect(got.addedBy["Later A (claude code)"]).toBe("2026-10-24");
   });
 
   test("the shown point counts when another harness row is the new one", () => {
@@ -979,6 +1002,75 @@ describe("getScatterNote", () => {
     expect(note(false, ["A", "B"], null)).toBe(
       "Base. New in the Nov 19, 2026 benchmark run: A and B.",
     );
+  });
+});
+
+describe("getScatterNote across two runs", () => {
+  const copy = {
+    note: "Base.",
+    note_new: "Points marked New were added in the {date} benchmark run.",
+    note_new_unlabeled: "New in the {date} benchmark run: {names}.",
+  };
+  const addedLabels = {
+    "Later A": "Oct 24, 2026",
+    "Later B": "Oct 24, 2026",
+    "Earlier A": "Oct 21, 2026",
+    "Earlier B": "Oct 21, 2026",
+    "Earlier C": "Oct 21, 2026",
+  };
+  const newNames = [
+    "Later A",
+    "Later B",
+    "Earlier A",
+    "Earlier B",
+    "Earlier C",
+  ];
+
+  test("names each run's models under that run's own date, latest first", () => {
+    for (const unlabeled of [[], ["Earlier B", "Earlier C"], null])
+      expect(
+        getScatterNote(copy, {
+          all: false,
+          newNames,
+          unlabeled,
+          addedLabel: "Oct 24, 2026",
+          addedLabels,
+        }),
+      ).toBe(
+        "Base. New in the Oct 24, 2026 benchmark run: Later A and Later B. " +
+          "New in the Oct 21, 2026 benchmark run: Earlier A, Earlier B, and Earlier C.",
+      );
+  });
+
+  test("one run among the visible points: the usual sentence", () => {
+    expect(
+      getScatterNote(copy, {
+        all: false,
+        newNames: ["Earlier A"],
+        unlabeled: [],
+        addedLabel: "Oct 24, 2026",
+        addedLabels,
+      }),
+    ).toBe(
+      "Base. Points marked New were added in the Oct 21, 2026 benchmark run.",
+    );
+  });
+});
+
+describe("newCalloutOrder", () => {
+  test("new points in newNames order first, then the rest by quality", () => {
+    const points = [
+      { name: "Earlier A", quality: 88.4 },
+      { name: "Old", quality: 96 },
+      { name: "Later A", quality: 87.9 },
+      { name: "Later B", quality: 87.2 },
+      { name: "Older", quality: 80 },
+    ];
+    expect(
+      newCalloutOrder(points, ["Later A", "Later B", "Earlier A"]),
+    ).toEqual([2, 3, 0, 1, 4]);
+    // With no new points, it's the old highest-quality-first order.
+    expect(newCalloutOrder(points, [])).toEqual([1, 0, 2, 3, 4]);
   });
 });
 

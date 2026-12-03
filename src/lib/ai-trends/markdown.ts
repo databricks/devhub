@@ -190,13 +190,14 @@ export function describeSpend(
 
 /** The scatter note as the page shows it unfiltered, naming new models. */
 function scatterNote(): string[] {
-  const { names, addedLabel } = getPageNewModels();
+  const { names, addedLabel, addedLabels } = getPageNewModels();
   const note = getScatterNote(contentData.charts.scatter, {
     all: false,
     newNames: names,
     // The Markdown page has no chart labels, so it names the new models.
     unlabeled: names,
     addedLabel,
+    addedLabels,
   });
   return note ? [note, ""] : [];
 }

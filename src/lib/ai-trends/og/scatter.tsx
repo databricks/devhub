@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 
-import { NEW_LABEL_MAX, type QualityAxis } from "@/lib/ai-trends/compute";
+import {
+  NEW_LABEL_MAX,
+  newCalloutOrder,
+  type QualityAxis,
+} from "@/lib/ai-trends/compute";
 import {
   CALLOUT_COLOR,
   placeLabels,
@@ -96,9 +100,10 @@ export function layoutOgScatter({
       isNew: newSet.has(m.name),
       labeled: labeledSet.has(m.name) && !!placements[i].box,
     })),
-    models
-      .map((_, i) => i)
-      .sort((a, b) => models[b].quality - models[a].quality),
+    newCalloutOrder(
+      models.map((m) => ({ name: m.name, quality: m.quality })),
+      newNames,
+    ),
     models.flatMap((m, i) =>
       labeledSet.has(m.name) && placements[i].box ? [placements[i].box!] : [],
     ),

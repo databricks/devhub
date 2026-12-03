@@ -22,6 +22,8 @@ type ScatterCardProps = Omit<
   notes: Parameters<typeof getScatterNote>[0];
   /** The run new models were added in, as the page writes dates; null when none are new. */
   addedLabel: string | null;
+  /** Each new point's run date, as the page writes dates. */
+  addedLabels?: Record<string, string>;
   shareVersion: string;
 };
 
@@ -34,6 +36,7 @@ export function ScatterCard({
   dateLabel,
   notes,
   addedLabel,
+  addedLabels,
   shareVersion,
   ...chart
 }: ScatterCardProps): ReactNode {
@@ -59,6 +62,7 @@ export function ScatterCard({
     newNames: visibleNew,
     unlabeled,
     addedLabel,
+    addedLabels,
   });
   const selectedLabels = chart.families
     .map(({ label }) => label)

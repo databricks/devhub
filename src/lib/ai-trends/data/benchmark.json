@@ -226,7 +226,7 @@
       "vendor": "Meta",
       "color": "#1a47b8",
       "harness": "Codex",
-      "quality": 94.9,
+      "quality": 94.3,
       "cost": 1.532,
       "avg_turns": 34.3,
       "avg_latency_min": 5.2

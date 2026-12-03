@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import {
-  NEW_LABEL_MAX,
+  NEW_CALLOUT_OPTIONS,
   newCalloutOrder,
   type QualityAxis,
 } from "@/lib/ai-trends/compute";
@@ -114,7 +114,8 @@ export function layoutOgScatter({
       newWidth: NEW_PREFIX_WIDTH,
       height: LABEL_HEIGHT,
     },
-    { names: true, max: NEW_LABEL_MAX },
+    // The page's options, so the card marks the same new points.
+    NEW_CALLOUT_OPTIONS,
   );
   const labelBoxes = models.flatMap((m, i) => {
     const box = placements[i].box;

@@ -8,7 +8,7 @@ import {
   ChartDataLabels,
 } from "@/lib/ai-trends/chart-setup";
 import {
-  NEW_LABEL_MAX,
+  NEW_CALLOUT_OPTIONS,
   newCalloutOrder,
   type FamilyOption,
   type QualityAxis,
@@ -324,7 +324,7 @@ export function ScatterChart({
           },
           // A boxed-in new point gets a longer leader, as on phones; points
           // that fit keep their short one.
-          { names: true, max: NEW_LABEL_MAX, far: true },
+          NEW_CALLOUT_OPTIONS,
         );
         ctx.restore();
         points.forEach((pt, i) => {

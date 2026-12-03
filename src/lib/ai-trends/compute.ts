@@ -259,6 +259,18 @@ export const LABEL_ALL_MAX = 10;
 export const NEW_LABEL_MAX = 3;
 
 /**
+ * The "New" callout options for every chart that names new models (the page
+ * on desktop, the share card, and anything drawn to match them): up to
+ * NEW_LABEL_MAX named callouts, and a longer leader for a boxed-in point.
+ * Pass with newCalloutOrder's order so all of them mark the same points.
+ */
+export const NEW_CALLOUT_OPTIONS: {
+  names: boolean;
+  max: number;
+  far: boolean;
+} = { names: true, max: NEW_LABEL_MAX, far: true };
+
+/**
  * A row is new on the page only in the update that first publishes it: its
  * `published_through` (written by the factory) equals the page's current
  * "Data through" date. The next weekly update moves that date, so it's gone.

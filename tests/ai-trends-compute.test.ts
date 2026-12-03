@@ -21,6 +21,7 @@ import {
   getTopModelPanels,
   isNewThisWeek,
   LABEL_ALL_MAX,
+  NEW_CALLOUT_OPTIONS,
   NEW_LABEL_MAX,
   newCalloutOrder,
 } from "../src/lib/ai-trends/compute";
@@ -1079,6 +1080,17 @@ describe("getScatterNote across two runs", () => {
     ).toBe(
       "Base. Points marked New were added in the Oct 21, 2026 benchmark run.",
     );
+  });
+});
+
+describe("NEW_CALLOUT_OPTIONS", () => {
+  test("names up to NEW_LABEL_MAX and gives a boxed-in point a longer leader", () => {
+    // The page, the share card and the factory's email card all pass these.
+    expect(NEW_CALLOUT_OPTIONS).toEqual({
+      names: true,
+      max: NEW_LABEL_MAX,
+      far: true,
+    });
   });
 });
 

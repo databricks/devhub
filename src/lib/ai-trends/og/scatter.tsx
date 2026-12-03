@@ -238,17 +238,7 @@ export function OgScatter({
               r={markerSize(m) / 2 + 1}
               fill={PAPER}
             />
-          ) : (
-            <circle
-              key={m.name}
-              cx={x(m.cost)}
-              cy={y(m.quality)}
-              r={paretoSet.has(m.name) ? 9 : 7}
-              fill={m.color}
-              stroke={PAPER}
-              strokeWidth={1.5}
-            />
-          ),
+          ) : null,
         )}
         {models.map((m, i) => {
           const c = callouts[i];
@@ -285,6 +275,28 @@ export function OgScatter({
           />
         );
       })}
+      {/* A vendor with no logo is a dot, drawn after the logos so a logo at
+          nearly the same point can't hide it (as on the page chart). */}
+      <svg
+        width={CHART_WIDTH}
+        height={CHART_HEIGHT}
+        viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
+        style={{ position: "absolute", left: 0, top: 0 }}
+      >
+        {models.map((m) =>
+          logos[m.vendor] ? null : (
+            <circle
+              key={m.name}
+              cx={x(m.cost)}
+              cy={y(m.quality)}
+              r={paretoSet.has(m.name) ? 9 : 7}
+              fill={m.color}
+              stroke={PAPER}
+              strokeWidth={1.5}
+            />
+          ),
+        )}
+      </svg>
       {yTicks.map((v) => (
         <OgLabel
           key={v}

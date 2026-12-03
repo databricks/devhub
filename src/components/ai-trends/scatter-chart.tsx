@@ -154,6 +154,9 @@ export function ScatterChart({
       datasets.push({
         label: vendor,
         type: "scatter",
+        // A vendor with no logo is a small dot; draw it after the logos (lower
+        // order draws later) so a logo at nearly the same point can't hide it.
+        ...(logo ? {} : { order: -1 }),
         backgroundColor: (ctx: { raw: unknown }) => {
           const pt = ctx.raw as ScatterPoint;
           return pt.frontier ? color : `${color}BB`;

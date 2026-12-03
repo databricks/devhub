@@ -196,7 +196,7 @@
       "vendor": "Moonshot",
       "color": "#1c1c1c",
       "harness": "Claude Code",
-      "quality": 91.4,
+      "quality": 92.0,
       "cost": 0.974,
       "avg_turns": 27.7,
       "avg_latency_min": 24.4

@@ -322,7 +322,9 @@ export function ScatterChart({
             newWidth: newWidth + LABEL_PADDING * 2,
             height: LABEL_FONT_SIZE * 1.2 + LABEL_PADDING * 2,
           },
-          { names: true, max: NEW_LABEL_MAX },
+          // A boxed-in new point gets a longer leader, as on phones; points
+          // that fit keep their short one.
+          { names: true, max: NEW_LABEL_MAX, far: true },
         );
         ctx.restore();
         points.forEach((pt, i) => {

@@ -394,7 +394,8 @@ export function placeNewCallouts(
     /** Phones: try a level leader from the point's side tip first. */
     level?: boolean;
     /**
-     * Phones: after every short callout is placed, a new point left
+     * The page chart, phones and desktop (the share card doesn't ask for
+     * it): after every short callout is placed, a new point left
      * without one tries longer leaders (FAR_LENGTHS, in FAR_DIRS) and takes
      * the shortest that passes the same tests, with its text kept
      * FAR_TEXT_CLEAR from other logos and callouts and its leader clear of

@@ -146,7 +146,7 @@
       "vendor": "OpenAI",
       "color": "#0a7c7c",
       "harness": "Claude Code",
-      "quality": 89.1,
+      "quality": 88.6,
       "cost": 0.053,
       "avg_turns": 37.1,
       "avg_latency_min": 11

@@ -91,11 +91,20 @@ const HIDDEN: LabelPlacement = {
   hidden: true,
 };
 
+/**
+ * Share card rules (the page keeps its own): `nearestOwn`, a required
+ * label's first spot must read as its point's own, with no other point
+ * nearer it; `inkOnly`, a last-resort label counts as covering only when it
+ * sits on a logo itself, not on the clear space kept around one.
+ */
+export type PlaceLabelsOptions = { nearestOwn?: boolean; inkOnly?: boolean };
+
 function placeInOrder(
   items: LabelItem[],
   order: number[],
   area: Box,
   offset: number,
+  opts: PlaceLabelsOptions,
 ): { placements: LabelPlacement[]; unplaced: number[]; covering: number } {
   const markers = items.map(({ x, y, marker }) => {
     const r = marker / 2 + MARKER_MARGIN;
@@ -115,9 +124,20 @@ function placeInOrder(
       inside(box, area) && !placed.some((p) => overlaps(box, p));
     const coversMarker = (box: Box) =>
       markers.some((m, j) => j !== i && overlaps(box, m));
+    const { x: px, y: py } = items[i];
+    const nearestIsOwn = (box: Box) => {
+      const own = distanceToBox(px, py, box);
+      return items.every(
+        (o, j) => j === i || distanceToBox(o.x, o.y, box) > own,
+      );
+    };
     const spot = candidates.find(({ angle, offset: o }) => {
       const box = labelBox(items[i], angle, o);
-      return fits(box) && !coversMarker(box);
+      return (
+        fits(box) &&
+        !coversMarker(box) &&
+        (!opts.nearestOwn || !items[i].required || nearestIsOwn(box))
+      );
     });
     if (spot) {
       const box = labelBox(items[i], spot.angle, spot.offset);
@@ -133,7 +153,6 @@ function placeInOrder(
     unplaced.push(i);
     if (!items[i].required) continue;
     // Next, a wider search: further out, clearly its own, leader clear of logos.
-    const { x: px, y: py } = items[i];
     const leaderClear = (box: Box) => {
       const ex = Math.min(Math.max(px, box.left), box.right);
       const ey = Math.min(Math.max(py, box.top), box.bottom);
@@ -156,12 +175,6 @@ function placeInOrder(
         );
         return d > o.marker / 2 + MARKER_MARGIN;
       });
-    };
-    const nearestIsOwn = (box: Box) => {
-      const own = distanceToBox(px, py, box);
-      return items.every(
-        (o, j) => j === i || distanceToBox(o.x, o.y, box) > own,
-      );
     };
     const wide = WIDE_RINGS.flatMap((ring) =>
       WIDE_ANGLES.map((angle) => ({ angle, offset: offset * ring })),
@@ -198,7 +211,17 @@ function placeInOrder(
         box: fallback.box,
       };
       placed.push(fallback.box);
-      if (fallback.cover > 0) covering++;
+      const onLogo = items.some(
+        (o, j) =>
+          j !== i &&
+          overlaps(fallback.box, {
+            left: o.x - o.marker / 2,
+            top: o.y - o.marker / 2,
+            right: o.x + o.marker / 2,
+            bottom: o.y + o.marker / 2,
+          }),
+      );
+      if (opts.inkOnly ? onLogo : fallback.cover > 0) covering++;
     }
   }
   return { placements, unplaced, covering };
@@ -219,11 +242,12 @@ export function placeLabels(
   items: LabelItem[],
   area: Box,
   offset: number,
+  opts: PlaceLabelsOptions = {},
 ): LabelPlacement[] {
   let order = items
     .map((_, i) => i)
     .sort((a, b) => items[b].priority - items[a].priority);
-  let current = placeInOrder(items, order, area, offset);
+  let current = placeInOrder(items, order, area, offset, opts);
   let best = current;
   for (
     let attempt = 0;
@@ -232,7 +256,7 @@ export function placeLabels(
   ) {
     const stuck = current.unplaced[0];
     order = [stuck, ...order.filter((i) => i !== stuck)];
-    current = placeInOrder(items, order, area, offset);
+    current = placeInOrder(items, order, area, offset, opts);
     // Fewest labels covering a marker first, then fewest without a clear spot.
     if (
       current.covering < best.covering ||
@@ -394,8 +418,8 @@ export function placeNewCallouts(
     /** Phones: try a level leader from the point's side tip first. */
     level?: boolean;
     /**
-     * Phones: after every short callout is placed, a new point left
-     * without one tries longer leaders (FAR_LENGTHS, in FAR_DIRS) and takes
+     * After every short callout is placed, a new point left without one
+     * tries longer leaders (FAR_LENGTHS, in FAR_DIRS) and takes
      * the shortest that passes the same tests, with its text kept
      * FAR_TEXT_CLEAR from other logos and callouts and its leader clear of
      * theirs. Short callouts never move for it.
@@ -413,7 +437,7 @@ export function placeNewCallouts(
   const leaders: Segment[] = [];
   const out: CalloutPlacement[] = items.map(() => ({ kind: "none" }));
   let named = 0;
-  // Short callouts first; then, on phones, longer leaders for points left out.
+  // Short callouts first; then longer leaders for points left out.
   const passes = opts.far ? ["short", "far"] : ["short"];
   for (const pass of passes)
     for (const i of order) {

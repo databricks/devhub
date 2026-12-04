@@ -259,6 +259,18 @@ export const LABEL_ALL_MAX = 10;
 export const NEW_LABEL_MAX = 3;
 
 /**
+ * The "New" callout options for every chart that names new models (the page
+ * on desktop, the share card, and anything drawn to match them): up to
+ * NEW_LABEL_MAX named callouts, and a longer leader for a boxed-in point.
+ * Pass with newCalloutOrder's order so all of them mark the same points.
+ */
+export const NEW_CALLOUT_OPTIONS: {
+  names: boolean;
+  max: number;
+  far: boolean;
+} = { names: true, max: NEW_LABEL_MAX, far: true };
+
+/**
  * A row is new on the page only in the update that first publishes it: its
  * `published_through` (written by the factory) equals the page's current
  * "Data through" date. The next weekly update moves that date, so it's gone.
@@ -271,26 +283,65 @@ export function isNewThisWeek(
 }
 
 /**
- * Shown points whose model is new this week (any of its rows), highest
- * quality first, and the benchmark run they were added in, for the note.
+ * Shown points whose model is new this week (any of its rows), and the
+ * benchmark run each was added in. Latest run first, then highest quality,
+ * so when more models are new than get a named callout, the newest run's
+ * models are named first. `added` is the latest run date; `addedBy` gives
+ * each shown name its own (a week can carry more than one run).
  */
 export function getNewModels(
   models: BenchmarkModel[],
   shown: BenchmarkModel[],
   dataThroughIso: string,
-): { names: string[]; added: string | null } {
+): {
+  names: string[];
+  added: string | null;
+  addedBy: Record<string, string>;
+} {
   const fresh = models.filter((m) => isNewThisWeek(m, dataThroughIso));
-  const newModels = new Set(fresh.map((m) => modelName(m.name)));
-  const names = shown
+  const modelAdded = new Map<string, string>();
+  const newModels = new Set<string>();
+  for (const m of fresh) {
+    const model = modelName(m.name);
+    newModels.add(model);
+    const prev = modelAdded.get(model);
+    if (m.added && (!prev || m.added > prev)) modelAdded.set(model, m.added);
+  }
+  const addedOf = (m: BenchmarkModel) =>
+    modelAdded.get(modelName(m.name)) ?? "";
+  const picked = shown
     .filter((m) => newModels.has(modelName(m.name)))
-    .sort((a, b) => b.quality - a.quality)
-    .map((m) => m.name);
+    .sort(
+      (a, b) => addedOf(b).localeCompare(addedOf(a)) || b.quality - a.quality,
+    );
+  const names = picked.map((m) => m.name);
+  const addedBy = Object.fromEntries(
+    picked.flatMap((m) => (addedOf(m) ? [[m.name, addedOf(m)]] : [])),
+  );
   const dates = fresh.flatMap((m) => (m.added ? [m.added] : []));
   const added =
     names.length > 0 && dates.length > 0
       ? dates.reduce((x, y) => (y > x ? y : x))
       : null;
-  return { names, added };
+  return { names, added, addedBy };
+}
+
+/**
+ * The order points get "New" callouts in: new points in `newNames` order
+ * (latest run first, then highest quality), then every other point by
+ * quality. Only new points get a callout; the rest only keep their place.
+ */
+export function newCalloutOrder(
+  points: { name: string; quality: number }[],
+  newNames: string[],
+): number[] {
+  const rank = new Map(newNames.map((n, i) => [n, i]));
+  const at = (i: number) => rank.get(points[i].name) ?? Infinity;
+  return points
+    .map((_, i) => i)
+    .sort((a, b) =>
+      at(a) !== at(b) ? at(a) - at(b) : points[b].quality - points[a].quality,
+    );
 }
 
 /**
@@ -579,11 +630,13 @@ export function getScatterNote(
     all: boolean;
     /** Phones draw no point labels and have no hover, so they get their own wording. */
     phone?: boolean;
-    /** Visible new points, highest quality first. */
+    /** Visible new points, latest run first, then highest quality. */
     newNames: string[];
     /** New points the chart reports without a named callout; null until it reports. */
     unlabeled: string[] | null;
     addedLabel: string | null;
+    /** Each new point's run date as the page writes it, when the week has more than one. */
+    addedLabels?: Record<string, string>;
   },
 ): string | undefined {
   const desktop =
@@ -593,9 +646,24 @@ export function getScatterNote(
   if (!base || state.newNames.length === 0 || !state.addedLabel) return base;
   // "Points marked New …" only when every new point is named on the chart;
   // otherwise (phones, no room, past the cap, or not placed yet) name them all.
+  // New points from more than one run: name them under each run's own date,
+  // latest run first, so no point is dated by another run.
+  const groups = new Map<string, string[]>();
+  for (const name of state.newNames) {
+    const label = state.addedLabels?.[name] ?? state.addedLabel;
+    groups.set(label, [...(groups.get(label) ?? []), name]);
+  }
+  if (groups.size > 1 && copy.note_new_unlabeled) {
+    const each = [...groups].map(([label, names]) =>
+      copy
+        .note_new_unlabeled!.replace("{date}", label)
+        .replace("{names}", listNames(names)),
+    );
+    return `${base} ${each.join(" ")}`;
+  }
   const allNamed = state.unlabeled !== null && state.unlabeled.length === 0;
   const sentence = (allNamed ? copy.note_new : copy.note_new_unlabeled)
-    ?.replace("{date}", state.addedLabel)
+    ?.replace("{date}", [...groups.keys()][0])
     .replace("{names}", listNames(state.newNames));
   return sentence ? `${base} ${sentence}` : base;
 }

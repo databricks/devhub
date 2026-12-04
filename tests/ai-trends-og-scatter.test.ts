@@ -7,7 +7,13 @@ import {
 } from "../src/lib/ai-trends/compute";
 import { benchmarkData } from "../src/lib/ai-trends/data";
 import { getPageNewModels } from "../src/lib/ai-trends/new-models";
-import { layoutOgScatter } from "../src/lib/ai-trends/og/scatter";
+import {
+  DOT_RADIUS,
+  DOT_RING,
+  layoutOgScatter,
+  LOGO_BACKING,
+} from "../src/lib/ai-trends/og/scatter";
+import { getVendorLogo } from "../src/lib/ai-trends/vendor-logos";
 
 type Box = { left: number; top: number; right: number; bottom: number };
 
@@ -38,6 +44,59 @@ const distanceToSegment = (
   return Math.hypot(a.x + t * (b.x - a.x) - x, a.y + t * (b.y - a.y) - y);
 };
 
+type Pt = { x: number; y: number };
+
+/**
+ * The part of a leader the card shows: it is drawn from the point's centre
+ * beneath its own mark (a logo's opaque backing, or a dot), so it shows from
+ * where it leaves that mark. Null when the whole leader is hidden.
+ */
+const visibleLeader = (own: Pt, end: Pt, hidden: number) => {
+  const len = Math.hypot(end.x - own.x, end.y - own.y);
+  if (len <= hidden) return null;
+  const t = hidden / len;
+  return {
+    start: { x: own.x + t * (end.x - own.x), y: own.y + t * (end.y - own.y) },
+    end,
+  };
+};
+
+/** Distances from each other mark's centre to a leader's visible part. */
+const leaderClearances = (
+  own: Pt,
+  end: Pt,
+  hidden: number,
+  others: (Pt & { reach: number })[],
+) => {
+  const seg = visibleLeader(own, end, hidden);
+  return seg
+    ? others.map((p) => ({
+        p,
+        d: distanceToSegment(p.x, p.y, seg.start, seg.end),
+      }))
+    : [];
+};
+
+describe("visible leader clearance", () => {
+  const own = { x: 0, y: 0 };
+  test("a leader that ends under its own mark shows nothing to check", () => {
+    expect(visibleLeader(own, { x: 10, y: 10 }, 17)).toBeNull();
+  });
+  test("a mark near the hidden start doesn't count against the leader", () => {
+    const near = { x: 8, y: 6, reach: 7.75 };
+    // Measured from the centre the leader would pass 6px from it ...
+    expect(distanceToSegment(near.x, near.y, own, { x: 40, y: 0 })).toBe(6);
+    // ... but its visible part starts 17px out, clear of it.
+    const [{ d }] = leaderClearances(own, { x: 40, y: 0 }, 17, [near]);
+    expect(d).toBeGreaterThan(near.reach);
+  });
+  test("a visible crossing still counts", () => {
+    const crossed = { x: 30, y: 3, reach: 7.75 };
+    const [{ d }] = leaderClearances(own, { x: 40, y: 0 }, 17, [crossed]);
+    expect(d).toBeLessThan(crossed.reach);
+  });
+});
+
 describe("share card scatter on the live benchmark", () => {
   const models = getBestPerModel(benchmarkData.models);
   const layout = layoutOgScatter({
@@ -56,6 +115,24 @@ describe("share card scatter on the live benchmark", () => {
     r: layout.markerSize(m) / 2,
   }));
   const others = (name: string) => points.filter((p) => p.name !== name);
+  // Each mark as drawn: a logo (its box, plus an opaque backing that hides
+  // leaders beneath it) or a dot with its paper ring.
+  const drawn = models.map((m) => {
+    const dot = getVendorLogo(m.vendor)
+      ? null
+      : (layout.paretoSet.has(m.name)
+          ? DOT_RADIUS.frontier
+          : DOT_RADIUS.other) +
+        DOT_RING / 2;
+    const half = layout.markerSize(m) / 2;
+    return {
+      name: m.name,
+      x: layout.x(m.cost),
+      y: layout.y(m.quality),
+      reach: dot ?? half,
+      hides: dot ?? half + LOGO_BACKING,
+    };
+  });
 
   test("every frontier label is drawn", () => {
     expect(layout.labelBoxes.map(({ m }) => m.name).sort()).toEqual(
@@ -87,16 +164,16 @@ describe("share card scatter on the live benchmark", () => {
   test("label leaders pass no other logo", () => {
     for (const { m, box, leader } of layout.labelBoxes) {
       if (!leader) continue;
-      const own = points.find((p) => p.name === m.name)!;
+      const own = drawn.find((p) => p.name === m.name)!;
       const end = {
         x: Math.min(Math.max(own.x, box.left), box.right),
         y: Math.min(Math.max(own.y, box.top), box.bottom),
       };
-      for (const p of others(m.name))
-        expect(
-          distanceToSegment(p.x, p.y, own, end),
-          `${m.name} leader through ${p.name}`,
-        ).toBeGreaterThan(p.r);
+      const rest = drawn.filter((p) => p.name !== m.name);
+      for (const { p, d } of leaderClearances(own, end, own.hides, rest))
+        expect(d, `${m.name} leader through ${p.name}`).toBeGreaterThan(
+          p.reach,
+        );
     }
   });
 

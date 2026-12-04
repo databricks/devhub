@@ -1,6 +1,6 @@
 {
-  "source": "Databricks internal coding benchmark, aggregate results exported 2026-11-28, filtered to the latest model per class, plus Claude Fable 5.1",
-  "run_date": "2026-11-28",
+  "source": "Databricks internal coding benchmark, aggregate results exported 2026-12-03, filtered to the latest model per class, plus Claude Fable 5.1",
+  "run_date": "2026-12-03",
   "meta": {
     "quality_metric": "aggregate_best_score",
     "quality_metric_label": "Aggregate pass rate",
@@ -32,7 +32,7 @@
       "vendor": "Anthropic",
       "color": "#d97757",
       "harness": "Claude Code",
-      "quality": 92.6,
+      "quality": 92.0,
       "cost": 5.693,
       "avg_turns": 43.2,
       "avg_latency_min": 49.9
@@ -82,7 +82,7 @@
       "vendor": "Google",
       "color": "#4285f4",
       "harness": "Codex",
-      "quality": 82.9,
+      "quality": 82.3,
       "cost": 11.968,
       "avg_turns": 140.2,
       "avg_latency_min": 53.5
@@ -95,9 +95,7 @@
       "quality": 90.9,
       "cost": 4.674,
       "avg_turns": null,
-      "avg_latency_min": null,
-      "added": "2026-11-28",
-      "published_through": "2026-11-29"
+      "avg_latency_min": null
     },
     {
       "name": "Gemini 4 Hydrogen (antigravity)",
@@ -107,9 +105,7 @@
       "quality": 94.3,
       "cost": 1.19,
       "avg_turns": null,
-      "avg_latency_min": null,
-      "added": "2026-11-28",
-      "published_through": "2026-11-29"
+      "avg_latency_min": null
     },
     {
       "name": "Gemini Argon 4 (codex)",
@@ -122,14 +118,16 @@
       "avg_latency_min": 23.4
     },
     {
-      "name": "GLM 5.3 (claude code)",
+      "name": "GLM 5.4 (claude code)",
       "vendor": "Zhipu",
       "color": "#dfa6c1",
       "harness": "Claude Code",
-      "quality": 93.1,
-      "cost": 2.396,
-      "avg_turns": 94.3,
-      "avg_latency_min": 38
+      "quality": 92.6,
+      "cost": 1.405,
+      "avg_turns": 65.5,
+      "avg_latency_min": 17.9,
+      "added": "2026-12-03",
+      "published_through": "2026-11-29"
     },
     {
       "name": "GLM 5.3 Flash (claude code)",
@@ -146,7 +144,7 @@
       "vendor": "OpenAI",
       "color": "#0a7c7c",
       "harness": "Claude Code",
-      "quality": 89.1,
+      "quality": 88.6,
       "cost": 0.053,
       "avg_turns": 37.1,
       "avg_latency_min": 11
@@ -156,27 +154,27 @@
       "vendor": "OpenAI",
       "color": "#0a7c7c",
       "harness": "Claude Code",
-      "quality": 89.1,
+      "quality": 88.0,
       "cost": 0.12,
       "avg_turns": 15,
       "avg_latency_min": 5.3
     },
     {
-      "name": "GPT 6.2 Astra (claude code)",
+      "name": "GPT 6.2 Astra (codex)",
       "vendor": "OpenAI",
       "color": "#0a7c7c",
-      "harness": "Claude Code",
-      "quality": 86.9,
-      "cost": 0.417,
-      "avg_turns": 11.2,
-      "avg_latency_min": 4.3
+      "harness": "Codex",
+      "quality": 87.4,
+      "cost": 0.725,
+      "avg_turns": 11.0,
+      "avg_latency_min": 2.9
     },
     {
       "name": "GPT 6.2 Sol (claude code)",
       "vendor": "OpenAI",
       "color": "#0a7c7c",
       "harness": "Claude Code",
-      "quality": 89.1,
+      "quality": 89.7,
       "cost": 0.132,
       "avg_turns": 13.1,
       "avg_latency_min": 4.3
@@ -196,7 +194,7 @@
       "vendor": "Moonshot",
       "color": "#1c1c1c",
       "harness": "Claude Code",
-      "quality": 91.4,
+      "quality": 92.0,
       "cost": 0.974,
       "avg_turns": 27.7,
       "avg_latency_min": 24.4
@@ -206,7 +204,7 @@
       "vendor": "Meta",
       "color": "#1a47b8",
       "harness": "Claude Code",
-      "quality": 91.4,
+      "quality": 92.0,
       "cost": 0.038,
       "avg_turns": null,
       "avg_latency_min": null
@@ -226,7 +224,7 @@
       "vendor": "Meta",
       "color": "#1a47b8",
       "harness": "Codex",
-      "quality": 94.9,
+      "quality": 94.3,
       "cost": 1.532,
       "avg_turns": 34.3,
       "avg_latency_min": 5.2
@@ -236,11 +234,21 @@
       "vendor": "Google",
       "color": "#4285f4",
       "harness": "Antigravity",
-      "quality": 92.0,
+      "quality": 91.4,
       "cost": 1.849,
       "avg_turns": null,
-      "avg_latency_min": null,
-      "added": "2026-11-28",
+      "avg_latency_min": null
+    },
+    {
+      "name": "Ergo (claude code)",
+      "vendor": "Amazon",
+      "color": "#a65800",
+      "harness": "Claude Code",
+      "quality": 93.1,
+      "cost": 1.088,
+      "avg_turns": 76.3,
+      "avg_latency_min": 25.0,
+      "added": "2026-12-03",
       "published_through": "2026-11-29"
     }
   ]

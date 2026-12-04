@@ -8,7 +8,8 @@ import {
   ChartDataLabels,
 } from "@/lib/ai-trends/chart-setup";
 import {
-  NEW_LABEL_MAX,
+  NEW_CALLOUT_OPTIONS,
+  newCalloutOrder,
   type FamilyOption,
   type QualityAxis,
 } from "@/lib/ai-trends/compute";
@@ -82,7 +83,7 @@ export function ScatterChart({
   onSelectedFamiliesChange,
   labeledNames,
   newNames,
-  newTooltip,
+  newTooltips,
   onNewUnlabeled,
 }: {
   models: BenchmarkModel[];
@@ -93,12 +94,12 @@ export function ScatterChart({
   onSelectedFamiliesChange: (selected: string[]) => void;
   /** Points that carry a label; the rest show their name on hover or tap. */
   labeledNames: Set<string>;
-  /** Points of models added in the newest benchmark run; they get a New callout. */
+  /** Points of models new this week, latest run first; they get a New callout in that order. */
   newNames: string[];
-  /** Told which visible new points have no label after each layout, highest quality first. */
+  /** Told which visible new points have no label after each layout, in newNames order. */
   onNewUnlabeled?: (names: string[]) => void;
-  /** Tooltip line for a new point, e.g. "Added in the Nov 19, 2026 benchmark run". */
-  newTooltip?: string;
+  /** Tooltip line per new point, e.g. "Added in the Nov 19, 2026 benchmark run". */
+  newTooltips?: Record<string, string>;
 }) {
   const [hovered, setHovered] = useState<HoveredModel | null>(null);
   const narrow = useIsNarrow();
@@ -153,6 +154,9 @@ export function ScatterChart({
       datasets.push({
         label: vendor,
         type: "scatter",
+        // A vendor with no logo is a small dot; draw it after the logos (lower
+        // order draws later) so a logo at nearly the same point can't hide it.
+        ...(logo ? {} : { order: -1 }),
         backgroundColor: (ctx: { raw: unknown }) => {
           const pt = ctx.raw as ScatterPoint;
           return pt.frontier ? color : `${color}BB`;
@@ -252,7 +256,10 @@ export function ScatterChart({
               isNew: pt.isNew,
               labeled: false,
             })),
-            points.map((_, i) => i).sort((a, b) => points[b].y - points[a].y),
+            newCalloutOrder(
+              points.map((pt) => ({ name: pt.label, quality: pt.y })),
+              newNames,
+            ),
             [],
             chartArea,
             {
@@ -303,7 +310,10 @@ export function ScatterChart({
             isNew: pt.isNew,
             labeled: hasLabel(i),
           })),
-          points.map((_, i) => i).sort((a, b) => points[b].y - points[a].y),
+          newCalloutOrder(
+            points.map((pt) => ({ name: pt.label, quality: pt.y })),
+            newNames,
+          ),
           placements.flatMap((p, i) => (hasLabel(i) && p.box ? [p.box] : [])),
           chartArea,
           {
@@ -312,7 +322,7 @@ export function ScatterChart({
             newWidth: newWidth + LABEL_PADDING * 2,
             height: LABEL_FONT_SIZE * 1.2 + LABEL_PADDING * 2,
           },
-          { names: true, max: NEW_LABEL_MAX },
+          NEW_CALLOUT_OPTIONS,
         );
         ctx.restore();
         points.forEach((pt, i) => {
@@ -480,7 +490,9 @@ export function ScatterChart({
               btn.setAttribute(
                 "aria-label",
                 `${ds.label}: ${pt.isNew ? "New: " : ""}${pt.label}, cost $${pt.x.toFixed(2)}, quality ${pt.y}%` +
-                  (pt.isNew && newTooltip ? `, ${newTooltip}` : ""),
+                  (pt.isNew && newTooltips?.[pt.label]
+                    ? `, ${newTooltips[pt.label]}`
+                    : ""),
               );
               const baseName = pt.label.split(" (")[0];
 
@@ -582,7 +594,7 @@ export function ScatterChart({
         overlayPlugin,
       ],
     } as unknown as ChartConfiguration<"scatter">;
-  }, [models, paretoNames, newNames, newTooltip, axis, narrow, logoSize]);
+  }, [models, paretoNames, newNames, newTooltips, axis, narrow, logoSize]);
 
   useEffect(() => {
     const chart = chartRef.current;
@@ -649,7 +661,9 @@ export function ScatterChart({
             <div>Cost/task: ${hovered.cost.toFixed(2)}</div>
             <div>Quality: {hovered.quality}%</div>
             {hovered.frontier && <div>&#9733; Pareto frontier</div>}
-            {hovered.isNew && newTooltip && <div>{newTooltip}</div>}
+            {hovered.isNew && newTooltips?.[hovered.name] && (
+              <div>{newTooltips[hovered.name]}</div>
+            )}
           </div>
         )}
         <div

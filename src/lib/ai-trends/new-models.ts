@@ -10,11 +10,19 @@ import { formatDate, weekEnd } from "./format";
 export function getPageNewModels(): {
   names: string[];
   addedLabel: string | null;
+  /** Each new point's run date as the page writes it. */
+  addedLabels: Record<string, string>;
 } {
-  const { names, added } = getNewModels(
+  const { names, added, addedBy } = getNewModels(
     benchmarkData.models,
     getBestPerModel(benchmarkData.models),
     weekEnd(industryData.share.as_of),
   );
-  return { names, addedLabel: added ? formatDate(added) : null };
+  return {
+    names,
+    addedLabel: added ? formatDate(added) : null,
+    addedLabels: Object.fromEntries(
+      Object.entries(addedBy).map(([name, iso]) => [name, formatDate(iso)]),
+    ),
+  };
 }

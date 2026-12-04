@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 
-import { NEW_LABEL_MAX, type QualityAxis } from "@/lib/ai-trends/compute";
+import {
+  NEW_CALLOUT_OPTIONS,
+  newCalloutOrder,
+  type QualityAxis,
+} from "@/lib/ai-trends/compute";
 import {
   CALLOUT_COLOR,
   placeLabels,
@@ -23,6 +27,11 @@ const PLOT = { left: 56, right: 12, top: 8, bottom: 30 };
 const Y_STEP = 5;
 const LOGO_SIZE = 26;
 const FRONTIER_LOGO_SIZE = 32;
+/** A logo's opaque paper backing reaches this far (px) past its box. */
+export const LOGO_BACKING = 1;
+/** A vendor with no logo is a dot this size (px), ringed in paper. */
+export const DOT_RADIUS = { frontier: 9, other: 7 };
+export const DOT_RING = 1.5;
 const LABEL_SIZE = 14;
 const LABEL_OFFSET = 6;
 /** Satori has no text metrics; this over-estimates Inter at LABEL_SIZE a little. */
@@ -87,6 +96,10 @@ export function layoutOgScatter({
     }),
     { left, top, right, bottom },
     LABEL_OFFSET,
+    // Card labels are larger than the page's, so crowded spots need the
+    // stricter rules: each label nearest its own point, and only a logo
+    // itself counts as covered.
+    { nearestOwn: true, inkOnly: true },
   );
   const callouts = placeNewCallouts(
     models.map((m, i) => ({
@@ -96,9 +109,10 @@ export function layoutOgScatter({
       isNew: newSet.has(m.name),
       labeled: labeledSet.has(m.name) && !!placements[i].box,
     })),
-    models
-      .map((_, i) => i)
-      .sort((a, b) => models[b].quality - models[a].quality),
+    newCalloutOrder(
+      models.map((m) => ({ name: m.name, quality: m.quality })),
+      newNames,
+    ),
     models.flatMap((m, i) =>
       labeledSet.has(m.name) && placements[i].box ? [placements[i].box!] : [],
     ),
@@ -109,7 +123,7 @@ export function layoutOgScatter({
       newWidth: NEW_PREFIX_WIDTH,
       height: LABEL_HEIGHT,
     },
-    { names: true, max: NEW_LABEL_MAX },
+    NEW_CALLOUT_OPTIONS,
   );
   const labelBoxes = models.flatMap((m, i) => {
     const box = placements[i].box;
@@ -230,20 +244,10 @@ export function OgScatter({
               key={m.name}
               cx={x(m.cost)}
               cy={y(m.quality)}
-              r={markerSize(m) / 2 + 1}
+              r={markerSize(m) / 2 + LOGO_BACKING}
               fill={PAPER}
             />
-          ) : (
-            <circle
-              key={m.name}
-              cx={x(m.cost)}
-              cy={y(m.quality)}
-              r={paretoSet.has(m.name) ? 9 : 7}
-              fill={m.color}
-              stroke={PAPER}
-              strokeWidth={1.5}
-            />
-          ),
+          ) : null,
         )}
         {models.map((m, i) => {
           const c = callouts[i];
@@ -280,6 +284,28 @@ export function OgScatter({
           />
         );
       })}
+      {/* A vendor with no logo is a dot, drawn after the logos so a logo at
+          nearly the same point can't hide it (as on the page chart). */}
+      <svg
+        width={CHART_WIDTH}
+        height={CHART_HEIGHT}
+        viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
+        style={{ position: "absolute", left: 0, top: 0 }}
+      >
+        {models.map((m) =>
+          logos[m.vendor] ? null : (
+            <circle
+              key={m.name}
+              cx={x(m.cost)}
+              cy={y(m.quality)}
+              r={paretoSet.has(m.name) ? DOT_RADIUS.frontier : DOT_RADIUS.other}
+              fill={m.color}
+              stroke={PAPER}
+              strokeWidth={DOT_RING}
+            />
+          ),
+        )}
+      </svg>
       {yTicks.map((v) => (
         <OgLabel
           key={v}

@@ -1,0 +1,247 @@
+{
+  "source": "Databricks internal coding benchmark, aggregate results exported 2026-11-28, filtered to the latest model per class, plus Claude Fable 5.1",
+  "run_date": "2026-11-28",
+  "meta": {
+    "quality_metric": "aggregate_best_score",
+    "quality_metric_label": "Aggregate pass rate",
+    "note": "Score and cost per task are the aggregate across the Databricks coding benchmark suite, as plotted on the source dashboard."
+  },
+  "models": [
+    {
+      "name": "Beam-501B-A23B (claude code)",
+      "vendor": "Reflection AI",
+      "color": "#1e3207",
+      "harness": "Claude Code",
+      "quality": 77.7,
+      "cost": 0.419,
+      "avg_turns": 66.3,
+      "avg_latency_min": 13.5
+    },
+    {
+      "name": "Claude Fable 5.1 (claude code)",
+      "vendor": "Anthropic",
+      "color": "#d97757",
+      "harness": "Claude Code",
+      "quality": 96,
+      "cost": 7.471,
+      "avg_turns": 15.7,
+      "avg_latency_min": 22.4
+    },
+    {
+      "name": "Claude Fable 5.2 (claude code)",
+      "vendor": "Anthropic",
+      "color": "#d97757",
+      "harness": "Claude Code",
+      "quality": 92.6,
+      "cost": 5.693,
+      "avg_turns": 43.2,
+      "avg_latency_min": 49.9
+    },
+    {
+      "name": "Claude Haiku 5.5 (claude code)",
+      "vendor": "Anthropic",
+      "color": "#d97757",
+      "harness": "Claude Code",
+      "quality": 85.1,
+      "cost": 0.158,
+      "avg_turns": 31.4,
+      "avg_latency_min": 10.8
+    },
+    {
+      "name": "Claude Opus 5.5 (codex)",
+      "vendor": "Anthropic",
+      "color": "#d97757",
+      "harness": "Codex",
+      "quality": 90.9,
+      "cost": 0.958,
+      "avg_turns": 20.7,
+      "avg_latency_min": 4.8
+    },
+    {
+      "name": "Claude Sonnet 5.5 (codex)",
+      "vendor": "Anthropic",
+      "color": "#d97757",
+      "harness": "Codex",
+      "quality": 92.6,
+      "cost": 0.45,
+      "avg_turns": 18,
+      "avg_latency_min": 3.7
+    },
+    {
+      "name": "DeepSeek V4.1 Flash 1017 (codex)",
+      "vendor": "DeepSeek",
+      "color": "#6e56f7",
+      "harness": "Codex",
+      "quality": 93.1,
+      "cost": 1.021,
+      "avg_turns": 65.1,
+      "avg_latency_min": 43.5
+    },
+    {
+      "name": "Gemini 3.8 Flash (codex)",
+      "vendor": "Google",
+      "color": "#4285f4",
+      "harness": "Codex",
+      "quality": 82.9,
+      "cost": 11.968,
+      "avg_turns": 140.2,
+      "avg_latency_min": 53.5
+    },
+    {
+      "name": "Gemini 4 carbon (antigravity)",
+      "vendor": "Google",
+      "color": "#4285f4",
+      "harness": "Antigravity",
+      "quality": 90.9,
+      "cost": 4.674,
+      "avg_turns": null,
+      "avg_latency_min": null,
+      "added": "2026-11-28",
+      "published_through": "2026-11-29"
+    },
+    {
+      "name": "Gemini 4 Hydrogen (antigravity)",
+      "vendor": "Google",
+      "color": "#4285f4",
+      "harness": "Antigravity",
+      "quality": 94.3,
+      "cost": 1.19,
+      "avg_turns": null,
+      "avg_latency_min": null,
+      "added": "2026-11-28",
+      "published_through": "2026-11-29"
+    },
+    {
+      "name": "Gemini Argon 4 (codex)",
+      "vendor": "Google",
+      "color": "#4285f4",
+      "harness": "Codex",
+      "quality": 85.7,
+      "cost": 9.689,
+      "avg_turns": 42.9,
+      "avg_latency_min": 23.4
+    },
+    {
+      "name": "GLM 5.3 (claude code)",
+      "vendor": "Zhipu",
+      "color": "#dfa6c1",
+      "harness": "Claude Code",
+      "quality": 93.1,
+      "cost": 2.396,
+      "avg_turns": 94.3,
+      "avg_latency_min": 38
+    },
+    {
+      "name": "GLM 5.3 Flash (claude code)",
+      "vendor": "Zhipu",
+      "color": "#dfa6c1",
+      "harness": "Claude Code",
+      "quality": 89.1,
+      "cost": 0.178,
+      "avg_turns": 68.9,
+      "avg_latency_min": 33.2
+    },
+    {
+      "name": "GPT 6 Luna (claude code)",
+      "vendor": "OpenAI",
+      "color": "#0a7c7c",
+      "harness": "Claude Code",
+      "quality": 89.1,
+      "cost": 0.053,
+      "avg_turns": 37.1,
+      "avg_latency_min": 11
+    },
+    {
+      "name": "GPT 6.1 Terra (claude code)",
+      "vendor": "OpenAI",
+      "color": "#0a7c7c",
+      "harness": "Claude Code",
+      "quality": 89.1,
+      "cost": 0.12,
+      "avg_turns": 15,
+      "avg_latency_min": 5.3
+    },
+    {
+      "name": "GPT 6.2 Astra (claude code)",
+      "vendor": "OpenAI",
+      "color": "#0a7c7c",
+      "harness": "Claude Code",
+      "quality": 86.9,
+      "cost": 0.417,
+      "avg_turns": 11.2,
+      "avg_latency_min": 4.3
+    },
+    {
+      "name": "GPT 6.2 Sol (claude code)",
+      "vendor": "OpenAI",
+      "color": "#0a7c7c",
+      "harness": "Claude Code",
+      "quality": 89.1,
+      "cost": 0.132,
+      "avg_turns": 13.1,
+      "avg_latency_min": 4.3
+    },
+    {
+      "name": "Grok 4.7 (codex)",
+      "vendor": "SpaceXSI",
+      "color": "#000000",
+      "harness": "Codex",
+      "quality": 82.3,
+      "cost": 1.698,
+      "avg_turns": 29.8,
+      "avg_latency_min": 19.5
+    },
+    {
+      "name": "Kimi K3.1 Pro (claude code)",
+      "vendor": "Moonshot",
+      "color": "#1c1c1c",
+      "harness": "Claude Code",
+      "quality": 91.4,
+      "cost": 0.974,
+      "avg_turns": 27.7,
+      "avg_latency_min": 24.4
+    },
+    {
+      "name": "Muse Ember 1.0 (claude code)",
+      "vendor": "Meta",
+      "color": "#1a47b8",
+      "harness": "Claude Code",
+      "quality": 91.4,
+      "cost": 0.038,
+      "avg_turns": null,
+      "avg_latency_min": null
+    },
+    {
+      "name": "Muse Spark Open (claude code)",
+      "vendor": "Meta",
+      "color": "#1a47b8",
+      "harness": "Claude Code",
+      "quality": 80.6,
+      "cost": 0.424,
+      "avg_turns": 19.7,
+      "avg_latency_min": 37.8
+    },
+    {
+      "name": "Muse Wonder (codex)",
+      "vendor": "Meta",
+      "color": "#1a47b8",
+      "harness": "Codex",
+      "quality": 94.9,
+      "cost": 1.532,
+      "avg_turns": 34.3,
+      "avg_latency_min": 5.2
+    },
+    {
+      "name": "Gemini 4 Neon (antigravity)",
+      "vendor": "Google",
+      "color": "#4285f4",
+      "harness": "Antigravity",
+      "quality": 92.0,
+      "cost": 1.849,
+      "avg_turns": null,
+      "avg_latency_min": null,
+      "added": "2026-11-28",
+      "published_through": "2026-11-29"
+    }
+  ]
+}

@@ -368,8 +368,60 @@ export function ScatterChart({
       },
     };
 
+    // With a filter on, a frontier point of a hidden family is drawn faintly
+    // where the line bends, so the bend reads as its point and not a visible
+    // neighbour's. Like frontier logos, these draw after the visible marks
+    // that aren't on the frontier, and before the ones that are.
+    const drawHiddenFrontier = (chart: Chart) => {
+      const { ctx, scales } = chart;
+      ctx.save();
+      ctx.globalAlpha = HIDDEN_FRONTIER_ALPHA;
+      hiddenFrontier(chart).forEach(({ pt, ds }) => {
+        const x = scales.x.getPixelForValue(pt.x);
+        const y = scales.y.getPixelForValue(pt.y);
+        const style = (ds as { pointStyle?: unknown }).pointStyle;
+        if (style instanceof Image) {
+          ctx.drawImage(
+            style,
+            x - logoSize / 2,
+            y - logoSize / 2,
+            logoSize,
+            logoSize,
+          );
+          return;
+        }
+        const color = (ds as { ghostColor?: string }).ghostColor;
+        ctx.fillStyle = color ?? "#888888";
+        ctx.beginPath();
+        ctx.arc(x, y, SCATTER_POINT_STYLES.pointRadius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    };
+    let hiddenFrontierDrawn = false;
+
     const logoBackdropPlugin = {
       id: "logoBackdrop",
+      beforeDatasetsDraw() {
+        hiddenFrontierDrawn = false;
+      },
+      beforeDatasetDraw(chart: Chart, args: { index: number }) {
+        const ds = chart.data.datasets[args.index];
+        if (
+          hiddenFrontierDrawn ||
+          ds?.label === "Pareto frontier" ||
+          !chart.isDatasetVisible(args.index) ||
+          !(ds?.data as ScatterPoint[]).some((pt) => pt.frontier)
+        )
+          return;
+        drawHiddenFrontier(chart);
+        hiddenFrontierDrawn = true;
+      },
+      afterDatasetsDraw(chart: Chart) {
+        // No visible family is on the frontier: the faint marks go on top.
+        if (!hiddenFrontierDrawn) drawHiddenFrontier(chart);
+        hiddenFrontierDrawn = true;
+      },
       afterDatasetDraw(chart: Chart, args: { index: number }) {
         if (chart.data.datasets[args.index]?.label !== "Pareto frontier")
           return;
@@ -410,31 +462,6 @@ export function ScatterChart({
             ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
             ctx.fill();
           });
-        });
-        // With a filter on, a frontier point of a hidden family is drawn
-        // faintly where the line bends, so the bend reads as its point and
-        // not a visible neighbour's.
-        ctx.globalAlpha = HIDDEN_FRONTIER_ALPHA;
-        const { scales } = chart;
-        hiddenFrontier(chart).forEach(({ pt, ds }) => {
-          const x = scales.x.getPixelForValue(pt.x);
-          const y = scales.y.getPixelForValue(pt.y);
-          const style = (ds as { pointStyle?: unknown }).pointStyle;
-          if (style instanceof Image) {
-            ctx.drawImage(
-              style,
-              x - logoSize / 2,
-              y - logoSize / 2,
-              logoSize,
-              logoSize,
-            );
-            return;
-          }
-          const color = (ds as { ghostColor?: string }).ghostColor;
-          ctx.fillStyle = color ?? "#888888";
-          ctx.beginPath();
-          ctx.arc(x, y, SCATTER_POINT_STYLES.pointRadius, 0, Math.PI * 2);
-          ctx.fill();
         });
         ctx.restore();
       },

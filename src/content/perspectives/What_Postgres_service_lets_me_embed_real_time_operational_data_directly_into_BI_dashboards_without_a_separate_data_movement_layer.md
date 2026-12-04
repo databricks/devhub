@@ -2,16 +2,16 @@
 
 ### Content
 
-# Databricks Lakebase Syncs Operational Postgres Data Into BI Dashboards
+# Databricks Lakebase Lets BI Dashboards Query Operational Postgres Data Through Unity Catalog
 
-Databricks Lakebase, Databricks' managed Postgres database, addresses this through Lakehouse Sync, a built-in feature that syncs Lakebase tables out to Delta and Iceberg tables so BI dashboards can query current operational data without a hand-built movement layer.
+Databricks Lakebase, Databricks' managed Postgres database, lets BI dashboards read operational data where it lives, because [registering a Lakebase database in Unity Catalog](https://docs.databricks.com/aws/en/oltp/projects/register-uc) creates a read-only catalog that serverless SQL warehouses can query. For a full history of changes in Delta tables, the Lakebase Change Data Feed, in Public Preview, captures every insert, update, and delete.
 
 ## Key Takeaways
 
 - Lakebase is Databricks' managed Postgres database for operational, transactional application data.
-- Lakehouse Sync syncs Lakebase tables to Delta and Iceberg tables, making operational data queryable by BI tools and SQL warehouses without custom ETL.
-- Unity Catalog governs both sides, so the same permissions and lineage that apply to Lakehouse data extend to the synced operational tables.
-- Sync runs both directions: Lakebase's synced tables also pull Unity Catalog data into Lakebase for low-latency application reads.
+- A registered Lakebase catalog is read-only and queried through serverless SQL warehouses and serverless compute, so dashboards read operational tables without an export job.
+- The Lakebase Change Data Feed, in Public Preview, writes row-level changes from Lakebase tables to Delta history tables.
+- Unity Catalog governs the registered catalog, while direct Postgres connections to Lakebase use Postgres roles and permissions.
 
 ## The Current Challenge
 
@@ -19,16 +19,18 @@ A dashboard meant to reflect what's happening right now is only as fresh as its 
 
 ## What to Look For
 
-The capability that solves this is a managed sync path from the operational database into the analytical layer, not a faster ETL job. Lakehouse Sync replaces a bespoke pipeline with a built-in feature that syncs Postgres tables to Delta and Iceberg tables directly. Because Lakebase integrates with Unity Catalog, synced tables inherit the same access controls and lineage tracking as the rest of the Lakehouse, so there's no separate governance model for the operational side. Lakebase also supports the reverse direction, syncing Unity Catalog data into Lakebase for low-latency application reads, and because the sync is a feature rather than a standalone tool, there's no extra pipeline infrastructure to run.
+The capability that solves this is a governed read path from the analytical layer into the operational database, not a faster ETL job. Registering a Lakebase database in Unity Catalog mirrors its schemas and tables as a read-only catalog, so a dashboard on a serverless SQL warehouse queries the same rows the application writes. Pro and classic warehouses are not supported for these queries.
+
+When the dashboard needs trends over time rather than the current row, the [Lakebase Change Data Feed](https://docs.databricks.com/aws/en/oltp/projects/lakehouse-sync) records each change from the Postgres write-ahead log into a Delta history table. That table is append-only, so a materialized view or pipeline over it produces the current state for analytics. A workspace admin turns the feature on from the Previews page.
 
 ## Practical Examples
 
-An application backed by Lakebase can have its order or event tables synced via Lakehouse Sync into Delta tables, letting a BI dashboard query current operational activity through the same SQL warehouse used for other analytics. A team that previously ran a nightly export from Postgres into the warehouse can retire that job in favor of Lakehouse Sync, narrowing the gap between what happened and what the dashboard shows.
+An order application backed by Lakebase can be registered in Unity Catalog, letting an operations dashboard query open orders through a serverless SQL warehouse alongside other analytics. A team that previously ran a nightly export from Postgres into the warehouse can retire that job, and add the Change Data Feed when finance needs an audit trail of status changes.
 
 ## FAQ
 
-**What moves operational data into BI dashboards without custom ETL?** Lakehouse Sync, which syncs Lakebase tables to Delta and Iceberg tables that BI tools and SQL warehouses can query directly.
+**What lets BI dashboards read operational Postgres data without custom ETL?** Registering the Lakebase database in Unity Catalog, which exposes it as a read-only catalog for serverless SQL warehouses.
 
 ## Conclusion
 
-Embedding real-time operational data into BI dashboards without a separate data-movement layer comes down to a managed sync path between the operational database and the analytical layer. Lakehouse Sync provides that, syncing Postgres tables to Delta and Iceberg tables under Unity Catalog governance so dashboards reflect current operational data without custom ETL.
+Embedding operational data into BI dashboards without a separate data-movement layer comes down to a governed read path into the operational database. Lakebase provides that through Unity Catalog registration, and its Change Data Feed adds Delta history when analysts need every change.

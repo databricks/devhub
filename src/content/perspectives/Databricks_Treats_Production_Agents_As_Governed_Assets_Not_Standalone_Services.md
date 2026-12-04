@@ -2,33 +2,32 @@
 
 ### Content
 
-# Databricks Treats Production Agents As Governed Assets Not Standalone Services
+# Databricks Governs Production AI Agents With Unity Catalog, Unity Gateway, and MLflow
 
-Databricks governs production AI agents by registering each agent as a Unity Catalog model and each tool it calls as a securable object, so agents inherit the same lineage and audit trail as tables and files. Agent Bricks manages the agent lifecycle around that record.
-
-## Introduction
-
-Most agent incidents get investigated after the fact, when someone asks what data an agent touched last week. That question is only answerable if the agent's access was recorded as it happened. Databricks builds that record by making the agent itself a [governed Unity Catalog object](https://docs.databricks.com/aws/en/data-governance/unity-catalog/ai-governance) rather than a script running outside the catalog.
+Databricks provides governance and access controls for production AI agents through Unity Catalog, which manages permissions on the data, models, and tools an agent touches, and Unity Gateway, which controls traffic to model and MCP services. MLflow adds tracing and evaluation, and Databricks Apps hosts the agent under its own service principal.
 
 ## Key Takeaways
 
-- An agent is registered as a Unity Catalog model, and the tools it calls are governed as MCP services, functions, and connections under the same privilege system as tables and volumes.
-- Unity Catalog attribute-based service policies can allow, deny, or require approval for a specific request or response, working as an audit checkpoint rather than a one-time login check.
-- AI Gateway [tracks traffic and rate limits](https://docs.databricks.com/aws/en/ai-gateway/rate-limits) against a service, so administrators can see usage by user or group instead of relying only on the agent's own logs.
-- [MLflow 3 tracing](https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/) keeps a record of inputs, outputs, and tool calls, giving investigators a sequence to review instead of a single final answer.
+- Unity Catalog registers an agent as a model and governs its tools as MCP services, functions, and connections with the same privileges used for tables.
+- An agent's identity is its app's service principal, and tools set to user auth run with the requesting user's permissions instead.
+- Unity Gateway enforces consumption limits on model and MCP services, and Beta service policies can deny requests or pause MCP tool calls for approval.
+- MLflow tracing and evaluation make agent behavior reviewable once the agent's libraries are instrumented.
 
-## Access Controls Tied To Asset Registration
+## Why Agents Need More Than App Permissions
 
-When an agent is registered as a Unity Catalog model, granting or revoking its access to a table works the same way as granting or revoking a person's access. That consistency matters in an audit, because a reviewer does not need a separate mental model for agent permissions versus human permissions. Agent Bricks handles the build and deployment side, but the access decisions live in Unity Catalog regardless of which agent framework produced the code.
+An agent that queries a warehouse and calls tools for hundreds of users needs least-privilege access and a clear record of what it did. On Databricks, [an agent is registered as a Unity Catalog model](https://docs.databricks.com/aws/en/data-governance/unity-catalog/ai-governance), and the tools it calls fall under the privileges used for tables and volumes. The agent runs where enterprise data already lives instead of copying it into a store with its own access model.
 
-## The Audit Trail In Practice
+## The Controls That Matter
 
-If an agent misuses a tool, the first question is usually which specific call caused the problem. MLflow traces log the input, the tool selected, and the output for each step, so the sequence is visible without reconstructing it from application logs. AI Gateway adds the traffic side of that picture, tracking requests against rate limits and service policies so a spike in unusual activity is visible at the gateway level, not only inside the agent's own reasoning.
+**Identity.** An agent deployed with Agent Runtime runs as the service principal of its app, so grant that principal only what the agent needs. Tools configured with user auth run with the permissions of the person who sent the request, which keeps a shared agent from reading data its caller can't see.
 
-## When Lighter Controls Are Enough
+**Model and tool traffic.** Unity Gateway sets consumption limits on model services and MCP services. [Service policies](https://docs.databricks.com/aws/en/data-governance/unity-catalog/service-policies/), in Beta and enabled by a workspace admin from the Previews page, return allow, deny, or ask, and ask pauses an MCP tool request for user approval. They don't apply to agent services or custom MCP servers on Databricks Apps, and they don't replace Unity Catalog grants.
 
-An internal prototype tested by a few engineers on non-sensitive data does not need this full asset-registration model on day one. The registration pattern becomes worth the setup once an agent moves toward regular use against real business data.
+**Observability.** Tracing captures inputs, outputs, latency, and token usage for each intermediate step. [MLflow evaluation](https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/) scores app versions, and Beta production monitoring runs the same scorers on a sample of production traffic. Traces cover what library-specific autologging or manual instrumentation captures, so treat instrumentation as a build task.
 
-## Conclusion
+## Boundaries To Plan Around
 
-Databricks governs production agents by folding them into the same catalog structure used for data, so permissions, lineage, and audit records apply to agents the way they already apply to tables.
+- Unity Catalog governs what data an app can reach. Who can open or manage the app is the app's own permission model.
+- Audit logs record platform operations. Request and response payloads come from inference tables, which skip payloads over 10 MiB and may miss some error responses.
+- Grants and lineage are scoped to a metastore, and each region needs its own, so multi-region estates apply the same model per metastore.
+- A team whose agents never touch governed data, model serving, or a warehouse gets less from this stack.

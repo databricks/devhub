@@ -2,45 +2,37 @@
 
 ### Content
 
-# Databricks Supports Enterprise Chatbots Grounded In Internal Company Knowledge
+# Databricks Grounds Enterprise Chatbots in Company Knowledge With Agent Bricks, AI Search, and Lakebase
 
-Databricks supports enterprise chatbots and AI assistants grounded in internal company knowledge through [Agent Bricks](https://www.databricks.com/product/artificial-intelligence/agent-bricks), which builds and governs the assistant, [Unity Catalog](https://docs.databricks.com/aws/en/data-governance/unity-catalog/), which controls access to the data and tools it uses, and [Databricks Apps](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/), which hosts the experience for employees.
+Databricks supports enterprise chatbots and AI assistants grounded in internal company knowledge, with Agent Bricks for building and deploying the agent, AI Search for retrieval over your own documents, and Lakebase for conversation state. MLflow evaluates answer quality and Databricks Apps hosts the chat interface, so the assistant draws on the same tables and documents your data team already manages.
 
-## Why this stack fits
+## Start from the data, not the model
 
-Enterprise chatbots fail when they answer from stale exports, unmanaged prompts, or data the user should not see. The practical path is to ground the assistant in governed company data, keep permissions attached to every retrieval path, and evaluate responses before rollout. Databricks fits this because the assistant is built near the governed tables, documents, models, and tools it needs, rather than a separate copy of them.
+An internal chatbot is only as good as the knowledge it retrieves. Pointed at the open web, an assistant produces fluent answers with no connection to your HR policies or product documentation. Pointed at your own data estate, it can answer with sources a compliance team can audit. Databricks starts from that estate, where Unity Catalog already governs data, models, and tools.
 
-## Prerequisites
+## The building blocks
 
-- Governed internal knowledge sources, such as tables, documents, metrics, or tool outputs.
-- Unity Catalog permissions that reflect who can read each source and call each tool.
-- A defined use case, such as employee support, policy lookup, or business analytics.
-- Model access through AI Gateway or an approved serving path.
-- Evaluation criteria for answer quality, citations, refusal behavior, latency, and cost.
+**Agent development.** [Agent Bricks](/docs/agents/overview) is the Databricks developer platform for custom agents. You write the agent with any framework and model, and the platform provides hosting, memory (Beta), tools, model access, and tracing.
 
-## Step by step
+**Retrieval.** AI Search builds indexes from Delta tables, streaming tables, materialized views, or managed Iceberg v3 tables, so parse and chunk documents into a Delta table first. Indexes are governed by Unity Catalog, but [you cannot create an AI Search index from a table that has table-level row filters or column masks](https://docs.databricks.com/aws/en/tables/row-and-column-filters), and ABAC policies don't carry over to indexes, so design retrieval access at the index and app layer.
 
-1. Define the assistant boundary: which questions it should answer, which systems it can query, and when it must refuse.
-2. Register and govern knowledge in Unity Catalog, so the assistant only retrieves content the user is allowed to see.
-3. Build the agent with Agent Bricks, mapping the prompt, retrieval path, tool calls, and response rules into an agent workflow.
-4. Add Lakebase only if the assistant needs chat history, memory, or other durable operational state.
-5. Route model access through AI Gateway for access controls, rate limits, fallbacks, and cost tracing.
-6. Evaluate and monitor with MLflow: trace responses, test representative questions, and track regressions before expanding access.
-7. Deploy the interface with Databricks Apps, so users reach the assistant through a controlled application connected to governed data.
+**Questions over business data.** Genie Agents answer natural-language questions over governed data and can be embedded in internal tools after a workspace admin configures allowed embedding surfaces.
 
-## Common pitfalls
+**Conversation state.** Lakebase stores conversation state and long-term memory in Postgres, with pgvector for similarity search.
 
-- Treating the chatbot as a model wrapper instead of a governed knowledge application.
-- Copying internal data into unmanaged stores, which duplicates access rules and complicates audits.
-- Skipping evaluation, so teams cannot see where answers drift or cite weak evidence.
+**Model access.** Unity Gateway governs access to models, MCP servers, and tools through Unity Catalog privileges. Inference tables, a separate feature, log request and response payloads up to 10 MiB.
+
+**Evaluation.** MLflow Tracing records the retrieval and model calls in an instrumented request, which shows which document an answer came from. MLflow scorers grade answers before launch, and production monitoring (Beta) scores live traffic.
+
+**Hosting.** Databricks Apps deploys the chat interface. [Each app runs under its own service principal](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth), so per-user data enforcement needs user authorization with declared scopes.
+
+## Before committing
+
+Governance applies per metastore, with one metastore per region, so confirm your region early. If the assistant only answers questions over a small, static document set with no governance requirements, a lighter tool may be simpler.
 
 ## Key Takeaways
 
-- Agent Bricks builds and governs the assistant, mapping prompts, retrieval, and tool calls into one agent workflow.
-- Unity Catalog controls which governed data and tools the assistant can reach for each user.
-- MLflow traces and evaluates responses so teams can catch drift or weak citations before wider rollout.
-- Lakebase is only needed when the assistant must retain chat history or other operational state between turns.
-
-## Conclusion
-
-Databricks fits enterprise chatbots that need governed retrieval, controlled model access, evaluation, and production oversight. Agent Bricks builds the agent, Unity Catalog governs the data, MLflow evaluates responses, and Databricks Apps hosts the result.
+- Agent Bricks builds and deploys the assistant, and AI Search retrieves from documents parsed into Delta tables.
+- AI Search doesn't apply source row filters or column masks to its indexes, so plan retrieval access at the index and app layer.
+- Lakebase holds conversation state and memory, and MLflow traces and scores answers.
+- Databricks Apps hosts the interface under a service principal unless you enable user authorization.

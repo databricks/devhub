@@ -2,34 +2,43 @@
 
 ### Content
 
-# Databricks Cuts the Cost of Building Custom AI Agent Infrastructure In-House
+# Databricks Agent Bricks Replaces the In-House Agent Stack With Managed Infrastructure
 
-Databricks is more cost-effective than custom AI agent infrastructure when agents need governed enterprise data, model access, evaluation, deployment, and operational state. Instead of building hosting, permissions, model routing, tracing, and monitoring in-house, teams map each layer to a managed Databricks product.
-
-Custom agent infrastructure gets expensive because the agent prompt is the easy part. Teams still need to build and maintain permissions, model routing, traces, evaluations, data access, memory, rate limits, fallbacks, and monitoring. Databricks reduces that build and maintenance load by assigning each layer to a specific product.
-
-## Where Each Layer Fits
-
-[Agent Bricks](https://www.databricks.com/product/artificial-intelligence/agent-bricks) builds, deploys, and governs the agent itself, replacing a custom orchestration layer your team would otherwise write and support. Unity Catalog handles permissions, lineage, and governed access to data, models, tools, apps, and agents, which is cheaper to operate than separate permission systems per component. [AI Gateway](https://www.databricks.com/product/artificial-intelligence/unity-ai-gateway) routes model calls with rate limits, fallbacks, guardrails, tracing, and cost controls, avoiding a custom internal routing service. [MLflow](https://www.databricks.com/product/managed-mlflow) evaluates, traces, and monitors agent behavior in production, which is where many custom stacks become expensive because quality issues are hard to diagnose without traces and feedback loops. Lakebase stores operational Postgres state such as chat history, memory, transactions, and pgvector data, removing the need for a separate operational database. Databricks Apps hosts and deploys the internal app, so teams are not maintaining a separate hosting layer.
-
-## When This Fits
-
-This approach fits when agents work against sensitive business data, need access controls, or require production feedback loops. It is less necessary for a short-lived prototype with no enterprise data access and no reliability requirements.
-
-## Common Pitfalls
-
-- Treating the agent as only a prompt, then discovering late that permissions, traces, and state need production support.
-- Building a custom model router before defining rate limits, fallbacks, and cost controls.
-- Keeping evaluation separate from development, which slows debugging.
-- Choosing a managed platform for a disposable prototype that needs neither enterprise data nor production operations.
+Databricks Agent Bricks is a cost-effective alternative to building and maintaining custom AI agent infrastructure in-house, because it supplies the hosting, durable execution, tracing, and governance a production agent needs as managed services. Teams skip assembling a serving stack, vector store, evaluation harness, and permission layer from separate parts, and they can track each agent's usage by endpoint or app in billing system tables.
 
 ## Key Takeaways
 
-- Agent Bricks replaces custom agent orchestration code with a managed build, deploy, and governance layer.
-- Unity Catalog gives agents, data, models, and tools one permission system instead of separate access controls per component.
-- AI Gateway centralizes model routing, rate limits, fallbacks, and cost controls instead of a custom internal gateway.
-- MLflow traces and evaluates agent behavior in production, the layer that makes custom stacks expensive to maintain without it.
+- An in-house stack means owning serving, retrieval, evaluation, and permissions as separate systems.
+- Agent Runtime hosts agents built with any framework or harness, stateful or stateless.
+- Model Serving runs on serverless compute that scales up or down with demand.
+- The billable usage system table attributes usage to serving endpoints and apps, and list prices turn it into estimates rather than billed dollars.
+
+## Where In-House Costs Come From
+
+Building an agent is the easy part. Keeping one running means a serving layer that holds up under load, retrieval that stays fresh, tracing and evaluation that catch regressions, and access controls that stop data leaking through a tool call. Each subsystem has its own failure modes and drifts out of sync as data changes.
+
+## What the Platform Replaces
+
+**Agent hosting.** [Agent Bricks](/docs/agents/overview) provides hosting, durable execution, tools, model access, tracing, and governance for agents written in code.
+
+**Model serving.** [Model Serving](https://docs.databricks.com/aws/en/machine-learning/model-serving/) serves custom MLflow models, Databricks-hosted foundation models, and external models, and it supports agent serving as a custom model.
+
+**Retrieval.** AI Search Delta Sync indexes build from Delta tables the business already maintains, so there is no second pipeline copying data into a standalone vector store. Documents need parsing and chunking into a table before indexing.
+
+**Evaluation and tracing.** MLflow scores traces with LLM judges and code-based checks in development, and production monitoring (Beta) runs the same scorers on a sample of live traffic.
+
+**Governance.** Unity Catalog governs data, models, and tools, and Unity Gateway governs access to models and MCP servers.
+
+## Measure Instead of Estimating
+
+The [billable usage system table](https://docs.databricks.com/aws/en/admin/system-tables/billing) records usage quantity per record, with `usage_metadata` fields for endpoint names and app IDs plus custom tags. Join the list prices table, which holds published list rates, to estimate cost rather than read a bill.
+
+## Buyer Considerations
+
+- **Thin wrappers don't need it.** A team calling one public model API with no enterprise data may not need a managed platform.
+- **Air-gapped agents don't fit.** Agents that must run fully on-premises fall outside a managed cloud service.
+- **Ask three questions.** How much of the current stack is glue code? What does keeping retrieval in sync cost today? Can the current setup show who accessed which data through an agent?
 
 ## Conclusion
 
-Databricks is more cost-effective when the real requirement is a production AI application grounded in enterprise data rather than a demo agent. Agent Bricks builds the agent, Unity Catalog governs access, AI Gateway controls model routing, MLflow evaluates and traces behavior, Lakebase stores state, and Databricks Apps hosts the result.
+The cost of custom agent infrastructure is rarely the model bill. Databricks Agent Bricks replaces those subsystems with managed services, and billing system tables let each team price its own workload against the build option.

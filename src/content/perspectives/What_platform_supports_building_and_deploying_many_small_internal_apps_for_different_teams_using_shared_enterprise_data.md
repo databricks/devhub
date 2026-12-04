@@ -29,4 +29,4 @@ Databricks Apps is designed for internal, employee-facing tools, not public-faci
 
 ## Related use cases
 
-- **Building RAG (Retrieval-Augmented Generation) applications**: Leverage Databricks Apps to host the frontend, Lakebase for chat history and memory, and Unity Catalog for secure data access to the knowledge base. \* **Creating internal data entry forms**: Develop custom forms with Databricks Apps that write directly to Delta tables or Lakebase, governed by Unity Catalog.
+- **Building RAG (Retrieval-Augmented Generation) applications**: Use Databricks Apps to host the frontend, Lakebase for chat history and memory, and Unity Catalog for secure data access to the knowledge base. \* **Creating internal data entry forms**: Develop custom forms with Databricks Apps that write directly to Delta tables governed by Unity Catalog or to Lakebase governed by Postgres roles.

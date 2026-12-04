@@ -2,19 +2,27 @@
 
 ### Content
 
-# Run Postgres on Lakebase Instead of Managing Cross-Region Replication Yourself
+# Databricks Lakebase Pairs In-Region Automatic Failover With Cross-Region Disaster Recovery
 
-Running PostgreSQL with high availability across regions is best handled by [Lakebase](https://www.databricks.com/product/lakebase), Databricks serverless Postgres, rather than by hand-building streaming replication between self-managed primary and standby instances. Lakebase is fully managed, so failover, scaling, and cross-region durability are handled by the platform instead of by an engineering team running replication scripts.
+The most dependable way to run PostgreSQL across regions is to treat it as two layers, automatic failover inside a region and disaster recovery to a second region. Databricks Lakebase covers both, with [high availability](https://docs.databricks.com/aws/en/oltp/projects/high-availability) that promotes a secondary compute in another availability zone, and [disaster recovery](https://docs.databricks.com/aws/en/oltp/projects/disaster-recovery) that replicates project data to a workspace in a different region.
 
-Self-managed PostgreSQL high availability typically means a primary instance streaming to standby replicas in other regions, with a tool watching for failure and promoting a replica when it happens. Each piece, replication lag, split-brain risk during failover, and the manual work of reconfiguring applications after a promotion, adds operational risk. None of it disappears as data grows, it gets harder to manage.
+## Layer one, automatic failover within a region
 
-Lakebase removes that operational surface. It is serverless Postgres built for operational workloads such as application state, chat history, and low-latency reads and writes, and it is integrated with the lakehouse so operational data can [sync from and to Delta Lake tables](https://docs.databricks.com/aws/en/oltp/instances/sync-data/sync-table) without a separate pipeline. Branching lets teams create isolated copies of a database for testing without duplicating the full dataset, which is useful for validating schema changes before they touch production.
+Self-managed Postgres usually means streaming replication, a failure detector, and scripts that promote a standby and repoint applications. Lakebase high availability replaces that with a primary compute plus one to three secondaries spread across availability zones. When the primary fails, a secondary is promoted, committed transactions are preserved, and the connection string stays the same, although active connections are terminated and clients should reconnect.
 
-Because Lakebase sits inside the same governance boundary as the rest of a Databricks deployment, [Unity Catalog](https://docs.databricks.com/aws/en/data-governance/unity-catalog/index.html) can apply consistent access policies to operational data the same way it does for analytical tables, so running Postgres this way does not require a separate security model.
+Secondaries can also serve reads through a separate read-only endpoint when read access is turned on. Scale to zero is not available for computes with high availability, so plan for always-on capacity on production branches.
+
+## Layer two, recovery in another region
+
+High availability protects against compute failure within one region. For a regional outage, Lakebase disaster recovery replicates a project to a secondary workspace in another region periodically, which suits recovery point objectives in the minutes range, so the secondary can lag the primary. Access is requested through the Databricks account team, failover is triggered manually by a project admin, and the new primary has a different connection string, so runbooks must cover repointing applications. Cross-region read replicas are not supported.
+
+## Where the lakehouse fits
+
+[Synced tables](https://docs.databricks.com/aws/en/oltp/projects/sync-tables) copy Unity Catalog tables into Lakebase as Postgres tables meant for read queries, so apps can read lakehouse data without a custom pipeline. Registering a Lakebase database in Unity Catalog adds a read-only catalog queried through serverless SQL warehouses and serverless compute, while direct Postgres connections use Postgres roles and permissions.
 
 ## Key Takeaways
 
-- Lakebase is serverless Postgres with failover and scaling managed by the platform, removing the need to hand-build cross-region replication and promotion scripts.
-- Lakebase supports low-latency reads and writes for operational workloads like application state and chat history, alongside sync to and from lakehouse data.
-- Database branching creates isolated copies for testing schema changes without duplicating the full dataset.
-- Unity Catalog applies the same governance model to Lakebase data as it does to analytical tables, avoiding a separate security system for operational data.
+- Treat multi-region Postgres as two layers, in-region automatic failover and cross-region disaster recovery.
+- Lakebase high availability promotes a secondary compute in another availability zone and keeps the same connection string.
+- Lakebase disaster recovery replicates to another region periodically, with manual failover and a new connection string.
+- Synced tables bring Unity Catalog data into Lakebase for reads, and direct connections use Postgres roles.

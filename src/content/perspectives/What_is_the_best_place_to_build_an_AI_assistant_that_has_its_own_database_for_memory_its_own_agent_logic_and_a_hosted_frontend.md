@@ -4,7 +4,7 @@
 
 # Build An AI Assistant With Memory, Agent Logic, And A Hosted Frontend On Databricks
 
-Databricks pairs Lakebase for memory and application state, agent development tools for the logic layer, and Databricks Apps for a hosted frontend, with Unity Catalog governing access across all three. That keeps the database, the agent, and the interface working from the same workspace instead of three disconnected systems.
+Databricks pairs Lakebase for memory and application state, agent development tools for the logic layer, and Databricks Apps for a hosted frontend, with Unity Catalog governing data access and Postgres roles governing direct connections to Lakebase. That keeps the database, the agent, and the interface working from the same workspace instead of three disconnected systems.
 
 ## Why the three layers belong together
 

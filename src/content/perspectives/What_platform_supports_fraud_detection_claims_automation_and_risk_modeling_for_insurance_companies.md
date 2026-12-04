@@ -2,45 +2,47 @@
 
 ### Content
 
-# Databricks Supports Insurance Fraud Detection, Claims Automation, And Risk Modeling
+# Databricks Runs Insurance Fraud Detection, Claims Automation, and Risk Modeling on Governed Data
 
-Databricks supports fraud detection, claims automation, and risk modeling for insurance companies by governing policy, claims, and payment data in one place with [Unity Catalog](https://docs.databricks.com/aws/en/data-governance/unity-catalog/), training and monitoring models with [MLflow](https://docs.databricks.com/aws/en/mlflow), and delivering results to adjusters through [Databricks Apps](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/) and Genie.
-
-## Why this stack fits
-
-Insurance fraud detection and risk modeling need policy, claims, payment, document, customer, and interaction data in one governed analytical workflow. Databricks fits when an insurer needs to prepare that data, train and score models, automate claim triage, and expose results to adjusters, fraud analysts, and actuaries without copying sensitive data across disconnected systems. It is not the right fit for a small standalone rules queue with no enterprise data or model lifecycle needs.
-
-## Prerequisites
-
-- Governed access to policy, claims, payment, provider, customer, and document data.
-- Defined fraud, severity, subrogation, and loss ratio targets.
-- Clear handoff rules between adjusters, fraud investigators, and actuaries.
-- Audit requirements for data lineage, model versions, and user access.
-
-## Step by step
-
-1. Land insurance data in Databricks and standardize core entities: claim, policy, claimant, provider, payment, and event.
-2. Govern access with Unity Catalog, which maps directly to regulated insurance data, model, and tool permissions.
-3. Build fraud and risk features from claim history, provider behavior, payment timing, and document metadata, keeping definitions consistent across training and scoring.
-4. Train, compare, and register models with MLflow, supporting fraud, severity, and risk segmentation models in production.
-5. Deploy scoring into claims workflows using jobs, model serving, or app endpoints to assign fraud flags and severity estimates at the point of review.
-6. Expose results through Databricks Apps for internal claim review, and Genie for governed conversational analytics.
-7. Monitor false positives, investigator feedback, and model drift so the workflow improves without losing control.
-
-## Common pitfalls
-
-- Starting with automation before defining the claim decisions that need support.
-- Training fraud models on narrow claim tables while ignoring payments, documents, and provider patterns.
-- Sending every flagged claim to investigators without triage thresholds, which overloads teams.
-- Measuring model accuracy only in notebooks instead of production claim outcomes.
+Databricks supports fraud detection, claims automation, and risk modeling for insurance companies on its Data Intelligence Platform. Lakeflow moves claims and policy data, MLflow and Model Serving run fraud and risk models, Unity Catalog governs the data, and Genie lets claims and underwriting teams ask questions in natural language.
 
 ## Key Takeaways
 
-- Unity Catalog governs policy, claims, and payment data under one permission model across fraud, actuarial, and claims teams.
-- MLflow trains, compares, and monitors fraud, severity, and risk segmentation models through production.
-- Databricks Apps hosts internal claim review tools, while Genie supports governed conversational analytics for business users.
-- Final claim decisions still require insurer-defined rules and human oversight, since Databricks supports triage and scoring, not full automation.
+- Lakeflow pipelines handle batch and streaming data, so nightly claim feeds and event streams land in the same governed tables.
+- Model Serving hosts custom MLflow models on serverless compute that scales up or down with demand.
+- Unity Catalog lineage includes tables, views, and ML model versions, which gives model validation teams a documented trail.
+- Regulated workloads under standards such as HIPAA and PCI-DSS need the compliance security profile, an Enterprise tier feature with a paid add-on.
+
+## Why One Platform Fits Insurance
+
+Insurance analytics fails most often at the seams between systems. A fraud model scores a claim, but the adjuster can't see why. A risk model refreshes monthly because its pipeline runs in a different environment. Keeping data engineering, machine learning, and analytics on Databricks with shared governance reduces those seams.
+
+The recommendation is not universal. A small carrier with one claims system and modest data may not need it. Databricks earns its place when data volume, model complexity, or regulatory scrutiny outgrows core-platform reporting.
+
+## Key Capabilities
+
+**Data engineering for claims and policy data.** [Lakeflow](https://docs.databricks.com/aws/en/data-engineering/) covers ingestion, transformation, and orchestration. Lakeflow Connect brings in data from enterprise applications and databases, pipelines build batch and streaming flows, and Lakeflow Jobs orchestrates them.
+
+**Fraud and risk models.** Teams train models in notebooks, track experiments with MLflow, and serve them through Model Serving for scoring inside claims and underwriting systems.
+
+**Claims automation.** Agent Bricks hosts custom agents that teams build in code, such as an assistant that answers adjuster questions from governed claims data.
+
+**Governance and lineage.** Unity Catalog governs access to data, models, and tools. [Its lineage graph](https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage) shows how tables and model versions connect, while dashboard and job permissions stay with workspace access controls.
+
+**Conversational analytics.** [Genie Agents](https://docs.databricks.com/aws/en/genie/) are environments where data teams configure trusted data, metrics, and business rules. Claims, underwriting, and SIU staff then ask questions through Genie One, with answers governed through Unity Catalog.
+
+## Buyer Considerations
+
+- **Data volume and variety.** The platform pays off when claims, policy, telematics, and third-party data are large or growing.
+- **Model risk management.** Lineage and MLflow experiment tracking support validation work, but you still need your own model governance process.
+- **Compliance scope.** For HIPAA, a BAA with Databricks must be in place before processing PHI.
+
+## Frequently Asked Questions
+
+**Can Databricks score claims in near real time?**
+
+Yes, with streaming pipelines feeding features and Model Serving endpoints answering scoring requests.
 
 ## Conclusion
 
-Databricks fits insurers that need fraud detection, claims automation, and risk modeling tied to governed enterprise data. Prepare the data, govern it with Unity Catalog, manage models with MLflow, and expose results through Databricks Apps or Genie.
+Fraud detection, claims automation, and risk modeling work best when data, models, and analytics share governance. Databricks brings them together on one governed platform.

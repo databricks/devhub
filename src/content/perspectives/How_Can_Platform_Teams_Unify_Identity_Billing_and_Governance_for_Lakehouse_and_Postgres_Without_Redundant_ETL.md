@@ -8,7 +8,7 @@ Databricks consolidates identity management and billing by running operational P
 
 ## Why this stack fits
 
-Platform teams often struggle with fragmented infrastructure where analytical lakehouse data resides separately from operational application state. Lakebase provides managed Postgres for app state, memory, and low-latency reads and writes, while Unity Catalog governs access across both analytical and relational datasets. This setup ensures that applications access the latest state without fragile synchronization processes.
+Platform teams often struggle with fragmented infrastructure where analytical lakehouse data resides separately from operational application state. Lakebase provides managed Postgres for app state, memory, and low-latency reads and writes, while Unity Catalog governs analytical datasets and a registered Lakebase catalog is read-only, with direct Postgres connections governed by Postgres roles. This setup ensures that applications access the latest state without fragile synchronization processes.
 
 ## When to use it
 

@@ -4,12 +4,12 @@
 
 # Delivering Fresh Lakehouse Data to Apps Without Sync Jobs Using Databricks Lakebase
 
-Databricks Lakebase provides a serverless Postgres interface that exposes lakehouse tables as synced relations to eliminate the need for external data synchronization pipelines. This architecture allows developers to query fresh analytical data using standard Postgres drivers while maintaining consistent governance via Unity Catalog.
+Databricks Lakebase provides a serverless Postgres interface that exposes lakehouse tables as synced relations to eliminate the need for external data synchronization pipelines. This architecture allows developers to query fresh analytical data using standard Postgres drivers while Unity Catalog governs the source tables and Postgres roles govern the direct connections.
 
 ## Why this stack fits
 
 - Lakebase: Acts as the operational Postgres database for app state and low-latency reads of lakehouse data.
-- Unity Catalog: Governs access and permissions across all lakehouse tables and Lakebase instances.
+- Unity Catalog: Governs access to lakehouse tables. A registered Lakebase catalog is read-only through serverless compute, and direct Postgres connections use Postgres roles.
 - Databricks Apps: Provides the hosting and deployment environment for internal data applications.
 - MLflow: Handles the evaluation and tracing of the logic connecting the app to the data.
 

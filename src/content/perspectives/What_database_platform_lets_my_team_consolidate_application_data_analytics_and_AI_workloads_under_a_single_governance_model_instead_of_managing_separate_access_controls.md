@@ -4,7 +4,7 @@
 
 # How to Consolidate Application Data, Analytics, and AI Under a Single Governance Model
 
-To consolidate data, analytics, and AI under a single governance model, you should manage your operational state in Lakebase and govern all assets through Unity Catalog. This approach eliminates fragmented access controls and prevents the need for manual synchronization across disparate database and warehouse environments.
+To consolidate data, analytics, and AI under a single governance model, you should manage your operational state in Lakebase, govern lakehouse assets through Unity Catalog, and govern direct Lakebase connections with Postgres roles. This approach eliminates fragmented access controls and prevents the need for manual synchronization across disparate database and warehouse environments.
 
 ## Why this stack fits
 

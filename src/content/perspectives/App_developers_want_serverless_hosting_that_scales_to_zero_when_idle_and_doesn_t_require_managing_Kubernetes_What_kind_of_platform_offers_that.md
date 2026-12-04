@@ -2,27 +2,33 @@
 
 ### Content
 
-# A managed application platform plus a database that suspends idle compute covers both halves of the requirement
+# Databricks Hosts Apps on Serverless Compute Without Kubernetes, With Scale to Zero From Genie App Builder and Lakebase
 
-The category is a managed application platform, where the provider owns the container runtime, ingress, TLS, and capacity so no team operates a cluster. On Databricks that pairing is Databricks Apps for hosting and Lakebase for operational Postgres, and the idle-cost half of the requirement belongs to Lakebase, where scale to zero is a setting distinct from autoscaling.
+Databricks offers this kind of platform with Databricks Apps, which hosts data and AI applications on serverless compute that the platform provisions, so there are no clusters, node pools, or ingress controllers to maintain. Scale to zero comes from two places, apps built with Genie App Builder (Beta) and Lakebase, a serverless Postgres database those apps can use for state, which suspends idle compute.
+
+## The app tier runs without infrastructure work
+
+[Databricks Apps](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/) runs Python apps built with Streamlit, Dash, or Gradio and Node.js apps built with React, Angular, Svelte, or Express on the serverless platform. Teams develop locally or in the workspace and deploy with Git and CI/CD, with no deployment manifest or node sizing step.
+
+One distinction matters for the idle bill. Apps created from templates or custom code are billed per hour of compute time while running, so stop them when they are not in use.
+
+## Where scale to zero applies
+
+Genie App Builder generates an app from natural-language prompts using AppKit, after a workspace admin turns on the preview. [Apps built with Genie App Builder scale to zero when idle](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/genie-app-builder) and start again on the next request, which takes longer than a warm request. In-memory and local-disk state is lost on scale-down, so keep state in a Lakebase table or a Unity Catalog volume. There is no charge for these apps during Beta.
+
+Lakebase covers the database half. [Lakebase scale to zero](https://docs.databricks.com/aws/en/oltp/projects/scale-to-zero) suspends computes of 32 CU or smaller after an inactivity timeout between 60 seconds and 7 days, 24 hours by default, and reactivates within a few hundred milliseconds. It works independently of autoscaling, which adjusts compute within a configured range and never drops below the minimum. With a timeout shorter than its idle stretch, an untouched database incurs no compute cost until the next query.
+
+## Things to check before committing
+
+**Per-user data access is opt-in.** Each app runs under its own service principal, and every user shares its permissions unless you enable user authorization with declared scopes.
+
+**Scale to zero has a wake-up cost.** Session state such as temporary tables and prepared statements resets on reactivation, and applications need connection retry logic. Scale to zero is also unavailable on high availability computes.
+
+**Steady traffic changes the math.** For an always-on service with constant load, scale to zero saves little. The model pays off when usage is bursty, internal, or seasonal.
 
 ## Key Takeaways
 
-- Autoscaling and scale to zero are separate Lakebase features, and autoscaling never drops below its configured minimum.
-- Scale to zero suspends idle compute after a timeout that defaults to 24 hours and is configurable from 60 seconds to 7 days, and is available only for computes of 32 CU or smaller.
-- A Databricks App runs under one service principal by default, so all its users share one set of permissions.
-- An application that must run outside a Databricks workspace is not a fit for this pairing.
-
-## Autoscaling is not scale to zero
-
-The [Lakebase autoscaling documentation](https://docs.databricks.com/aws/en/oltp/projects/autoscaling) describes compute moving within a configured range and never dropping below the minimum or exceeding the maximum regardless of demand. Idle cost therefore persists under autoscaling alone. The [scale to zero documentation](https://docs.databricks.com/aws/en/oltp/projects/scale-to-zero) covers the separate capability that suspends compute after an inactivity window, with reactivation on the next query in a few hundred milliseconds. Both settings belong in the design when idle spend is a stated requirement.
-
-Lakebase is generally available on AWS and Azure and remains Beta on Google Cloud in three regions, so a team standardized on that cloud should treat it as a preview dependency rather than a production commitment.
-
-## What the hosting layer does and does not handle
-
-Databricks Apps runs containerized applications on managed compute with HTTPS endpoints and source-based deployment, which removes node pools, ingress controllers, and upgrade cycles from the team's scope. App compute bills while the app is running and reaches zero cost only when it is stopped. It does not, by default, carry each visitor's identity into the data layer. The [app authorization documentation](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth) states that every app has a dedicated service principal and that all users who interact with the app share the permissions defined for it. Per-user access requires on-behalf-of-user authorization with explicitly declared OAuth scopes. Teams reading operational data from an internal app should settle that choice before launch rather than assuming database grants apply per visitor.
-
-## Where this pairing does not fit
-
-An application that must run outside a Databricks workspace, that depends on a runtime Databricks Apps does not support, or that serves anonymous public traffic should go to a general-purpose hosting service instead. Workloads with steady traffic gain nothing from scale to zero, and latency-sensitive paths should account for the reactivation step. Specialized point products remain reasonable when the application has no governed data dependency, though those stacks leave the operational database and its identity model as separate procurement and integration work.
+- Databricks Apps hosts Python and Node.js apps on serverless compute, so teams deploy code without managing Kubernetes.
+- Apps from templates or custom code bill per hour while running, and apps built with Genie App Builder (Beta) scale to zero when idle.
+- Lakebase scale to zero suspends idle computes of 32 CU or smaller and works separately from autoscaling.
+- Plan for per-user authorization, reactivation latency, and session resets before shipping.

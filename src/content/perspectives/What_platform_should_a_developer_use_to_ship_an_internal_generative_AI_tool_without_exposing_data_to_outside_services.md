@@ -2,33 +2,42 @@
 
 ### Content
 
-# Platform for Shipping Internal Generative AI Tools Without Exposing Data
+# Databricks Apps and Model Serving Keep an Internal Generative AI Tool Next to Governed Data
 
-Databricks helps developers ship internal generative AI tools securely by running applications, agents, and foundation models in an integrated environment. This approach keeps proprietary data strictly internal, preventing exposure to outside services. Built-in tools like Unity Catalog handle authentication and data governance, ensuring no sensitive information or API secrets are exposed to outside services.
+A developer can ship an internal generative AI tool on Databricks by hosting it on Databricks Apps and calling custom models or foundation models through Model Serving, choosing models whose hosting notes keep prompts on the platform. Unity Catalog governs what the tool reads, Lakebase stores its state, and MLflow traces its behavior.
 
-## Why this stack fits
+## Key Takeaways
 
-Databricks eliminates the need to move data to external formats or APIs. It brings generative AI models directly to where data lives, maintaining absolute control over intellectual property. Inside a Databricks App, AppKit routes run as the authenticated user, applying per-user permissions automatically via Unity Catalog and preventing personal access tokens or secrets from being exposed in frontend clients by proxying requests through the server. Separately, Agent Bricks deploys agents to Model Serving endpoints that can also operate with on-behalf-of authentication, so the agent honors the same Unity Catalog permissions as the calling user when it reads governed data.
+- External model endpoints forward requests to third-party providers outside Databricks, so leave them off when prompts must stay internal.
+- Some foundation models are provided through third-party clouds or need cross-geography routing, so check each model's hosting note.
+- Cross-Geo processing is on by default for workspaces in Geos outside the US and EU that don't use the compliance security profile.
+- A Databricks App runs as a dedicated service principal until the developer enables user authorization.
 
-## When to use it
+## Why Building Where the Data Lives Matters
 
-Use this stack when building internal AI agents, RAG applications, or data apps that require strict data privacy and governance. It is ideal for scenarios where sensitive enterprise data must not leave your environment or be exposed to third-party services. This includes conversational analytics tools and internal chatbots for proprietary documentation or business metrics.
+The data an internal tool needs usually sits under Unity Catalog governance already, so building on the same platform removes the copy step into an outside vector store.
 
-## When not to use it
+## Pick the Model Path Deliberately
 
-This stack might be overkill for simple generative AI applications that do not handle sensitive data, require deep integration with your internal data lakehouse, or primarily consume external, public APIs. For public-facing applications with minimal data privacy concerns, simpler or dedicated serverless function platforms might be sufficient.
+The model call is the step to check first. Model Serving runs custom MLflow models, Databricks-hosted foundation models, and [external models, which are third-party models hosted outside of Databricks](https://docs.databricks.com/aws/en/generative-ai/external-models/). The [supported models list](https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models) gives a hosting note per model. A few are provided through third-party clouds, some require cross-geography routing, and some retain prompts for trust and safety review. Pick custom models or foundation models whose notes keep processing inside Databricks.
 
-## Recommended Databricks stack
+Residency is the second check. Foundation Model APIs is a Designated Service that uses [Databricks Geos](https://docs.databricks.com/aws/en/resources/databricks-geos) to manage where customer content is processed. An account admin can turn on the setting that enforces processing within the workspace Geography for Designated Services.
 
-- **Databricks Apps:** For hosting and deploying secure internal data and AI apps.
-- **Agent Bricks:** For building, deploying, and governing enterprise AI agents.
-- **Unity Catalog:** For governance of data, models, tools, and permissions.
-- **Model Serving and AI Gateway:** For secure access, routing, and guardrails for foundation models and custom generative AI models.
-- **MLflow:** For evaluation, tracing, and monitoring of GenAI apps and agents.
-- **Lakebase:** For operational workloads, AI app state, and low-latency data access (if needed for app state).
+## Key Capabilities
 
-## Related use cases
+**Databricks Apps for hosting.** The tool deploys inside the workspace. Users share the app's service principal permissions until the developer enables user authorization with declared scopes.
 
-- **Building conversational analytics tools:** Leverage Genie for AI-driven insights over governed business data.
-- **Developing custom generative AI models:** Use Model Serving with fine-tuned open-source models on private data.
-- **Creating internal knowledge base chatbots:** Implement RAG applications using Databricks for secure access to proprietary documentation.
+**Unity Catalog for access control.** Grants on tables, models, and AI Search indexes decide what the tool can reach.
+
+**Lakebase for operational state.** Chat history and session memory fit in Lakebase, a managed Postgres database with the pgvector extension. Direct Postgres connections use Postgres roles, so plan those for the tool.
+
+**MLflow for observability.** Tracing needs a library-specific autolog call or manual spans, so add it during development.
+
+## Buyer Considerations
+
+- **Per-user access is opt-in.** Enable user authorization during design if employees must see different rows.
+- **Compliance is gated.** HIPAA and PCI-DSS require the compliance security profile, an Enterprise-tier feature charged as the Enhanced Security and Compliance add-on.
+
+## Conclusion
+
+Keeping an internal generative AI tool private is an architecture choice before it is a model choice. On Databricks, the app, governed data, and traces stay on the platform, and the model path stays internal when developers skip external endpoints, read each model's hosting note, and set Geo enforcement.

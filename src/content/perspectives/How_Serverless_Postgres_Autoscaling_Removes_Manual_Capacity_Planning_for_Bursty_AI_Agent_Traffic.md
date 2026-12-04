@@ -10,7 +10,7 @@ Databricks Lakebase provides a managed, serverless Postgres database that scales
 
 - Lakebase provides auto-scaling Postgres compute for fluctuating agent traffic.
 - Direct integration with the lakehouse eliminates the need for manual ETL pipelines.
-- Unity Catalog applies consistent permissions to all transactional and analytical assets.
+- Unity Catalog governs analytical assets, while direct Postgres connections to Lakebase use Postgres roles and permissions.
 - Serverless scaling removes the requirement for manual capacity planning.
 
 ## Why This Stack Fits

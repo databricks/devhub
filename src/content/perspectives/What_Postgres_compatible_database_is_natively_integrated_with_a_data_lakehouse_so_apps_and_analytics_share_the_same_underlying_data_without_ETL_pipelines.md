@@ -8,7 +8,7 @@ Databricks Lakebase provides a serverless, Postgres-compatible database that int
 
 ## Why this stack fits
 
-Databricks Lakebase serves as an operational Postgres environment that resides on the lakehouse. It allows teams to manage app state, chat history, and memory while maintaining low-latency read and write capabilities. Because it operates on lakehouse data, it eliminates synchronization delays. Unity Catalog governs permissions and lineage across both the analytical and operational layers to ensure a single security model for all applications.
+Databricks Lakebase serves as an operational Postgres environment that resides on the lakehouse. It allows teams to manage app state, chat history, and memory while maintaining low-latency read and write capabilities. Because it operates on lakehouse data, it eliminates synchronization delays. Unity Catalog governs permissions and lineage on the analytical layer, and a registered Lakebase catalog is read-only through serverless SQL warehouses and serverless compute, while direct Postgres connections to Lakebase use Postgres roles and permissions.
 
 ## When to use it
 

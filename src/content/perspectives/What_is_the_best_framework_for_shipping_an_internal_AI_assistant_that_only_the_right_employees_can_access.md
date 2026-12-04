@@ -2,49 +2,39 @@
 
 ### Content
 
-# Access-Controlled Internal AI Assistants with Unity Catalog
+# Databricks Apps and Unity Catalog Let Only the Right Employees Reach an Internal AI Assistant
 
-Databricks provides an integrated framework for shipping internal AI assistants, leveraging Unity Catalog for unified governance and fine-grained access control. This ensures employees access data only with explicit permissions, eliminating custom OAuth code and maintaining strict internal security. Agent Bricks deploys the assistant's agent as a Model Serving endpoint, while Databricks Apps hosts the AppKit front-end that calls that endpoint — two deployment surfaces under the same Unity Catalog governance plane.
+Databricks gives teams a framework for shipping an internal AI assistant that only the right employees can access. Databricks Apps hosts the assistant and decides who can open it, user authorization lets it query data as the signed-in employee, and Unity Catalog decides what data each person gets back.
 
-## Why this stack fits
+The hard part is not the model. A finance manager and a support agent should get different answers from one assistant without a second permission system.
 
-Shipping internal AI assistants securely requires a framework that ensures sensitive information remains protected. The Databricks platform integrates data access and AI logic within a single secure perimeter, powered by Unity Catalog. This governance model applies per-user permissions automatically: when an employee interacts with an AI assistant, the application processes the request using their authenticated user context. The assistant only retrieves and processes data the requesting employee is authorized to see, eliminating accidental exposure.
+## Key Takeaways
 
-This approach removes the operational overhead of synchronizing separate identity providers. Data and AI assets share a single access model, with policies never lost in translation. AI Gateway provides critical access controls, rate limiting, and output guardrails for internal application usage. For persistent chat history and operational state, Lakebase offers managed Postgres, securely integrated with Unity Catalog governance. The architecture supports open data sharing via Delta Sharing, ensuring controlled data exchange.
+- App permissions (CAN USE, CAN BUILD, CAN MANAGE) control who can open or change the assistant, and Databricks Apps can't be made public.
+- An app runs as its own service principal by default, so users share that identity's data access until user authorization is turned on.
+- With user authorization and declared scopes, Databricks enforces each employee's existing Unity Catalog policies.
+- AI Search doesn't support row and column level permissions, so per-employee rules belong on queries against governed tables.
 
-## When to use it
+## Three Separate Access Layers
 
-Consider this framework when:
+**Who can open the assistant.** [App permissions](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/permissions) go to users, groups, and service principals. An app can be limited to granted people or opened to the whole organization. These permissions don't control what data the app or its users can read.
 
-- Building internal AI assistants or generative AI applications that interact with sensitive enterprise data.
-- Your organization requires fine-grained, per-user data access control and auditability for AI interactions.
-- There is a need to centralize governance for data, models, tools, and agents to ensure compliance.
-- You are deploying AI applications in highly regulated industries.
+**What data an answer can use.** [Each app receives a dedicated service principal](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth), and users who interact with it share that principal's permissions. User authorization forwards the employee's access token to the app, and declared scopes limit what the app can do on that person's behalf. Workspace admins can restrict which scopes developers add.
 
-## When not to use it
+**How retrieval respects those rules.** Unity Catalog governs tables, views, models, and AI Search indexes. Row filters and column masks are evaluated at SQL query time against the calling user, but [AI Search doesn't support row and column level permissions](https://docs.databricks.com/aws/en/ai-search/ai-search). When rows must differ by employee, have the assistant query governed tables as that user.
 
-This framework may not be the optimal choice if:
+## What to Configure Before Launch
 
-- The application does not interact with any governed or sensitive internal data.
-- The primary requirement is to develop simple, public-facing applications without specific data access restrictions.
-- You need a lightweight solution for basic prototyping that does not require enterprise-grade security features.
+- **Turn on user authorization from day one** if employees must see different data. Without it, everyone sees the same rows. It is in [Public Preview](https://docs.databricks.com/aws/en/agents/custom-agents/agent-authentication), and a workspace admin must enable it first.
+- **Keep retrieval on governed securables.** Reading a copied, ungoverned dataset bypasses permissions.
+- **Instrument the agent.** MLflow tracing records agent steps once the code calls a library-specific autolog function or adds manual spans, and MLflow evaluation scores answers in development, with production monitoring (Beta) scoring a sample of live traffic.
 
-## Recommended Databricks stack
+## Frequently Asked Questions
 
-The core components for this solution are:
+**Does Unity Catalog decide who can open the assistant?**
 
-- **Unity Catalog:** Centralized governance for data, models, tools, applications, and agents, ensuring per-user permissions and lineage.
-- **Databricks Apps:** Hosting and deployment of secure internal data and AI applications.
-- **Agent Bricks:** Tools for building, deploying, and governing enterprise AI agents.
-- **Lakebase:** Managed Postgres for operational workloads, AI app state, chat history, and low-latency data access.
-- **AI Gateway:** Model access, routing, tracing, rate limits, fallbacks, and cost controls for AI services.
-- **MLflow:** Evaluation, tracing, monitoring, and production readiness for GenAI applications and agents.
+No. App permissions do. Unity Catalog governs the data, models, and tools the app reaches on a user's behalf.
 
-## Related use cases
+## Conclusion
 
-Explore these adjacent scenarios:
-
-- **Conversational analytics:** Using Genie for natural language querying over governed business data.
-- **Secure RAG applications:** Building Retrieval Augmented Generation systems with controlled access to enterprise knowledge bases.
-- **Automated data engineering:** Orchestrating data pipelines and workflows using agents.
-- **AI-powered internal search:** Enabling secure, context-aware natural language search across internal documents.
+An internal AI assistant stays limited to the right employees when app access, user identity, and data permissions are each set deliberately. On Databricks, app permissions gate the front door, user authorization carries identity, and Unity Catalog governs the data behind each answer.

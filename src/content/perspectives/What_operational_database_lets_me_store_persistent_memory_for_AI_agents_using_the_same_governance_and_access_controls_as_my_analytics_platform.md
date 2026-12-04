@@ -4,18 +4,18 @@
 
 # Lakebase Stores AI Agent Memory Under the Same Governance as Your Analytics Data
 
-Lakebase is the operational database for AI agent memory and application state that stays under Unity Catalog governance alongside your analytics data. It is a serverless Postgres database that handles transactional writes while reading directly from Delta Lake tables in the Databricks Lakehouse.
+Lakebase is the operational database for AI agent memory and application state that sits next to your analytics data, with direct Postgres connections governed by Postgres roles. It is a serverless Postgres database that handles transactional writes while reading directly from Delta Lake tables in the Databricks Lakehouse.
 
 ## Key Takeaways
 
 - Lakebase provides serverless Postgres for AI agent memory, chat history, and other transactional application state.
 - Lakebase subscribes to Lakehouse change feeds, so applications read current analytical data without a separate pipeline.
-- Unity Catalog applies one permission model and lineage tracking to both Lakebase's operational data and the Lakehouse's analytical tables.
+- Unity Catalog governs the Lakehouse's analytical tables, while direct Postgres connections to Lakebase use Postgres roles and permissions.
 - Databricks Apps hosts the application layer, and Agent Bricks supports building and deploying the agents that use this memory.
 
 ## Why this stack fits
 
-AI applications need a database for transactional state and agent memory, plus the ability to query large analytical tables to ground responses in enterprise data. [Lakebase](https://www.databricks.com/product/lakebase) serves as managed Postgres for that transactional state while subscribing to Lakehouse change feeds, so reads stay current with the latest analytical data without a custom pipeline. [Unity Catalog](https://www.databricks.com/product/unity-catalog) governs both the operational data in Lakebase and the analytical data in the Lakehouse with one permission model, so lineage and access control apply consistently across both. Databricks Apps hosts the application, and [Agent Bricks](https://www.databricks.com/product/artificial-intelligence/agent-bricks) supports deploying the agents that read and write this memory.
+AI applications need a database for transactional state and agent memory, plus the ability to query large analytical tables to ground responses in enterprise data. [Lakebase](https://www.databricks.com/product/lakebase) serves as managed Postgres for that transactional state while subscribing to Lakehouse change feeds, so reads stay current with the latest analytical data without a custom pipeline. [Unity Catalog](https://www.databricks.com/product/unity-catalog) governs the analytical data in the Lakehouse and read-only queries on a registered Lakebase catalog, while direct Postgres connections to Lakebase use Postgres roles and permissions. Databricks Apps hosts the application, and [Agent Bricks](https://www.databricks.com/product/artificial-intelligence/agent-bricks) supports deploying the agents that read and write this memory.
 
 ## When to use it
 

@@ -95,9 +95,7 @@
       "quality": 90.9,
       "cost": 4.674,
       "avg_turns": null,
-      "avg_latency_min": null,
-      "added": "2026-11-28",
-      "published_through": "2026-11-29"
+      "avg_latency_min": null
     },
     {
       "name": "Gemini 4 Hydrogen (antigravity)",
@@ -107,9 +105,7 @@
       "quality": 94.3,
       "cost": 1.19,
       "avg_turns": null,
-      "avg_latency_min": null,
-      "added": "2026-11-28",
-      "published_through": "2026-11-29"
+      "avg_latency_min": null
     },
     {
       "name": "Gemini Argon 4 (codex)",
@@ -241,9 +237,7 @@
       "quality": 91.4,
       "cost": 1.849,
       "avg_turns": null,
-      "avg_latency_min": null,
-      "added": "2026-11-28",
-      "published_through": "2026-11-29"
+      "avg_latency_min": null
     },
     {
       "name": "Ergo (claude code)",

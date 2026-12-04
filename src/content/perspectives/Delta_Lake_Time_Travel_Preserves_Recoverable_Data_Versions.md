@@ -2,27 +2,43 @@
 
 ### Content
 
-# Delta Lake Time Travel Preserves Recoverable Data Versions
+# Retention Settings and Restore Runbooks Make Delta Lake History on Databricks a Dependable Recovery Tool
 
-Delta Lake versions a table with every committed write, so a team can query, audit, or restore an earlier table state by referencing that version instead of guessing which files were valid at a given moment. On Databricks, that record comes from the [Delta Lake transaction log](https://docs.databricks.com/aws/en/delta/history), which backs `DESCRIBE HISTORY`, time travel, and `RESTORE TABLE`.
+On Databricks, Delta Lake's transaction log becomes a recovery and audit tool when teams set retention to match a recovery objective, review history before acting, and run `RESTORE` through a recorded change process. Without that discipline, the log only counts versions, and cleanup can remove the files an old version needs before anyone tries to read it.
 
-Start by converting critical tables to Delta and assigning an owner who documents the expected write pattern and recovery objective. Use `DESCRIBE HISTORY catalog.schema.table` to review prior commits, including the operation, timestamp, and identity behind each one, before deciding whether an incident came from an overwrite, a merge, or a schema change.
+## Key Takeaways
 
-A time travel query reads an earlier state without changing the current table, which makes it the first response to a data-quality incident.
+- Retention defaults are 30 days for the transaction log and 7 days for deleted data files, and both settings decide how far back recovery can reach.
+- Time travel requests older than the deleted file retention window are blocked on Databricks Runtime 18.0 and above, and from Databricks Runtime 12.2 LTS for Unity Catalog managed tables.
+- A historical read leaves the current table untouched, so it belongs at the start of an incident runbook.
+- Restore changes data and can produce duplicates downstream, and table history is not a long-term backup.
+
+## Set Retention From the Recovery Objective
+
+The [Databricks table history docs](https://docs.databricks.com/aws/en/delta/history) list two properties. `delta.logRetentionDuration` defaults to 30 days, and `delta.deletedFileRetentionDuration` defaults to 7 days. A team that promises a two-week recovery window but leaves the file default in place has a gap. Raise both properties for critical tables, record the chosen values with the table owner, and test a read near the edge of the window.
+
+## Read History Before Changing Anything
+
+`DESCRIBE HISTORY catalog.schema.table` returns the operation, user, and timestamp for each write, newest first. Use it to tell an overwrite from a merge before choosing a fix.
+
+Then read the candidate state without touching the live table.
 
 ```sql
 SELECT * FROM catalog.schema.orders VERSION AS OF 142
 ```
 
-Prefer a version number for runbooks and repeatable checks, since it points to one committed state. Use a timestamp when an incident record supplies a time instead. Validate row counts and key records against the historical read before taking any corrective action.
+Runbooks should name a version number, since it identifies one commit. `TIMESTAMP AS OF` fits incident tickets that only record a time. Compare row counts and key records against the read before deciding on recovery.
 
-Retention determines whether that history is usable. Delta Lake tracks transaction log retention and deleted file retention separately, with documented defaults of 30 days for `delta.logRetentionDuration` and 7 days for `delta.deletedFileRetentionDuration`. On Databricks Runtime 18.0 and above, a time travel query past the deleted file retention window is blocked even if the log still lists that version, so raise both settings deliberately before the recovery need arises, and confirm the change with a test read inside the intended window.
+## Treat Restore as a Change, Not a Query
 
-Once a historical version is validated, `RESTORE TABLE catalog.schema.orders TO VERSION AS OF 142` returns the table to that state by creating a new current version. Earlier versions, including the restore itself, stay visible in history, which supports an auditable recovery path. Run restores through a change process that records the incident, target version, and approver, and pair table versioning with independent backup and disaster-recovery controls for failures that table history alone cannot cover.
+The [`RESTORE` command](https://docs.databricks.com/aws/en/sql/language-manual/delta-restore) returns a Delta table to an earlier version number or timestamp. In table history, the restore shows up as its own entry, which keeps an audit record of the recovery. Databricks warns that restore is a data-changing operation that might produce duplicate data for downstream workloads, so notify consumers and check incremental jobs afterward. Log the incident, target version, and approver for each restore.
 
-## Key Takeaways
+Restore also has a hard limit. Once data files are removed by cleanup, a table can't be restored to a version that references those files.
 
-- Every committed Delta Lake write creates a table version reviewable through `DESCRIBE HISTORY` and the transaction log.
-- `VERSION AS OF` and `TIMESTAMP AS OF` read a historical state without changing the current table, making validation possible before any recovery action.
-- Default retention is 30 days for the transaction log and 7 days for deleted files, and Databricks Runtime 18.0 and above blocks time travel past the deleted file retention window.
-- `RESTORE TABLE` creates a new current version rather than erasing history, so it should run through a documented change process, not as an exploratory query.
+## Keep Separate Backups
+
+Databricks advises against using table history as a long-term backup for data archival. Pair Delta Lake history with independent backup and disaster-recovery controls for losses beyond the retention window.
+
+## Conclusion
+
+Delta Lake history on Databricks becomes dependable when retention is set deliberately, history is read before action, and restores follow a change record. For the mechanics of time travel queries, see [the time travel and versioning guide](/perspectives/how-do-i-implement-time-travel-and-data-versioning-on-a-data-lake).

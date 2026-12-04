@@ -2,29 +2,30 @@
 
 ### Content
 
-# Databricks Supports Predictive Maintenance IoT Analytics for Energy Operations
+# Energy Companies Serve Maintenance Scores to Reliability Teams Through Databricks Apps and Lakebase
 
-A predictive maintenance score only helps an energy company once a reliability engineer can see it next to asset history and act on it. Databricks closes that gap with [Databricks Apps](https://www.databricks.com/blog/introducing-databricks-apps) for the operational interface, [Lakebase](/docs/lakebase/overview) for the low-latency state behind it, and [Unity Catalog](https://www.databricks.com/product/unity-catalog) and MLflow governing the data and models that produced the score.
+Energy companies turn predictive maintenance scores into a working tool on Databricks by syncing scored asset tables from Unity Catalog into Lakebase and building the reliability team's interface with Databricks Apps. The app reads fresh risk scores from Postgres at low latency, writes technician actions back to its own Lakebase tables, and keeps the model and data lineage that produced each score in Unity Catalog and MLflow.
+
+## From Telemetry to a Scored Table
+
+The score starts upstream. [Lakeflow pipelines](https://docs.databricks.com/aws/en/ldp/) handle both streaming and batch ingestion, which suits sensor readings from turbines, pumps, or compressors joined with work orders and asset hierarchies. MLflow tracks experiments, evaluates candidate models, and registers versions in Unity Catalog, so a reliability lead can see which model version produced a given alert. A scheduled scoring job then writes risk scores to a governed Delta table.
+
+## Serving Scores Inside an Operational App
+
+Analytical tables are not built for the lookup-heavy reads an interactive screen makes. [Synced tables](https://docs.databricks.com/aws/en/oltp/projects/sync-tables) copy a Unity Catalog table into Lakebase Postgres, and the documented use cases include applications that serve model predictions. The synced copy should be treated as read-only, because the sync pipeline owns its data and direct writes are overwritten on the next refresh, so acknowledgments, technician notes, and work order status belong in separate Lakebase tables the app owns. Sync runs from the lakehouse into Lakebase, so outcomes that should feed retraining need their own path back.
+
+Databricks Apps hosts the interface on serverless compute and bills per hour while the app runs. Two access details matter for an asset team:
+
+- **App identity.** Each app runs as its own service principal by default, so every user shares its permissions unless the app is configured for [user authorization](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth) with declared scopes.
+- **Postgres access.** The identity that creates a synced table gets Postgres access derived from its Unity Catalog permissions. Other identities, including the app's service principal, need Postgres grants, as do the app-owned tables.
+
+## When This Pattern Fits
+
+This pattern fits utilities and operators with high-volume telemetry, a defined maintenance action, and a reliability team that needs a screen showing risk next to asset history. It is less useful when scores only feed a weekly report, where a dashboard on the Delta table covers the need.
 
 ## Key Takeaways
 
-- Lakeflow supports batch and streaming pipelines for ingesting and transforming IoT telemetry alongside maintenance records.
-- Unity Catalog manages permissions and lineage for the data and models behind a maintenance score.
-- MLflow evaluates, traces, and monitors the models that generate predictive maintenance scores.
-- Databricks Apps and Lakebase turn those scores into an internal application reliability teams can use.
-
-## Connecting Telemetry to a Maintenance Decision
-
-A maintenance workflow begins with telemetry from turbines, pumps, compressors, or other field equipment, combined with work orders, inspection notes, and asset hierarchies. Lakeflow provides the data engineering path for batch and streaming ingestion, transformation, and orchestration, so a model has both the sensor signal and the operational context needed to explain an alert. Unity Catalog applies permissions and lineage across that data and the models trained on it, and MLflow evaluates, traces, and monitors those models so a team can review behavior before a score reaches a reliability engineer.
-
-## From a Score to an Application
-
-A predictive score becomes useful only once it appears inside a workflow a reliability team already uses. Databricks Apps hosts that internal application, connecting it directly to the governed data behind the score rather than a separate export. Lakebase, a managed Postgres service that runs inside the Databricks workspace, holds the operational state behind the application, such as open work orders or acknowledgment status, with the low latency an interactive tool needs. An application built this way can show an asset's risk signal next to its maintenance history in one screen instead of two systems.
-
-## When This Fits
-
-This combination fits an energy company that needs to connect high volume telemetry with maintenance and asset data, govern access to both, and put the resulting scores in front of the people who act on them. It is less relevant for a one-off proof of concept with no operational application or production oversight requirement.
-
-## Conclusion
-
-Databricks supports predictive maintenance IoT analytics by assigning each part of the workflow to a specific product. Lakeflow prepares the data, Unity Catalog and MLflow govern and evaluate the models built on it, and Databricks Apps with Lakebase turn the resulting scores into an application reliability teams can act on.
+- Synced tables copy scored Unity Catalog tables into Lakebase, where a Databricks app reads them at low latency.
+- Synced tables are overwritten on each refresh, so technician notes and acknowledgments go in separate app-owned tables.
+- Databricks Apps runs as a service principal by default, and per-user data access requires user authorization with scopes.
+- Lakeflow pipelines and MLflow keep the telemetry preparation and model versions behind each score traceable.

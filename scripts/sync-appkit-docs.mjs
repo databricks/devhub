@@ -19,7 +19,11 @@ const nextAppKitDocsRoot = path.join(
 
 const APPKIT_REMOTE =
   process.env.APPKIT_REMOTE || "https://github.com/databricks/appkit.git";
-const APPKIT_BRANCH = process.env.APPKIT_BRANCH || "main";
+// A release tag, not main: the docs examples must build against the
+// @databricks/appkit-ui this repo installs (0.22.0). AppKit v0.107.0 (#759)
+// added a KpiCard example that 0.22.0 doesn't export, so a main sync breaks
+// typecheck. Move this tag forward together with appkit-ui.
+const APPKIT_BRANCH = process.env.APPKIT_BRANCH || "v0.106.1";
 
 if (!/^[\w.\-/]+$/.test(APPKIT_BRANCH)) {
   throw new Error(`Invalid APPKIT_BRANCH: ${APPKIT_BRANCH}`);
@@ -233,20 +237,31 @@ function readInstalledAppKitChannel() {
   return { channel: `v${major}`, version };
 }
 
-// Resolves the upstream HEAD short SHA without cloning. Returns null if the
-// remote is unreachable (offline dev), in which case callers should fall back
-// to whatever is already on disk.
+// Resolves the upstream short SHA of APPKIT_BRANCH (a branch, or a tag's
+// commit) without cloning. Returns null if the remote is unreachable (offline
+// dev), in which case callers should fall back to whatever is already on disk.
 function getUpstreamHeadSha() {
   const result = spawnSync(
     "git",
-    ["ls-remote", APPKIT_REMOTE, `refs/heads/${APPKIT_BRANCH}`],
+    [
+      "ls-remote",
+      APPKIT_REMOTE,
+      `refs/heads/${APPKIT_BRANCH}`,
+      `refs/tags/${APPKIT_BRANCH}^{}`,
+    ],
     {
       encoding: "utf-8",
       timeout: SPAWN_TIMEOUT,
     },
   );
   if (result.status !== 0) return null;
-  const [fullSha] = result.stdout.trim().split(/\s+/);
+  const refs = result.stdout
+    .trim()
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => line.split(/\s+/));
+  const [fullSha] =
+    refs.find(([, ref]) => ref.endsWith("^{}")) ?? refs[0] ?? [];
   if (!fullSha || !/^[0-9a-f]{7,}$/.test(fullSha)) return null;
   return fullSha.slice(0, 7);
 }

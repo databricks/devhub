@@ -275,7 +275,12 @@ export function OgScatter({
           );
         })}
       </svg>
-      {models.map((m) => {
+      {/* Frontier logos last, as on the page, so where logos nearly
+          coincide the frontier's own mark stays whole. */}
+      {[
+        ...models.filter((m) => !paretoSet.has(m.name)),
+        ...models.filter((m) => paretoSet.has(m.name)),
+      ].map((m) => {
         const src = logos[m.vendor];
         if (!src) return null;
         const size = markerSize(m);

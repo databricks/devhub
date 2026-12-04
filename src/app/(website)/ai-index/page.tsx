@@ -216,9 +216,7 @@ export default function AiTrendsPage(): ReactNode {
           <ScatterCard
             title={charts.scatter.title}
             dateLabel={formatBenchmarkRun(runDate)}
-            notes={charts.scatter}
-            addedLabel={addedLabel}
-            addedLabels={newModels.addedLabels}
+            note={charts.scatter.note}
             newNames={newModels.names}
             newTooltips={Object.fromEntries(
               newModels.names.flatMap((name) => {

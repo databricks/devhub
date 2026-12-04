@@ -84,7 +84,6 @@ export function ScatterChart({
   labeledNames,
   newNames,
   newTooltips,
-  onNewUnlabeled,
 }: {
   models: BenchmarkModel[];
   paretoNames: string[];
@@ -96,8 +95,6 @@ export function ScatterChart({
   labeledNames: Set<string>;
   /** Points of models new this week, latest run first; they get a New callout in that order. */
   newNames: string[];
-  /** Told which visible new points have no label after each layout, in newNames order. */
-  onNewUnlabeled?: (names: string[]) => void;
   /** Tooltip line per new point, e.g. "Added in the Nov 19, 2026 benchmark run". */
   newTooltips?: Record<string, string>;
 }) {
@@ -112,8 +109,6 @@ export function ScatterChart({
   // Read by the chart's label callbacks, so a filter change only needs an update.
   const labeledRef = useRef(labeledNames);
   labeledRef.current = labeledNames;
-  const onNewUnlabeledRef = useRef(onNewUnlabeled);
-  onNewUnlabeledRef.current = onNewUnlabeled;
 
   const { xMin, xMax } = computeCostRange(models);
 
@@ -222,16 +217,6 @@ export function ScatterChart({
     const labelPlacementPlugin = {
       id: "labelPlacement",
       afterLayout(chart: Chart) {
-        const visibleNew = (labeled: (name: string) => boolean) =>
-          newNames.filter(
-            (name) =>
-              chart.data.datasets.some(
-                (ds, di) =>
-                  ds.label !== "Pareto frontier" &&
-                  chart.isDatasetVisible(di) &&
-                  (ds.data as ScatterPoint[]).some((pt) => pt.label === name),
-              ) && !labeled(name),
-          );
         const { ctx, chartArea, scales } = chart;
         const points = chart.data.datasets.flatMap((ds, di) =>
           ds.label === "Pareto frontier" || !chart.isDatasetVisible(di)
@@ -274,7 +259,6 @@ export function ScatterChart({
             pt.place = undefined;
             pt.callout = callouts[i];
           });
-          onNewUnlabeledRef.current?.(visibleNew(() => false));
           return;
         }
         ctx.font = `500 ${LABEL_FONT_SIZE}px ${family}`;
@@ -329,15 +313,6 @@ export function ScatterChart({
           pt.place = placements[i];
           pt.callout = callouts[i];
         });
-        const named = new Set(
-          points
-            .filter(
-              (pt) =>
-                pt.callout?.kind === "callout" || pt.callout?.kind === "prefix",
-            )
-            .map((pt) => pt.label),
-        );
-        onNewUnlabeledRef.current?.(visibleNew((name) => named.has(name)));
       },
     };
 

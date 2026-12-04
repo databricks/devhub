@@ -2,7 +2,6 @@ import {
   getAtLeastLayers,
   getBestPerModel,
   getParetoNames,
-  getScatterNote,
   getTopModelPanels,
   type MetricBar,
 } from "./compute";
@@ -13,7 +12,6 @@ import {
   formatDate,
   WEEKS_NOTE,
 } from "./format";
-import { getPageNewModels } from "./new-models";
 import type { ShareGroup } from "./schema";
 import { getShareCard, getSharePath, type ShareSlug } from "./share-cards";
 
@@ -188,17 +186,9 @@ export function describeSpend(
   ].join(" ");
 }
 
-/** The scatter note as the page shows it unfiltered, naming new models. */
+/** The scatter note, as the page shows it. */
 function scatterNote(): string[] {
-  const { names, addedLabel, addedLabels } = getPageNewModels();
-  const note = getScatterNote(contentData.charts.scatter, {
-    all: false,
-    newNames: names,
-    // The Markdown page has no chart labels, so it names the new models.
-    unlabeled: names,
-    addedLabel,
-    addedLabels,
-  });
+  const note = contentData.charts.scatter.note;
   return note ? [note, ""] : [];
 }
 

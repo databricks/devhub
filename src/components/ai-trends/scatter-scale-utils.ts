@@ -17,6 +17,20 @@ export const SCATTER_POINT_STYLES = {
   pointHoverRadius: 9,
 } as const;
 
+/**
+ * Whether a vendor's marks draw after the others (Chart.js order -1): a vendor
+ * drawn as a dot, or one with no point on the frontier. Frontier logos are
+ * named on the chart, so where marks nearly coincide the unnamed one stays on
+ * top. It depends only on the logo and frontier membership, never on which
+ * points are new this week, so the order holds when a "New" mark expires.
+ */
+export function drawsLate(
+  hasLogo: boolean,
+  points: readonly { frontier: boolean }[],
+): boolean {
+  return !hasLogo || !points.some((p) => p.frontier);
+}
+
 export function computeCostRange(models: { cost: number }[]) {
   const allCosts = models.map((m) => m.cost);
   return {

@@ -30,6 +30,7 @@ import { FamilyFilter } from "./family-filter";
 import {
   computeCostRange,
   costXScale,
+  drawsLate,
   qualityYScale,
   SCATTER_POINT_STYLES,
   type DatalabelsCtx,
@@ -165,10 +166,9 @@ export function ScatterChart({
         label: vendor,
         type: "scatter",
         ghostColor: color,
-        // A vendor with no logo is a small dot, and a vendor new this week has
-        // only new points; draw either after the other logos (lower order
-        // draws later) so a logo at nearly the same point can't hide it.
-        ...(!logo || pts.every((p) => p.isNew) ? { order: -1 } : {}),
+        // Dots and vendors off the frontier draw after the other logos (lower
+        // order draws later), so a logo at nearly the same point can't hide them.
+        ...(drawsLate(!!logo, pts) ? { order: -1 } : {}),
         backgroundColor: (ctx: { raw: unknown }) => {
           const pt = ctx.raw as ScatterPoint;
           return pt.frontier ? color : `${color}BB`;

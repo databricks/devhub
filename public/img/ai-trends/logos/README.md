@@ -13,3 +13,4 @@ From [`@lobehub/icons-static-svg`](https://github.com/lobehub/lobe-icons) 1.102.
 | moonshot.svg   | kimi-color       |
 | zhipu.svg      | zhipu-color      |
 | reflection.svg | reflection-color |
+| amazon.svg     | aws-color        |

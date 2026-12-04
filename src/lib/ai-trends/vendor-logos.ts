@@ -13,6 +13,7 @@ const VENDOR_LOGOS: Record<string, string> = {
   Moonshot: "/img/ai-trends/logos/moonshot.svg",
   Zhipu: "/img/ai-trends/logos/zhipu.svg",
   "Reflection AI": "/img/ai-trends/logos/reflection.svg",
+  Amazon: "/img/ai-trends/logos/amazon.svg",
 };
 
 export function getVendorLogo(vendor: string): string | undefined {

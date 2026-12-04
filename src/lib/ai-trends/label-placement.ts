@@ -418,9 +418,8 @@ export function placeNewCallouts(
     /** Phones: try a level leader from the point's side tip first. */
     level?: boolean;
     /**
-     * The page chart, phones and desktop (the share card doesn't ask for
-     * it): after every short callout is placed, a new point left
-     * without one tries longer leaders (FAR_LENGTHS, in FAR_DIRS) and takes
+     * After every short callout is placed, a new point left without one
+     * tries longer leaders (FAR_LENGTHS, in FAR_DIRS) and takes
      * the shortest that passes the same tests, with its text kept
      * FAR_TEXT_CLEAR from other logos and callouts and its leader clear of
      * theirs. Short callouts never move for it.
@@ -438,7 +437,7 @@ export function placeNewCallouts(
   const leaders: Segment[] = [];
   const out: CalloutPlacement[] = items.map(() => ({ kind: "none" }));
   let named = 0;
-  // Short callouts first; then, on phones, longer leaders for points left out.
+  // Short callouts first; then longer leaders for points left out.
   const passes = opts.far ? ["short", "far"] : ["short"];
   for (const pass of passes)
     for (const i of order) {

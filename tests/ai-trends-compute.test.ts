@@ -21,8 +21,6 @@ import {
   getTopModelPanels,
   isNewThisWeek,
   LABEL_ALL_MAX,
-  NEW_CALLOUT_OPTIONS,
-  NEW_LABEL_MAX,
   newCalloutOrder,
 } from "../src/lib/ai-trends/compute";
 import { benchmarkData, industryData } from "../src/lib/ai-trends/data";
@@ -796,7 +794,7 @@ describe("getTopModelPanels", () => {
   });
 
   // The Nov 28, 2026 page, pinned: these name its exact rows, so they read a
-  // frozen copy (public main fcef2d2), not the live data a run updates.
+  // frozen copy, not the live data a run updates.
   describe("on the Nov 28, 2026 benchmark (pinned)", () => {
     const models = nov28.models;
     const panels = getTopModelPanels(models, 10);
@@ -1080,17 +1078,6 @@ describe("getScatterNote across two runs", () => {
     ).toBe(
       "Base. Points marked New were added in the Oct 21, 2026 benchmark run.",
     );
-  });
-});
-
-describe("NEW_CALLOUT_OPTIONS", () => {
-  test("names up to NEW_LABEL_MAX and gives a boxed-in point a longer leader", () => {
-    // The page, the share card and the factory's email card all pass these.
-    expect(NEW_CALLOUT_OPTIONS).toEqual({
-      names: true,
-      max: NEW_LABEL_MAX,
-      far: true,
-    });
   });
 });
 

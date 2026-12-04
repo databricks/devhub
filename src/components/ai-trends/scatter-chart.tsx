@@ -322,8 +322,6 @@ export function ScatterChart({
             newWidth: newWidth + LABEL_PADDING * 2,
             height: LABEL_FONT_SIZE * 1.2 + LABEL_PADDING * 2,
           },
-          // A boxed-in new point gets a longer leader, as on phones; points
-          // that fit keep their short one.
           NEW_CALLOUT_OPTIONS,
         );
         ctx.restore();

@@ -123,7 +123,6 @@ export function layoutOgScatter({
       newWidth: NEW_PREFIX_WIDTH,
       height: LABEL_HEIGHT,
     },
-    // The page's options, so the card marks the same new points.
     NEW_CALLOUT_OPTIONS,
   );
   const labelBoxes = models.flatMap((m, i) => {

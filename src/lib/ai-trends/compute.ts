@@ -256,7 +256,7 @@ export function getSpendAxis(values: number[]): { max: number; step: number } {
 export const LABEL_ALL_MAX = 10;
 
 /** At most this many new models get a named callout; the note names the rest. */
-export const NEW_LABEL_MAX = 3;
+const NEW_LABEL_MAX = 3;
 
 /**
  * The "New" callout options for every chart that names new models (the page
@@ -339,10 +339,8 @@ export function newCalloutOrder(
   const at = (i: number) => rank.get(points[i].name) ?? Infinity;
   return points
     .map((_, i) => i)
-    .sort(
-      (a, b) =>
-        at(a) - at(b) ||
-        (at(a) === Infinity ? points[b].quality - points[a].quality : 0),
+    .sort((a, b) =>
+      at(a) !== at(b) ? at(a) - at(b) : points[b].quality - points[a].quality,
     );
 }
 

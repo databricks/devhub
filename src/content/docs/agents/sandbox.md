@@ -1,14 +1,14 @@
 ---
 title: Databricks Sandbox
 sidebar_label: Sandbox
-description: "Run agents and AI-written code in an isolated, serverless Databricks Sandbox with a persistent home directory. Drive it from the Python SDK or SSH in."
+description: "Run agents and AI-written code in an isolated, serverless Databricks Sandbox. Drive it from the Python SDK or SSH in with the Databricks CLI."
 sourceOfTruth:
   docs:
     - https://docs.databricks.com/aws/en/compute/serverless/sandbox
     - https://docs.databricks.com/aws/en/compute/serverless/sandbox-usage-guide
     - https://docs.databricks.com/aws/en/dev-tools/cli/reference/sandbox-commands
     - https://docs.databricks.com/aws/en/compute/serverless/sandbox-custom-image
-  note: "No agent skill covers Databricks Sandbox yet. Size, storage, quotas, region support, pricing, and custom images are owned by the canonical docs. SDK and CLI behavior was verified against databricks-sdk and Databricks CLI v1.17 in a live workspace; CLI commands were rechecked against v1.18 help."
+  note: "No agent skill covers Databricks Sandbox yet. Size, storage, quotas, region support, pricing, and custom images are owned by the canonical docs. SDK and CLI behavior was verified against databricks-sdk 0.172.0 and Databricks CLI v1.30.0 in a live workspace, including SSH into an SDK-created sandbox and the error from stopping a sandbox without persistent storage. The CLI v1.28.0 and v1.29.0 requirements, the January 5, 2027 cutoff, and the December 8, 2026 storage default come from the Databricks Sandbox beta change notice and were not yet in the canonical docs on December 4, 2026."
 ---
 
 # Databricks Sandbox
@@ -19,7 +19,7 @@ Databricks Sandbox is in [Beta](https://docs.databricks.com/aws/en/release-notes
 
 :::
 
-**Databricks Sandbox** gives an agent an isolated, serverless Linux machine in your workspace where it can write and run code, install packages, edit files, and call tools, away from your app, your laptop, and your production systems. Each sandbox comes with Python, Node.js, and the Databricks CLI already signed in to your workspace, keeps a persistent home directory across restarts, and runs without your machine staying on.
+**Databricks Sandbox** gives an agent an isolated, serverless Linux machine in your workspace where it can write and run code, install packages, edit files, and call tools, away from your app, your laptop, and your production systems. Each sandbox comes with Python, Node.js, and the Databricks CLI already signed in to your workspace, and runs without your machine staying on.
 
 ## What you can use a sandbox for
 
@@ -37,11 +37,11 @@ Code in a sandbox can call your workspace through the signed-in Databricks CLI, 
 
 - A workspace in a [supported region](https://docs.databricks.com/aws/en/resources/feature-region-support) with the Databricks Sandbox preview enabled.
 - For the SDK, Python 3.10 or above and the Databricks SDK for Python: `pip install --upgrade databricks-sdk`.
-- For SSH, the [Databricks CLI](/docs/tools/databricks-cli), [authenticated](/docs/tools/databricks-cli#authenticate) to your workspace.
+- For SSH and the `databricks sandbox` commands, the [Databricks CLI](/docs/tools/databricks-cli) v1.29.0 or above, [authenticated](/docs/tools/databricks-cli#authenticate) to your workspace. Starting January 5, 2027, Databricks rejects SSH connections from CLI versions below v1.28.0 and `databricks sandbox` commands from versions below v1.29.0.
 
 ## Run code from your agent with the SDK
 
-The Python SDK is the recommended way to drive a sandbox from code. This example creates a sandbox, runs a command, and stops it:
+The Python SDK is the recommended way to drive a sandbox from code. This example creates a sandbox, runs a command, and deletes it:
 
 ```python title="example.py"
 from databricks.sdk import WorkspaceClient
@@ -60,33 +60,61 @@ result = w.sandbox.execute_command_sync(
 )
 print(result.exit_code, result.stdout, result.stderr)
 
-w.sandbox.stop_sandbox(name)  # Releases compute; the home directory is kept.
+w.sandbox.delete_sandbox(name)
 ```
 
-`execute_command_sync` runs a program directly, without a shell, so wrap shell syntax in `/bin/bash -c`. Commands run as the `sandbox-agent` user, but `$HOME` isn't set to the home directory, so write persistent files to the absolute path `/home/sandbox-agent`.
+`execute_command_sync` runs a program directly, without a shell, so wrap shell syntax in `/bin/bash -c`. Commands run as the `sandbox-agent` user, but `$HOME` isn't set to the home directory, so write files you want to keep to the absolute path `/home/sandbox-agent`.
 
-To resume, call `start_sandbox(name)`. To remove the sandbox and its home directory, call `delete_sandbox(name)`. For updating the idle timeout, listing sandboxes, and the full client, see [Create and manage sandboxes with the SDK](https://docs.databricks.com/aws/en/compute/serverless/sandbox-usage-guide).
+To pause a sandbox and resume it later with its home directory, create it with [persistent storage](#what-a-sandbox-keeps), then call `stop_sandbox(name)` and `start_sandbox(name)`. For updating the idle timeout, listing sandboxes, and the full client, see [Create and manage sandboxes with the SDK](https://docs.databricks.com/aws/en/compute/serverless/sandbox-usage-guide).
 
 ## Work in a sandbox over SSH
 
 To run a coding agent or IDE session that keeps going without your machine, create a sandbox and SSH in with the CLI:
 
 ```bash
-databricks sandbox register    # Generate and register an SSH key for this machine
 databricks sandbox create      # Create a sandbox; it becomes your default
 databricks sandbox ssh         # Connect to your default sandbox
 ```
 
+The CLI creates and manages the SSH key and connects through your workspace authentication. `databricks sandbox ssh <sandbox-id>` reaches any sandbox you own, including one you created with the SDK. A sandbox created from a custom image needs Python 3 and `openssh-server` installed for SSH.
+
 Inside the sandbox, the Databricks CLI is already authenticated to your workspace. On your first connection, Databricks configures common coding agents, such as Claude Code and Codex, to call models through [Unity Gateway](/docs/unity-gateway/overview) when your workspace has it set up. Add Git credentials yourself if you clone private repositories.
 
-To manage sandboxes, use `databricks sandbox list`, `stop`, `start`, and `delete`. To change when one auto-stops, run `databricks sandbox config <sandbox-id> --idle-timeout 1h`. For every command, see the [CLI reference](https://docs.databricks.com/aws/en/dev-tools/cli/reference/sandbox-commands).
+To use native SSH tools, such as `ssh`, `scp`, `sftp`, `rsync`, or VS Code Remote SSH, run a one-time setup for each sandbox on your machine, then connect with the alias:
+
+```bash
+databricks sandbox ssh-setup <sandbox-id> --name my-sandbox --profile <profile>
+ssh my-sandbox
+```
+
+The generated SSH configuration runs the Databricks CLI on every connection, so the CLI and that profile's credentials must stay available on the machine.
+
+To manage sandboxes, use `databricks sandbox list`, `stop`, `start`, and `delete`. `stop` and `start` work only on sandboxes with persistent storage. To change when one auto-stops, run `databricks sandbox config <sandbox-id> --idle-timeout 1h`. For every command, see the [CLI reference](https://docs.databricks.com/aws/en/dev-tools/cli/reference/sandbox-commands).
+
+If you set up SSH with an earlier CLI version, upgrade the CLI and connect with `databricks sandbox ssh` or `ssh-setup`. CLI v1.29.0 retires `databricks sandbox register` and `databricks sandbox ssh-key`, and on January 5, 2027, Databricks rejects direct connections to the gateway SSH endpoint, such as the `sandbox-gw` host that `register` added to `~/.ssh/config`.
 
 ## What a sandbox keeps
 
-- **Home directory:** `/home/sandbox-agent` persists across stops and starts until you delete the sandbox. Keep installed packages, repositories, and configuration here, because the environment outside it resets.
-- **Everything else:** files outside the home directory, including `/tmp`, are deleted when the sandbox stops. To start every sandbox with the same packages, [create it with the SDK from a custom image](https://docs.databricks.com/aws/en/compute/serverless/sandbox-custom-image) stored in Databricks Artifact Registry. You can't connect over SSH to a sandbox created with the SDK.
+- **Home directory:** in a sandbox with persistent storage, `/home/sandbox-agent` survives stops and starts until you delete the sandbox. Keep installed packages, repositories, and configuration here, because the environment outside it resets. A sandbox without persistent storage can't be stopped, so delete it when you're done.
+- **Everything else:** files outside the home directory, including `/tmp`, are deleted when the sandbox stops. To start every sandbox with the same packages, [create it with the SDK from a custom image](https://docs.databricks.com/aws/en/compute/serverless/sandbox-custom-image) stored in Databricks Artifact Registry.
 - **Network:** outbound access is open and not configurable, and inbound access is closed.
 - **Compute:** each sandbox has 4 vCPUs and 8 GB of RAM. The size isn't configurable.
+
+Starting December 8, 2026, new sandboxes are created without persistent storage unless you request it. Sandboxes that already exist keep their storage, and workspaces that already use sandboxes keep persistent storage as the default for new sandboxes until the transition period ends. To check a sandbox, read `spec.storage.persistence_enabled` from `databricks sandbox status <sandbox-id> --json`.
+
+To request persistent storage, set `spec.storage.persistence_enabled` to `true` when you create the sandbox. You can't change it afterwards. `databricks sandbox create` has no option for it, so create the sandbox with the SDK and connect with `databricks sandbox ssh <sandbox-id>` if you need SSH:
+
+```python title="persistent.py"
+from databricks.sdk import WorkspaceClient
+from databricks.sdk.service.sandbox import Sandbox, SandboxSpec, StorageSpec
+
+w = WorkspaceClient()
+
+w.sandbox.create_sandbox(
+    sandbox=Sandbox(spec=SandboxSpec(storage=StorageSpec(persistence_enabled=True))),
+    sandbox_id="my-sandbox",
+)
+```
 
 A stopped sandbox still stores its home directory, so delete sandboxes you no longer need. See the Databricks docs for sandbox [storage limits](https://docs.databricks.com/aws/en/compute/serverless/sandbox#storage), [quotas](https://docs.databricks.com/aws/en/compute/serverless/sandbox#limitations), and [pricing](https://docs.databricks.com/aws/en/compute/serverless/sandbox#usage-costs).
 

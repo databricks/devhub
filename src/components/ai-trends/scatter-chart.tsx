@@ -57,6 +57,20 @@ type ScatterPoint = {
   callout?: CalloutPlacement;
 };
 
+/** Hidden frontier points are drawn at this opacity while a filter is on. */
+const HIDDEN_FRONTIER_ALPHA = 0.25;
+
+/** Frontier points in families the filter hides; none when nothing is hidden. */
+function hiddenFrontier(chart: Chart) {
+  return chart.data.datasets.flatMap((ds, di) =>
+    ds.label === "Pareto frontier" || chart.isDatasetVisible(di)
+      ? []
+      : (ds.data as ScatterPoint[])
+          .filter((pt) => pt.frontier)
+          .map((pt) => ({ pt, ds })),
+  );
+}
+
 type HoveredModel = {
   name: string;
   harness: string;
@@ -150,6 +164,7 @@ export function ScatterChart({
       datasets.push({
         label: vendor,
         type: "scatter",
+        ghostColor: color,
         // A vendor with no logo is a small dot; draw it after the logos (lower
         // order draws later) so a logo at nearly the same point can't hide it.
         ...(logo ? {} : { order: -1 }),
@@ -224,6 +239,13 @@ export function ScatterChart({
             ? []
             : (ds.data as ScatterPoint[]),
         );
+        // Hidden frontier points, drawn faintly with a filter on: labels keep
+        // off them, but they get no label, and a "New" callout ignores them
+        // (one can sit almost under a new point's own mark).
+        const ghosts = hiddenFrontier(chart).map(({ pt }) => ({
+          x: scales.x.getPixelForValue(pt.x),
+          y: scales.y.getPixelForValue(pt.y),
+        }));
         const family = Chart.defaults.font.family;
         const measure = (text: string, weight: string) => {
           ctx.font = `${weight} ${LABEL_FONT_SIZE}px ${family}`;
@@ -277,25 +299,38 @@ export function ScatterChart({
         }
         ctx.font = `500 ${LABEL_FONT_SIZE}px ${family}`;
         const placements = placeLabels(
-          points.map((pt) => ({
-            x: scales.x.getPixelForValue(pt.x),
-            y: scales.y.getPixelForValue(pt.y),
-            // A new point's own label gains a "New" prefix, so it needs the room.
-            width:
-              measure(pt.label, "500") +
-              (pt.isNew ? prefixWidth : 0) +
-              LABEL_PADDING * 2 +
-              LABEL_GAP,
-            height: LABEL_FONT_SIZE * 1.2 + LABEL_PADDING * 2 + LABEL_GAP,
-            marker: logoSize,
-            priority: (pt.frontier ? 1000 : 0) + pt.y,
-            required: labeledRef.current.has(pt.label),
-            labeled: labeledRef.current.has(pt.label),
-          })),
+          points
+            .map((pt) => ({
+              x: scales.x.getPixelForValue(pt.x),
+              y: scales.y.getPixelForValue(pt.y),
+              // A new point's own label gains a "New" prefix, so it needs the room.
+              width:
+                measure(pt.label, "500") +
+                (pt.isNew ? prefixWidth : 0) +
+                LABEL_PADDING * 2 +
+                LABEL_GAP,
+              height: LABEL_FONT_SIZE * 1.2 + LABEL_PADDING * 2 + LABEL_GAP,
+              marker: logoSize,
+              priority: (pt.frontier ? 1000 : 0) + pt.y,
+              required: labeledRef.current.has(pt.label),
+              labeled: labeledRef.current.has(pt.label),
+            }))
+            .concat(
+              ghosts.map((g) => ({
+                ...g,
+                width: 0,
+                height: 0,
+                marker: logoSize,
+                priority: 0,
+                required: false,
+                labeled: false,
+              })),
+            ),
           chartArea,
           LABEL_OFFSET,
           { avoid },
-        );
+          // The faint hidden points only shape the spots; keep the visible ones.
+        ).slice(0, points.length);
         const xy = points.map((pt) => ({
           x: scales.x.getPixelForValue(pt.x),
           y: scales.y.getPixelForValue(pt.y),
@@ -373,6 +408,31 @@ export function ScatterChart({
             ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
             ctx.fill();
           });
+        });
+        // With a filter on, a frontier point of a hidden family is drawn
+        // faintly where the line bends, so the bend reads as its point and
+        // not a visible neighbour's.
+        ctx.globalAlpha = HIDDEN_FRONTIER_ALPHA;
+        const { scales } = chart;
+        hiddenFrontier(chart).forEach(({ pt, ds }) => {
+          const x = scales.x.getPixelForValue(pt.x);
+          const y = scales.y.getPixelForValue(pt.y);
+          const style = (ds as { pointStyle?: unknown }).pointStyle;
+          if (style instanceof Image) {
+            ctx.drawImage(
+              style,
+              x - logoSize / 2,
+              y - logoSize / 2,
+              logoSize,
+              logoSize,
+            );
+            return;
+          }
+          const color = (ds as { ghostColor?: string }).ghostColor;
+          ctx.fillStyle = color ?? "#888888";
+          ctx.beginPath();
+          ctx.arc(x, y, SCATTER_POINT_STYLES.pointRadius, 0, Math.PI * 2);
+          ctx.fill();
         });
         ctx.restore();
       },

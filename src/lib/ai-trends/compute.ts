@@ -256,7 +256,7 @@ export function getSpendAxis(values: number[]): { max: number; step: number } {
 export const LABEL_ALL_MAX = 10;
 
 /** At most this many new models get a named callout; the note names the rest. */
-const NEW_LABEL_MAX = 3;
+export const NEW_LABEL_MAX = 3;
 
 /**
  * The "New" callout options for every chart that names new models (the page

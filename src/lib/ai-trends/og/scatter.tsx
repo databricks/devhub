@@ -27,6 +27,11 @@ const PLOT = { left: 56, right: 12, top: 8, bottom: 30 };
 const Y_STEP = 5;
 const LOGO_SIZE = 26;
 const FRONTIER_LOGO_SIZE = 32;
+/** A logo's opaque paper backing reaches this far (px) past its box. */
+export const LOGO_BACKING = 1;
+/** A vendor with no logo is a dot this size (px), ringed in paper. */
+export const DOT_RADIUS = { frontier: 9, other: 7 };
+export const DOT_RING = 1.5;
 const LABEL_SIZE = 14;
 const LABEL_OFFSET = 6;
 /** Satori has no text metrics; this over-estimates Inter at LABEL_SIZE a little. */
@@ -91,6 +96,10 @@ export function layoutOgScatter({
     }),
     { left, top, right, bottom },
     LABEL_OFFSET,
+    // Card labels are larger than the page's, so crowded spots need the
+    // stricter rules: each label nearest its own point, and only a logo
+    // itself counts as covered.
+    { nearestOwn: true, inkOnly: true },
   );
   const callouts = placeNewCallouts(
     models.map((m, i) => ({
@@ -236,7 +245,7 @@ export function OgScatter({
               key={m.name}
               cx={x(m.cost)}
               cy={y(m.quality)}
-              r={markerSize(m) / 2 + 1}
+              r={markerSize(m) / 2 + LOGO_BACKING}
               fill={PAPER}
             />
           ) : null,
@@ -290,10 +299,10 @@ export function OgScatter({
               key={m.name}
               cx={x(m.cost)}
               cy={y(m.quality)}
-              r={paretoSet.has(m.name) ? 9 : 7}
+              r={paretoSet.has(m.name) ? DOT_RADIUS.frontier : DOT_RADIUS.other}
               fill={m.color}
               stroke={PAPER}
-              strokeWidth={1.5}
+              strokeWidth={DOT_RING}
             />
           ),
         )}

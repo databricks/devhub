@@ -5,12 +5,12 @@ import { getParetoNames } from "../src/lib/ai-trends/compute";
 import { getVendorLogo } from "../src/lib/ai-trends/vendor-logos";
 
 describe("drawsLate", () => {
-  test("dots and vendors with no frontier point draw after the others", () => {
-    expect(drawsLate(false, [{ frontier: true }])).toBe(true);
-    expect(drawsLate(true, [{ frontier: false }, { frontier: false }])).toBe(
+  test("dots and vendors with a frontier point draw after the others", () => {
+    expect(drawsLate(false, [{ frontier: false }])).toBe(true);
+    expect(drawsLate(true, [{ frontier: false }, { frontier: true }])).toBe(
       true,
     );
-    expect(drawsLate(true, [{ frontier: false }, { frontier: true }])).toBe(
+    expect(drawsLate(true, [{ frontier: false }, { frontier: false }])).toBe(
       false,
     );
   });
@@ -22,7 +22,7 @@ describe("drawsLate", () => {
     );
   });
 
-  test("Amazon's mark draws over DeepSeek's, as in the Dec 3 benchmark", () => {
+  test("DeepSeek's frontier mark draws over Amazon's, as in the Dec 3 benchmark", () => {
     // Pinned from the Dec 3 page: the two marks sit 10px apart on desktop.
     const models = [
       { name: "Ergo", vendor: "Amazon", quality: 93.1, cost: 1.088 },
@@ -38,7 +38,7 @@ describe("drawsLate", () => {
           .map((m) => ({ frontier: frontier.has(m.name) })),
       );
     expect(frontier.has("Ergo")).toBe(false);
-    expect(late("Amazon")).toBe(true);
-    expect(late("DeepSeek")).toBe(false);
+    expect(late("DeepSeek")).toBe(true);
+    expect(late("Amazon")).toBe(false);
   });
 });

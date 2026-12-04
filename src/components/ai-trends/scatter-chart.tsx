@@ -166,8 +166,9 @@ export function ScatterChart({
         label: vendor,
         type: "scatter",
         ghostColor: color,
-        // Dots and vendors off the frontier draw after the other logos (lower
-        // order draws later), so a logo at nearly the same point can't hide them.
+        // Dots and vendors on the frontier draw after the other logos (lower
+        // order draws later): a dot can't hide behind a logo, and a frontier
+        // logo stays whole where the line bends.
         ...(drawsLate(!!logo, pts) ? { order: -1 } : {}),
         backgroundColor: (ctx: { raw: unknown }) => {
           const pt = ctx.raw as ScatterPoint;

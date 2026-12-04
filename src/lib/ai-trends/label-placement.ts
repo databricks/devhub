@@ -97,7 +97,20 @@ const HIDDEN: LabelPlacement = {
  * nearer it; `inkOnly`, a last-resort label counts as covering only when it
  * sits on a logo itself, not on the clear space kept around one.
  */
-export type PlaceLabelsOptions = { nearestOwn?: boolean; inkOnly?: boolean };
+export type PlaceLabelsOptions = {
+  nearestOwn?: boolean;
+  inkOnly?: boolean;
+  /** Lines no label may sit on (the frontier), as [x1, y1, x2, y2] segments. */
+  avoid?: Segment[];
+};
+
+/** A label keeps this much (px) off a line it avoids. */
+const LINE_CLEAR = 2;
+
+/** True when the box keeps LINE_CLEAR off every segment. */
+function offLines(box: Box, lines: Segment[] | undefined): boolean {
+  return !lines || lines.every((l) => segmentToBox(l, box) >= LINE_CLEAR);
+}
 
 function placeInOrder(
   items: LabelItem[],
@@ -136,6 +149,7 @@ function placeInOrder(
       return (
         fits(box) &&
         !coversMarker(box) &&
+        offLines(box, opts.avoid) &&
         (!opts.nearestOwn || !items[i].required || nearestIsOwn(box))
       );
     });
@@ -181,7 +195,11 @@ function placeInOrder(
     ).find(({ angle, offset: o }) => {
       const box = labelBox(items[i], angle, o);
       return (
-        fits(box) && !coversMarker(box) && nearestIsOwn(box) && leaderClear(box)
+        fits(box) &&
+        !coversMarker(box) &&
+        offLines(box, opts.avoid) &&
+        nearestIsOwn(box) &&
+        leaderClear(box)
       );
     });
     if (wide) {
@@ -198,10 +216,12 @@ function placeInOrder(
           (sum, m, j) => (j === i ? sum : sum + overlapArea(box, m)),
           0,
         );
-        return { angle, offset: o, box, cover, fits: fits(box) };
+        const off = offLines(box, opts.avoid) ? 0 : 1;
+        return { angle, offset: o, box, cover, off, fits: fits(box) };
       })
       .filter((c) => c.fits)
-      .sort((a, b) => a.cover - b.cover)[0];
+      // Least marker area first, then off the avoided lines when it can be.
+      .sort((a, b) => a.cover - b.cover || a.off - b.off)[0];
     if (fallback) {
       placements[i] = {
         angle: fallback.angle,
@@ -311,7 +331,7 @@ function pointToSegment(
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
 
-type Segment = [number, number, number, number];
+export type Segment = [number, number, number, number];
 
 /** Distance between two segments (0 when they cross). */
 function segmentToSegment(p: Segment, q: Segment): number {
@@ -425,6 +445,8 @@ export function placeNewCallouts(
      * theirs. Short callouts never move for it.
      */
     far?: boolean;
+    /** Lines no callout text may sit on (the frontier). */
+    avoid?: Segment[];
   },
 ): CalloutPlacement[] {
   const markers = items.map(({ x, y, marker }) => {
@@ -623,6 +645,7 @@ export function placeNewCallouts(
               ));
           const clear =
             farClear &&
+            offLines(box, opts.avoid) &&
             ownedBy(g, box) &&
             inside(box, area) &&
             !placed.some((p) => overlaps(box, p)) &&

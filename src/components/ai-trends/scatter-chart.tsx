@@ -19,6 +19,7 @@ import {
   placeNewCallouts,
   type CalloutPlacement,
   type LabelPlacement,
+  type Segment,
 } from "@/lib/ai-trends/label-placement";
 import type { BenchmarkModel } from "@/lib/ai-trends/schema";
 import { useChart } from "@/lib/ai-trends/use-chart";
@@ -228,6 +229,19 @@ export function ScatterChart({
           ctx.font = `${weight} ${LABEL_FONT_SIZE}px ${family}`;
           return ctx.measureText(text).width;
         };
+        // The frontier line, as drawn: labels and callouts keep off it.
+        const frontier = chart.data.datasets.find(
+          (ds) => ds.label === "Pareto frontier",
+        )?.data as { x: number; y: number }[] | undefined;
+        const avoid: Segment[] = (frontier ?? []).slice(1).map((b, k) => {
+          const a = frontier![k];
+          return [
+            scales.x.getPixelForValue(a.x),
+            scales.y.getPixelForValue(a.y),
+            scales.x.getPixelForValue(b.x),
+            scales.y.getPixelForValue(b.y),
+          ];
+        });
         ctx.save();
         const newWidth = measure("New", "700");
         const prefixWidth = newWidth + measure(" ", "500");
@@ -252,7 +266,7 @@ export function ScatterChart({
               newWidth: newWidth + LABEL_PADDING * 2,
               height: LABEL_FONT_SIZE * 1.2 + LABEL_PADDING * 2,
             },
-            { names: false, max: 0, level: true, far: true },
+            { names: false, max: 0, level: true, far: true, avoid },
           );
           ctx.restore();
           points.forEach((pt, i) => {
@@ -280,6 +294,7 @@ export function ScatterChart({
           })),
           chartArea,
           LABEL_OFFSET,
+          { avoid },
         );
         const xy = points.map((pt) => ({
           x: scales.x.getPixelForValue(pt.x),
@@ -306,7 +321,7 @@ export function ScatterChart({
             newWidth: newWidth + LABEL_PADDING * 2,
             height: LABEL_FONT_SIZE * 1.2 + LABEL_PADDING * 2,
           },
-          NEW_CALLOUT_OPTIONS,
+          { ...NEW_CALLOUT_OPTIONS, avoid },
         );
         ctx.restore();
         points.forEach((pt, i) => {
@@ -346,9 +361,16 @@ export function ScatterChart({
         chart.data.datasets.forEach((ds, di) => {
           if (ds.label === "Pareto frontier" || !chart.isDatasetVisible(di))
             return;
+          // A dot's disc is the dot's own size, so the line runs right up to
+          // it (and not through a see-through dot) instead of stopping short.
+          const r =
+            (ds as { pointStyle?: unknown }).pointStyle instanceof Image
+              ? logoSize / 2 + 1
+              : SCATTER_POINT_STYLES.pointRadius +
+                SCATTER_POINT_STYLES.borderWidth / 2;
           chart.getDatasetMeta(di).data.forEach((pt) => {
             ctx.beginPath();
-            ctx.arc(pt.x, pt.y, logoSize / 2 + 1, 0, Math.PI * 2);
+            ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
             ctx.fill();
           });
         });

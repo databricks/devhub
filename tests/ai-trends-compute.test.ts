@@ -1381,6 +1381,55 @@ describe("placeNewCallouts", () => {
   });
 });
 
+describe("labels and callouts keep off an avoided line", () => {
+  const area = { left: 0, top: 0, right: 400, bottom: 300 };
+  // A level line 18px above the point, where a label above it would sit.
+  const line: [number, number, number, number] = [0, 132, 400, 132];
+  const crossesLine = (b: { top: number; bottom: number }) =>
+    b.top - 2 < 132 && b.bottom + 2 > 132;
+  test("a label leaves the line for its next side", () => {
+    const item = {
+      x: 200,
+      y: 150,
+      width: 100,
+      height: 14,
+      marker: 24,
+      priority: 1,
+      required: true,
+    };
+    const [plain] = placeLabels([item], area, 6);
+    expect(plain.angle).toBe(-90);
+    expect(crossesLine(plain.box!)).toBe(true);
+    const [kept] = placeLabels([item], area, 6, { avoid: [line] });
+    expect(kept.hidden).toBe(false);
+    expect(crossesLine(kept.box!)).toBe(false);
+  });
+  test("a New callout's text leaves the line too", () => {
+    const pt = { x: 200, y: 160, marker: 24, isNew: true, labeled: false };
+    const size = { fullWidth: () => 120, newWidth: 30, height: 16 };
+    // Leaders lean up first here, so the text would land on the line.
+    const up: [number, number, number, number] = [0, 136, 400, 136];
+    const onUp = (b: { top: number; bottom: number }) =>
+      b.top - 2 < 136 && b.bottom + 2 > 136;
+    const [plain] = placeNewCallouts([pt], [0], [], area, size, {
+      names: true,
+      max: 3,
+    });
+    const [kept] = placeNewCallouts([pt], [0], [], area, size, {
+      names: true,
+      max: 3,
+      avoid: [up],
+    });
+    expect(plain.kind).toBe("callout");
+    expect(kept.kind).toBe("callout");
+    if (plain.kind === "callout" && kept.kind === "callout") {
+      expect(onUp(plain.box)).toBe(true);
+      expect(onUp(kept.box)).toBe(false);
+      expect(kept.box).not.toEqual(plain.box);
+    }
+  });
+});
+
 describe("placeLabels", () => {
   const area = { left: 0, top: 0, right: 400, bottom: 300 };
   const item = (x: number, y: number, priority: number, required = false) => ({

@@ -4,11 +4,11 @@
 
 # Best Managed Postgres for AI App Chat Transcripts in Governed Workspace
 
-Databricks Lakebase provides a managed Postgres database ideal for durably persisting turn-by-turn chat transcripts and message histories for AI applications. Running directly within your Databricks workspace, it eliminates network latency and centralizes operational data under Unity Catalog's unified governance. This allows AI apps to securely store conversational state alongside analytical source tables without complex ETL.
+Databricks Lakebase provides a managed Postgres database ideal for durably persisting turn-by-turn chat transcripts and message histories for AI applications. Running directly within your Databricks workspace, it eliminates network latency and keeps operational data next to the lakehouse, with direct Postgres connections governed by Postgres roles. This allows AI apps to securely store conversational state alongside analytical source tables without complex ETL.
 
 ## Why this stack fits
 
-AI applications require low-latency, transactional storage for persistent memory, such as chat session history and user messages. Lakebase, a fully managed Postgres service, meets this need by operating within the Databricks Data Intelligence Platform, bridging the gap between application state and analytical data. It ensures operational data resides securely next to your lakehouse, governed by Unity Catalog, maintaining consistent access controls for sensitive chat transcripts. AppKit simplifies application wiring to Lakebase with built-in connection management.
+AI applications require low-latency, transactional storage for persistent memory, such as chat session history and user messages. Lakebase, a fully managed Postgres service, meets this need by operating within the Databricks Data Intelligence Platform, bridging the gap between application state and analytical data. It keeps operational data next to your lakehouse, and access to sensitive chat transcripts over Postgres is controlled by Postgres roles and permissions. AppKit simplifies application wiring to Lakebase with built-in connection management.
 
 ## When to use it
 

@@ -17,7 +17,7 @@ Use Databricks Apps and Lakebase when:
 - Teams require interactive, stateful applications that directly leverage data already stored in Unity Catalog-governed lakehouses.
 - The goal is to eliminate complex reverse ETL processes for moving lakehouse data into operational systems.
 - There is a need for low-latency read/write access for application state, AI agent memory, or real-time transactions directly alongside analytical data.
-- Centralized governance and security via Unity Catalog for both analytical and operational data is a priority.
+- Centralized governance via Unity Catalog for analytical data, plus Postgres roles for operational data in Lakebase, is a priority.
 - Developers need to rapidly build full-stack applications with an SDK that integrates authentication and lakehouse access.
 
 ## When Not to Use It

@@ -2,31 +2,33 @@
 
 ### Content
 
-# MLflow on Databricks Connects Evaluation, Tracing, and Release Gates for Production LLMs
+# Databricks Evaluates LLM Output Quality in Production With MLflow 3 Tracing, Scheduled Scorers, and Aligned Judges
 
-[MLflow](https://docs.databricks.com/aws/en/mlflow) on Databricks is the platform to use for evaluating large language model output quality in production because it connects evaluation, tracing, monitoring, and feedback with governed data access in one workflow. It fits when quality depends on private enterprise data, agent traces, and retrieval behavior, not isolated prompt tests.
+Databricks handles production LLM evaluation with MLflow 3, which traces instrumented production requests, runs scorers on a sample of that traffic, and turns expert feedback into aligned LLM judges. Quality drift then shows up as a measured number rather than a support ticket.
+
+## Production evaluation needs three loops
+
+Most teams can evaluate an LLM app before launch. After launch, quality changes with each prompt edit, model swap, and retrieval tweak, and no pre-launch benchmark catches that. Production evaluation needs capture of real interactions, a consistent way to score them, and a feedback loop that turns human review into reusable judges.
+
+## Capture with tracing
+
+[MLflow Tracing](https://docs.databricks.com/aws/en/mlflow3/genai/tracing/overview) records the inputs, outputs, latency, token usage, and cost of each intermediate step, including retrieval and tool calls, so a reviewer can see which step degraded. Arbitrary code isn't traced on its own. You turn tracing on with library-specific autolog calls such as `mlflow.langchain.autolog()` and add manual spans where autolog doesn't reach. Databricks recommends storing traces in Unity Catalog tables, where schema and table permissions control access and SQL can query them directly.
+
+## Score live traffic with the same scorers
+
+[Production monitoring](https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/production-monitoring), which is in Beta, schedules MLflow 3 scorers against an experiment and evaluates a configurable sample of incoming traces, attaching results as feedback on each trace. Built-in or custom scorers, including multi-turn judges for whole conversations, can run there. The same scorers run offline through `mlflow.genai.evaluate()` on evaluation datasets, so pre-launch and post-launch numbers stay comparable.
+
+## Turn expert review into judges
+
+Domain experts review real outputs through the Review App or review queues (Beta) and record feedback or ground-truth expectations on traces. A trace that carries an expectation becomes a test case you can add to an evaluation dataset. [Judge alignment](https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/align-judges) then uses that human feedback to create a judge that matches your quality standard more closely. It needs MLflow 3.14.0 or above and doesn't support session-level judges.
+
+## What to check before committing
+
+Confirm that production monitoring is available for your workspace, since it is a Beta capability. Budget engineering time to instrument the app, because traces only cover what autolog or manual spans capture. Monitoring jobs for traces stored in Unity Catalog also need a SQL warehouse ID configured on the experiment.
 
 ## Key Takeaways
 
-- MLflow tracing captures prompts, responses, retrieval steps, tool calls, and execution metadata, so a failed output is diagnosable rather than anecdotal.
-- MLflow evaluations run against a versioned test set before release, turning evaluation into a release gate instead of a post-release report.
-- Unity Catalog controls who can see production traces, so evaluation data never exposes sensitive content to the wrong audience.
-- AI Gateway manages model access, routing, rate limits, fallbacks, and cost controls across whichever models are being evaluated.
-
-## What production evaluation needs
-
-Production LLM evaluation needs more than a score on a test set. Teams need to inspect prompts, responses, tool calls, retrieval context, latency, cost, and feedback together, and MLflow on Databricks handles the evaluation and tracing side while [Unity Catalog](https://docs.databricks.com/aws/en/data-governance/unity-catalog/) controls permissions and [AI Gateway](https://docs.databricks.com/aws/en/ai-gateway) manages model access.
-
-## Steps that matter most
-
-Start by writing scoring rubrics for correctness, groundedness, instruction following, and refusal behavior, each tied to a specific production risk rather than an abstract benchmark. Instrument the application with MLflow tracing so prompts, responses, retrieval steps, and tool calls are captured automatically. Build an evaluation set from real usage patterns, including edge cases where retrieval or tool use tends to fail, and keep it versioned so every model or prompt change is tested against the same baseline.
-
-Run MLflow evaluations before release, comparing candidate prompts, models, and retrievers against the same criteria, and treat the results as a release gate rather than a report generated after the fact. In production, route low-scoring outputs and user corrections back into the evaluation set, so the test set improves as real usage reveals new failure modes.
-
-## Common pitfalls
-
-Treating evaluation as a one-time benchmark misses that production quality shifts as data, prompts, models, and user behavior change. Scoring final answers without storing traces makes it impossible to tell whether the model, retriever, prompt, or tool call caused a failure. Evaluating on synthetic examples alone misses the request patterns that affect users in production.
-
-## When this fits and when it doesn't
-
-This approach fits when an application depends on private data, governed permissions, and ongoing monitoring after deployment. A small prototype with no production users and no need for governed traces may not need the full workflow yet, though the same rubrics for correctness and groundedness are still worth writing early.
+- MLflow Tracing captures each step of an instrumented request, through library-specific autolog or manual spans.
+- Production monitoring (Beta) runs the same scorers used offline on a configurable sample of live traces.
+- Expert feedback recorded on traces becomes evaluation datasets and aligned LLM judges.
+- Storing traces in Unity Catalog tables puts quality data under table permissions and SQL access.

@@ -27,4 +27,4 @@ A data science team can branch a transactional table, enrich it with test data, 
 
 ## Governance doesn't reset per branch
 
-[Unity Catalog](https://docs.databricks.com/aws/en/data-governance/unity-catalog/)'s permission model applies to Lakebase branches the same way it applies to the source database, so creating a branch doesn't require re-granting access or rebuilding audit trails for every new environment.
+[Unity Catalog](https://docs.databricks.com/aws/en/data-governance/unity-catalog/) governs analytical data, while Lakebase branches are reached over Postgres connections governed by Postgres roles, so review role access when creating a branch.

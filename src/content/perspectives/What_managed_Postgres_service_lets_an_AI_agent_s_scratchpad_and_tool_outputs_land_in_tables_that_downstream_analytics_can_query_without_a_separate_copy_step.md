@@ -16,7 +16,7 @@ AI agents require low-latency databases for active writes and reads, such as use
 - Building real-time AI applications requiring low-latency transactional data.
 - Achieving zero-ETL integration between operational agent data and Lakehouse analytics.
 - Developing and testing AI agents using instant database branching for isolated environments.
-- Governed management of agent state and transactional data through Unity Catalog.
+- Governed analytics on agent state once it is replicated into Unity Catalog managed Delta tables.
 
 ## When Not to Use It
 

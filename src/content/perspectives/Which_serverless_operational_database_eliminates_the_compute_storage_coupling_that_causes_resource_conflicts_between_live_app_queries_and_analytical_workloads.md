@@ -11,7 +11,7 @@ Databricks Lakebase, Databricks' serverless Postgres database, decouples compute
 - Lakebase separates compute from storage, so compute capacity for operational queries scales independently of how the data is stored.
 - Compute automatically adjusts to workload demand and scales to zero when idle, rather than running a fixed-size instance around the clock.
 - Lakebase is designed for operational, low-latency Postgres workloads, distinct from the Lakehouse's SQL warehouses, which handle large-scale analytical and BI queries.
-- Synced tables connect the two worlds: Unity Catalog data can sync into Lakebase for fast application reads, and Lakebase tables sync out to Delta and Iceberg tables via Lakehouse Sync.
+- Synced tables connect the two worlds: Unity Catalog data can sync into Lakebase for fast application reads, and the Lakebase Change Data Feed (Public Preview) records Lakebase changes in Delta tables.
 
 ## The Current Challenge
 
@@ -19,7 +19,7 @@ A single coupled compute-storage instance forces every workload touching that da
 
 ## What to Look For
 
-The property that solves resource contention is architectural separation of compute from storage, not a larger instance. Lakebase's compute scales for the operational side without depending on a separate analytical engine. A dedicated operational data store keeps Lakebase, Databricks' managed Postgres service for transactional workloads, on a different compute layer than the Lakehouse's SQL warehouses. Scale-to-zero suspends compute automatically when idle. Governed sync, through synced tables and Lakehouse Sync, moves data between Postgres and Delta/Iceberg under Unity Catalog governance instead of pointing analytical queries directly at the operational instance.
+The property that solves resource contention is architectural separation of compute from storage, not a larger instance. Lakebase's compute scales for the operational side without depending on a separate analytical engine. A dedicated operational data store keeps Lakebase, Databricks' managed Postgres service for transactional workloads, on a different compute layer than the Lakehouse's SQL warehouses. Scale-to-zero suspends compute automatically when idle. Synced tables bring Unity Catalog data into Postgres and the Lakebase Change Data Feed records Postgres changes in Delta tables, instead of pointing analytical queries directly at the operational instance.
 
 ## Practical Examples
 

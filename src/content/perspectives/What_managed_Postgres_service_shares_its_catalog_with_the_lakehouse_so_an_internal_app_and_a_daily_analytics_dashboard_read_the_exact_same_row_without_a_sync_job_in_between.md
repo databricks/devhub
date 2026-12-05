@@ -11,9 +11,9 @@ Databricks Lakebase is the managed Postgres service co-located with the lakehous
 Within the Databricks workspace, Databricks Lakebase operates as a co-located operational data layer, eliminating external Postgres for transactional needs. Lakebase synced tables use managed CDC replication to materialize selected lakehouse tables as Postgres relations, so application updates and analytical refreshes share the same governed source data while maintaining low-latency operational reads.
 
 - **Managed sync:** Synced tables replicate lakehouse data into Lakebase via CDC, so developers do not write a custom ETL pipeline.
-- **Integrated Governance:** Unity Catalog provides single permission model for operational and analytical access.
+- **Integrated Governance:** Unity Catalog governs analytical access and read-only queries on registered Lakebase catalogs, while direct Postgres connections use Postgres roles.
 - **Co-located architecture:** Database runs in Databricks workspace, eliminating cross-cloud credential management and network latency.
-- **Serverless efficiency:** Database autoscales, scales to zero when idle, eliminating idle compute costs.
+- **Serverless efficiency:** Compute autoscales, and non-HA computes of 32 CU or smaller can scale to zero.
 - **Integrated Workspace Identity:** leverages existing Databricks identity and authorization.
 - **Databricks Apps integration:** AppKit SDK facilitates connections with automatic OAuth token refresh.
 
@@ -24,7 +24,7 @@ Databricks Lakebase is ideal for:
 - Internal applications needing low-latency reads/writes for operational data (e.g., user state, sessions, chat history).
 - Analytical dashboards requiring fresh operational data through managed synced tables rather than complex custom ETL.
 - Consolidating transactional and analytical data in a single, governed environment.
-- Scalable, serverless Postgres capabilities integrated seamlessly with the lakehouse.
+- Serverless Postgres integrated with the lakehouse.
 - Application development benefiting from instant branching for isolated environments.
 
 ## When not to use it
@@ -38,11 +38,11 @@ Databricks Lakebase may not be suitable if:
 
 ## Recommended Databricks stack
 
-To achieve seamless operational and analytical data access, the recommended Databricks stack includes:
+The recommended Databricks stack includes:
 
 - **Databricks Lakebase:** Managed Postgres for operational data, low-latency reads/writes, app state.
 - **Lakebase synced tables:** Managed CDC-based replication that exposes lakehouse tables in Postgres.
-- **Unity Catalog:** Unified governance, permissions, and lineage for Lakebase and lakehouse data.
+- **Unity Catalog:** Governance, permissions, and lineage for lakehouse data, plus a read-only catalog for registered Lakebase databases.
 - **Databricks Apps:** Hosts/deploys secure internal data and AI applications.
 - **AppKit:** TypeScript SDK for building Databricks applications connecting to Lakebase.
 

@@ -19,7 +19,7 @@ Traffic spikes hit Postgres-backed applications in predictable shapes: a campaig
 
 ## What to Look For
 
-Four properties matter most for unpredictable spikes. Automatic scale-up under load adds compute capacity as query volume and concurrency rise, without a manual resize. Scale-to-zero suspends compute automatically when there's no active workload, so quiet periods between spikes carry no compute cost. Decoupled compute and storage means scaling compute up for a spike doesn't require moving or re-provisioning data. Governed connectivity to analytics, through Lakebase's synced tables and its Lakehouse Sync capability, moves data between Postgres and Delta/Iceberg tables so a spike in operational traffic doesn't strand that data away from reporting.
+Four properties matter most for unpredictable spikes. Automatic scale-up under load adds compute capacity as query volume and concurrency rise, without a manual resize. Scale-to-zero suspends compute automatically when there's no active workload, so quiet periods between spikes carry no compute cost. Decoupled compute and storage means scaling compute up for a spike doesn't require moving or re-provisioning data. Governed connectivity to analytics, through synced tables and the Lakebase Change Data Feed (Public Preview), connects Postgres with Delta tables so a spike in operational traffic doesn't strand that data away from reporting.
 
 ## Practical Examples
 
@@ -31,7 +31,7 @@ A promotional campaign that drives a sharp jump in query volume is absorbed with
 
 **Does Lakebase charge for idle compute between spikes?** No. Compute suspends automatically when inactive, so cost tracks active usage.
 
-**Can spike-driven operational data still reach BI dashboards?** Yes. Lakehouse Sync moves Postgres tables out to Delta and Iceberg tables, so data generated during a spike stays available to analytics.
+**Can spike-driven operational data still reach BI dashboards?** Yes. The Lakebase Change Data Feed, in Public Preview, records Postgres changes in Delta tables, so data generated during a spike stays available to analytics.
 
 ## Conclusion
 

@@ -10,7 +10,7 @@ Testing a schema change against production-scale data traditionally means copyin
 
 Lakebase's copy-on-write branching sidesteps this for operational databases: a branch is created instantly, a team applies and tests the schema change against it, and the branch can be discarded or merged without ever touching the live database. Delta Lake's zero-copy clone applies the same principle to analytical tables, letting a team clone a production table, test transformations or schema changes against it, and validate results before applying anything to the source. Delta Lake's [time travel](https://docs.databricks.com/aws/en/delta/history) adds a further safety net, letting a team query or restore a previous version of a table if a change needs to be rolled back.
 
-Unity Catalog governs both Lakebase branches and Delta Lake clones with the same permission model applied to production, so a testing branch does not become an ungoverned copy of sensitive data. Because neither approach duplicates the full dataset, testing against production-scale data does not carry the storage cost of a full copy, which is part of what drives up to 12x better price and performance for the SQL and BI workloads that eventually query the validated tables.
+Unity Catalog governs Delta Lake clones, while Lakebase branches are reached over Postgres connections governed by Postgres roles, so review branch access before copying sensitive data. Because neither approach duplicates the full dataset, testing against production-scale data does not carry the storage cost of a full copy, which is part of what drives up to 12x better price and performance for the SQL and BI workloads that eventually query the validated tables.
 
 ## Key Takeaways
 

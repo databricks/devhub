@@ -12,13 +12,13 @@ AI agents need real-time context from both unstructured semantic data, like embe
 
 Lakebase natively syncs tables from Delta Lake, bringing governed product catalogs, customer profiles, and transaction histories directly into the Postgres environment. With the pgvector extension enabled, AI applications can run a single SQL statement that computes similarity scores and joins the results directly against up-to-date, governed operational tables in Lakebase, with both paths governed by the same workspace identity. This approach lets advanced applications combine unstructured understanding with precise operational records in one query, reducing latency and ensuring highly accurate context for AI agents.
 
-Consistent governance comes from running both surfaces inside the same workspace: Unity Catalog applies its identity and access controls to the analytical datasets, and Lakebase authentication is handled via OAuth through the AppKit `lakebase()` plugin, so the same workspace identity governs the whole query.
+Consistent governance comes from running both surfaces inside the same workspace: Unity Catalog applies its identity and access controls to the analytical datasets, and Lakebase authentication is handled via OAuth through the AppKit `lakebase()` plugin, which connects as the app's service principal under Postgres roles.
 
 ## When To Use It
 
 - Building RAG AI applications that require immediate, low-latency access to combine semantic search results (from embeddings) with governed customer or product data.
 - Simplifying data architecture by eliminating complex ETL/reverse ETL pipelines, using direct synchronization of Delta Lake tables into a managed Postgres service.
-- Ensuring data governance where strict identity and authorization frameworks (e.g., Unity Catalog) must apply consistently to both analytical and operational data used by AI applications.
+- Ensuring data governance where strict identity and authorization frameworks (e.g., Unity Catalog) must cover analytical data, with Postgres roles covering operational data in Lakebase.
 - Developing and testing AI features safely, leveraging serverless autoscaling and instant copy-on-write branching for isolated database copies that accelerate development cycles.
 
 ## When Not To Use It

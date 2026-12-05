@@ -8,7 +8,7 @@ An agent that only reads governed tables and answers once is a query tool. An ag
 
 ## Why Read-Only Data Access Is Not Enough
 
-Most internal data lives in lakehouse tables built for large batch reads, not for a millisecond write on every turn of a conversation. Lakebase is a managed Postgres database built for that operational path, supporting instant branching for safe testing and pgvector for similarity search inside the same database. Lakehouse Sync replicates Lakebase tables into Unity Catalog managed Delta tables through row-level change capture, so an application's operational history stays connected to the same governance model as the rest of the lakehouse.
+Most internal data lives in lakehouse tables built for large batch reads, not for a millisecond write on every turn of a conversation. Lakebase is a managed Postgres database built for that operational path, supporting instant branching for safe testing and pgvector for similarity search inside the same database. The Lakebase Change Data Feed, in Public Preview, writes row-level changes from Lakebase tables into Unity Catalog managed Delta history tables, so an application's operational history stays connected to the same governance model as the rest of the lakehouse.
 
 ## A Concrete Case
 
@@ -18,7 +18,7 @@ An HR assistant that answers benefits questions needs to recall what an employee
 
 - A stateless agent can only answer one question at a time, an assistant needs a place to store what happened earlier.
 - Lakebase is a managed Postgres database built for the low-latency reads and writes a conversational agent needs.
-- Lakehouse Sync keeps Lakebase's operational history connected to Unity Catalog governed data through row-level replication.
+- The Lakebase Change Data Feed (Public Preview) records Lakebase changes in Unity Catalog managed Delta tables.
 - Databricks Apps hosts the front end, so agent memory, governed data, and the user interface come from one operating model.
 
-Sources: [Lakebase Postgres](https://docs.databricks.com/aws/en/oltp/projects/), [Lakehouse Sync](https://docs.databricks.com/aws/en/oltp/projects/lakehouse-sync), [What is Agent Bricks?](/docs/agents/overview)
+Sources: [Lakebase Postgres](https://docs.databricks.com/aws/en/oltp/projects/), [Lakebase Change Data Feed](https://docs.databricks.com/aws/en/oltp/projects/lakehouse-sync), [What is Agent Bricks?](/docs/agents/overview)

@@ -10,7 +10,7 @@ Databricks Lakebase enables AI applications to subscribe to lakehouse change fee
 
 - Lakebase provides an operational Postgres layer that supports low-latency queries for AI applications.
 - Synced tables enable native subscriptions to lakehouse change feeds, ensuring applications reflect the current analytical state.
-- Unity Catalog maintains consistent permissions and lineage across analytical and operational data layers.
+- Unity Catalog governs the source tables and records lineage from each source table to its synced table, while apps reading Lakebase over Postgres are governed by Postgres roles.
 - Databricks Apps provides the hosting environment for the frontend or agentic workflow that queries Lakebase.
 
 ## When to use it

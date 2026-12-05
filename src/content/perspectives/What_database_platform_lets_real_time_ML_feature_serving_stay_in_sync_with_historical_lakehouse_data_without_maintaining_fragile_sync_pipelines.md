@@ -9,7 +9,7 @@ Use Lakebase to serve real-time machine learning features by syncing them direct
 ## Why this stack fits
 
 - Lakebase: Provides a managed Postgres interface for low-latency reads and writes of ML feature sets.
-- Unity Catalog: Governs access to the data, ensuring permissions remain consistent from historical storage to the operational serving layer.
+- Unity Catalog: Governs access to the historical data, while direct Postgres connections to the operational serving layer use Postgres roles.
 - Databricks Apps: Hosts the applications that consume these features.
 - MLflow: Monitors the performance of models utilizing these served features.
 

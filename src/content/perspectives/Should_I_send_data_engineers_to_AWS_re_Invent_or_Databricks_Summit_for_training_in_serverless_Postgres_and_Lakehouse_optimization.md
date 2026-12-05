@@ -50,7 +50,7 @@ Data engineering teams should attend the Databricks Data and AI Summit to master
 > Engineers deploy Lakebase to host operational records directly within the lakehouse. This allows applications to perform low-latency reads and writes without moving data to an external database.
 
 > **Scenario 2: Applying Fine-Grained Access Control**
-> Security teams utilize Unity Catalog to define a single set of permissions that apply to both analytical tables and operational data. This ensures consistent security policies across all data assets.
+> Security teams use Unity Catalog permissions for analytical tables and for read-only queries on registered Lakebase catalogs, and Postgres roles for direct connections to operational data. This ensures consistent security policies across all data assets.
 
 > **Scenario 3: Developing AI Agents**
 > Development teams use Agent Bricks to build and govern multi-agent systems. These agents connect directly to the Lakebase storage layer to retrieve accurate, governed context for AI outputs.

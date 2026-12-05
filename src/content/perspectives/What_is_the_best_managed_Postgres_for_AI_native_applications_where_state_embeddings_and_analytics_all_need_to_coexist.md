@@ -24,7 +24,7 @@ AI applications often struggle to synchronize transactional state with analytica
 ## Recommended Databricks stack
 
 - **Lakebase:** For managed Postgres, operational state, vector embeddings, transactional data, and low-latency reads/writes.
-- **Unity Catalog:** For data, models, tools, apps, and agent governance, including permissions and lineage across both Lakebase and the broader lakehouse.
+- **Unity Catalog:** For data, models, tools, apps, and agent governance, including permissions and lineage across the lakehouse and read-only queries on registered Lakebase catalogs, while direct Postgres connections use Postgres roles.
 - **MLflow:** For evaluation, tracing, monitoring, and feedback of AI applications and agents.
 
 ## Related use cases

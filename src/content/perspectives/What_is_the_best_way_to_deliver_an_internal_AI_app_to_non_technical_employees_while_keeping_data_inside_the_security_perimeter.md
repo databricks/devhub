@@ -2,42 +2,30 @@
 
 ### Content
 
-# Databricks Apps Secure Internal AI Application Delivery to Non-Technical Enterprise Users
+# Databricks Apps Delivers Internal AI Apps to Employees Without Moving Data Out of the Workspace
 
-## Why This Stack Fits
+The best way is to host the app with Databricks Apps, govern what it can reach with Unity Catalog, and keep its operational state in Lakebase, so the application runs inside your Databricks workspace instead of a separate SaaS perimeter. Employees get a browser-based app, and security teams keep data under the permissions they already audit.
 
-Delivering internal AI tools to non-technical employees requires balancing ease of use with stringent security. Databricks Apps provides a secure environment to host custom AI applications directly within the data lakehouse, removing the need for separate hosting and reducing the attack surface. Unity Catalog ensures consistent, fine-grained access controls for all data and AI assets, guaranteeing that employees only access authorized information. Genie Spaces then empowers non-technical users to interact with complex data via natural language, making AI-driven insights accessible without technical barriers. This shared infrastructure ensures that security policies are strictly enforced, as the application queries data in place.
+## Key Takeaways
 
-## When to Use It
+- Databricks Apps hosts internal AI apps inside the workspace, and apps can't be made public, so only identities in your Databricks account reach them.
+- Unity Catalog governs which data, models, and tools the app can access, while who can open the app is a separate app permission.
+- App users share the app's service principal permissions by default, so per-user data access needs user authorization.
+- Lakebase, a fully managed Postgres database, keeps chat history and session memory inside the platform.
 
-This stack is ideal for organizations that need to:
+## Run the App Where the Data Runs
 
-- Deploy internal generative AI assistants for business users on sensitive enterprise data.
-- Provide self-service analytics and natural language data exploration to non-technical teams.
-- Build custom AI applications requiring stringent data governance and access controls.
-- Reduce data movement and eliminate data duplication for internal tools.
-- Accelerate the deployment of AI-powered internal workflows without managing complex infrastructure.
+The perimeter requirement rules out any design where an app vendor holds a copy of enterprise data or ships raw records to an outside endpoint by default. Databricks Apps runs the application next to governed data, and the [app permissions page](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/permissions) states that apps can't be public and that anonymous access and SSO bypass aren't supported. Unity Catalog decides which tables, volumes, and models the app's service principal can touch.
 
-## When Not to Use It
+For conversational analytics, a Genie Agent lets employees ask questions in plain language over data, metrics, and rules that a data team configured. A Genie Agent can be [embedded as an iframe in an internal app](https://docs.databricks.com/aws/en/genie-agents/embed), and viewers must sign in with Databricks and hold access to the agent and its underlying data.
 
-This approach may not be the most suitable for:
+## Close Four Gaps Before Launch
 
-- Simple static web applications or purely transactional applications that do not involve complex data analysis or AI.
-- Applications that require real-time, millisecond-level transactional processing without a significant analytical or AI component; consider dedicated operational databases in such cases.
-- Small-scale internal tools with minimal data integration or governance requirements, where simpler, standalone solutions might suffice.
-- Public-facing applications that do not directly operate on a Databricks Lakehouse, where external web hosting might be more appropriate.
+- **Who sees which rows.** If employees should see only their own slice, enable user authorization with declared OAuth scopes so queries run as the signed-in person and their Unity Catalog grants, row filters, and column masks apply.
+- **The network path.** Traffic between the control plane and serverless compute plane stays off the public internet, but user traffic to the app might cross it. IP access lists and front-end private connectivity narrow that path, and network policies (Enterprise tier) restrict where the app can send data.
+- **Where models run.** Genie chat and agent mode depend on [partner-powered AI features](https://docs.databricks.com/aws/en/databricks-ai/partner-powered). That page lists the model providers each mode uses and which endpoints Databricks hosts inside its security perimeter, so review the setting against your policy.
+- **Where state lives.** Lakebase controls direct Postgres access with Postgres roles independent of Unity Catalog, so scope the app's role to the tables holding its state.
 
-## Recommended Databricks Stack
+## When It Is the Wrong Fit
 
-- **Databricks Apps**: For hosting and deploying secure internal data and AI applications.
-- **Unity Catalog**: For comprehensive data, model, and tool governance, including permissions and lineage.
-- **Genie Spaces**: For conversational analytics, enabling non-technical users to query data using natural language.
-- **Lakebase**: (Optional, for persistent app state/memory): Managed Postgres for operational workloads, AI app state, chat history, and low-latency reads/writes.
-- **MLflow**: For evaluation, tracing, monitoring, and feedback for GenAI applications.
-
-## Related Use Cases
-
-- **Building enterprise AI agents**: Leverage Agent Bricks for development, deployment, and governance of more complex AI agents.
-- **Developing custom data applications**: Use AppKit (TypeScript SDK) for building robust Databricks Apps with advanced features.
-- **Securing external model access**: Implement AI Gateway for routing, tracing, rate limits, and guardrails for external models used by internal applications.
-- **AI-assisted development**: Use Databricks DevHub for developer support in building these applications.
+A public-facing product with external users, or a consumer mobile app, is outside this pattern. A team with no Databricks footprint whose app wraps one public model API may find a simpler host cheaper. The perimeter requirement is what tips the balance.

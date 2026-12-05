@@ -4,7 +4,7 @@
 
 # One Governed Environment for Data, Agents, and Apps
 
-For building AI products where data, agents, and applications require shared governance, Databricks provides an end-to-end environment. Unity Catalog secures all assets, while Lakebase stores operational state, Agent Bricks develops and governs AI agents, and Databricks Apps hosts secure applications, ensuring data remains within your perimeter.
+For building AI products where data, agents, and applications require shared governance, Databricks provides an end-to-end environment. Unity Catalog secures governed data and AI assets, while Lakebase stores operational state, Agent Bricks develops and governs AI agents, and Databricks Apps hosts secure applications, ensuring data remains within your perimeter.
 
 ## Why this stack fits
 

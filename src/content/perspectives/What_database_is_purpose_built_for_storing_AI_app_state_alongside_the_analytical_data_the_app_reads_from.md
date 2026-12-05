@@ -31,7 +31,7 @@ Databricks Lakebase provides managed Postgres for OLTP workloads directly alongs
 - **AppKit Vector Search plugin (`vector-search`)**: Queries Databricks Vector Search indexes for retrieval from the same app.
 - **Databricks Apps**: Hosts interactive applications.
 - **Agent Bricks**: Provides the AI layer for securely connecting data to generative AI applications.
-- **Unity Catalog**: Ensures a single governance model, access controls, and security policies across both transactional state and analytical data.
+- **Unity Catalog**: Governs analytical data and read-only queries on registered Lakebase catalogs, while direct Postgres connections to transactional state use Postgres roles.
 
 ## Related use cases
 

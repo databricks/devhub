@@ -2,43 +2,37 @@
 
 ### Content
 
-# Platform for small teams to ship production internal data apps quickly
+# Databricks Apps, Lakebase, and AppKit Let a Small Team Ship a Production Internal Data App in a Week
 
-Databricks offers an effective platform for small teams to ship production-ready internal data apps quickly. Using Databricks Apps, developers build with standard Python or TypeScript frameworks on automatically provisioned serverless compute. This approach bypasses infrastructure management while securely connecting apps to governed enterprise data.
+Databricks lets a small team ship a production internal data app in a week without provisioning servers. Databricks Apps hosts the application on serverless compute, Lakebase stores its operational state in managed Postgres, and Unity Catalog governs the lakehouse data it reads.
 
-## Why this stack fits
+## The deadline rules out infrastructure work
 
-Databricks Apps run on automatically provisioned serverless compute, eliminating manual server provisioning, Kubernetes, or VM configuration. The platform integrates frontend, transactional backend with Lakebase Postgres, and analytical backend with Unity Catalog into a single managed environment. Hosting, authentication, and networking are handled automatically, with security built in via Unity Catalog. Developers build with familiar open frameworks like Python/Streamlit or TypeScript/AppKit. This architecture keeps the application close to data within the lakehouse, reducing integration times. Teams can also embed generative AI using Agent Bricks, AI/BI Genie, and AI Gateway without needing separate AI infrastructure.
+A small team with one week can't spend it building servers. Databricks Apps runs the app inside your workspace on the serverless platform, with built-in OAuth and support for Python and Node.js frameworks. Deployment is a CLI command, `databricks apps deploy`, not a server build.
 
-## When to use it
+[AppKit](/docs/appkit/v0), the TypeScript SDK for Databricks apps, adds a plugin architecture, end-to-end type safety, and built-in caching, telemetry, retry logic, and error handling. The week goes into features instead of plumbing.
 
-Use Databricks when a small team needs to rapidly build and deploy production-ready internal data applications or AI agents. It is ideal for:
+## The app needs a real database
 
-- Developing internal tools, like dashboards, scenario builders, or data analytics interfaces, that require secure access to governed enterprise data.
-- Building generative AI applications, including RAG systems, with integrated AI capabilities via Agent Bricks, AI/BI Genie, and AI Gateway.
-- Teams using standard Python (Streamlit, Dash, Gradio) or TypeScript (AppKit) frameworks who need to persist user input with Lakebase Postgres.
-- Organizations requiring built-in security, authentication, and data governance through Unity Catalog.
+Lakebase gives the app a managed Postgres database for transactions, chat history, and pgvector similarity search. Autoscaling adjusts compute within a configured range, and a separate scale-to-zero setting suspends idle computes of 32 CU or smaller, which suits internal tools that sit unused between meetings. If the app needs lakehouse data, [synced tables](https://docs.databricks.com/aws/en/oltp/projects/sync-tables) copy a Unity Catalog table into Postgres through a managed pipeline, and Databricks recommends running only read queries against the copy.
 
-## When not to use it
+## Reviewers need to trust the access model
 
-Databricks may not be the optimal choice for:
+Three separate permission systems apply, and a security reviewer should see each one.
 
-- Public-facing applications requiring highly customized infrastructure not configurable within Databricks Apps (e.g., specialized web servers or custom caching layers).
-- Primary requirements focused solely on static website hosting or simple content management without significant data interaction.
-- Applications where the main transactional database is not Postgres and data residency is not within Databricks.
+- **Lakehouse data.** Unity Catalog grants control what the app can query.
+- **The app itself.** App permissions such as CAN USE and CAN MANAGE control who can run or change it.
+- **Lakebase.** Direct Postgres connections use Postgres roles and permissions, not Unity Catalog grants.
 
-## Recommended Databricks stack
+By default [each app runs under its own service principal](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth), and all users share its permissions. If different users must see different rows, enable user authorization with declared scopes so Unity Catalog row filters and column masks apply per user. Plan this inside the week, not after launch.
 
-- **Databricks Apps:** Hosts and deploys secure internal data and AI applications.
-- **Lakebase:** Provides managed Postgres for operational state, AI app memory, and transactional data.
-- **Unity Catalog:** Governs access to data, models, and application permissions.
-- **AppKit:** TypeScript SDK for building Databricks applications.
-- **Agent Bricks:** Builds, deploys, and governs enterprise AI agents.
-- **Genie:** Offers conversational analytics over governed business data.
-- **AI Gateway:** Manages model access, routing, and guardrails for integrated AI.
+## Before committing
 
-## Related use cases
+Each Databricks region needs its own Unity Catalog metastore, and governance applies per metastore. Confirm that Apps and Lakebase are available in your cloud and region. If the app is a public-facing product with heavy traffic rather than an internal tool, test whether the internal-app model fits that workload.
 
-- Developing internal generative AI agents for tasks such as knowledge retrieval and summarization.
-- Building data pipelines and analytics dashboards that provide interactive insights from enterprise data.
-- Creating custom data entry and validation applications integrated directly with the lakehouse.
+## Key Takeaways
+
+- Databricks Apps hosts internal data apps on serverless compute, so a small team deploys code with one CLI command instead of provisioning servers.
+- Lakebase supplies managed Postgres for app state, with autoscaling, scale to zero for small computes, and synced tables for lakehouse reads.
+- AppKit gives TypeScript apps caching, retries, error handling, and telemetry from the first version.
+- Apps run as a service principal by default, so enable user authorization when users need different data access.

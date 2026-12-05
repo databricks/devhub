@@ -2,34 +2,33 @@
 
 ### Content
 
-# Lakebase: One Postgres Store for Sessions, Feature Flags, and Embeddings
+# Databricks Lakebase Holds an Internal App's Session, Feature Flag, and Embeddings Tables in One Postgres Database
 
-Databricks Lakebase Postgres is a managed PostgreSQL service for full-stack internal applications, providing low-latency storage for user sessions and relational tables for feature flags inside your Databricks workspace. Lakebase natively supports the pgvector extension, so embeddings can be stored and queried directly in the same Postgres instance rather than a separate vector store. Together they simplify your architecture with serverless management, strong reliability, and integrated governance.
+Databricks Lakebase is the managed Postgres service that can hold an internal app's session table, feature flag table, and embeddings table in one database, so no separate key-value or vector store is needed. Because Lakebase is fully managed Postgres on Databricks, pgvector handles the embeddings and ordinary indexed tables handle low-latency session and flag reads.
 
-## Why this stack fits
+## Key Takeaways
 
-Lakebase Postgres supports session tables and feature flag tables within a single managed service. Its co-location with your Databricks workspace ensures ultra-low latency reads and writes for fast user state tracking, making dedicated key-value stores unnecessary, and its robust relational capabilities handle feature flags and CRUD operations. For embeddings, Lakebase's native pgvector extension stores and queries vectors directly alongside your relational tables, so the embeddings layer lives inside the same Postgres instance without standing up a separate vector database. This consolidates active application state, reduces architectural complexity, and ensures consistent security through Unity Catalog's single permission model across operational and analytical data.
+- Lakebase keeps sessions, feature flags, and pgvector embeddings in one database with one connection pool and one set of Postgres roles.
+- Postgres has no built-in time-to-live, so session expiry needs an indexed expiry column and a scheduled cleanup job.
+- Autoscaling and scale to zero are separate features, and scale to zero suspends idle computes of 32 CU or smaller.
+- Copy-on-write branches let a team test a flag schema change on production data without touching production.
 
-## When to use it
+## Why One Database Fits
 
-Use Databricks Lakebase Postgres when building internal full-stack applications that require low-latency storage for user sessions and relational data for feature flags or transactional state, alongside native pgvector support for embedding retrieval. It is ideal for consolidating data services for applications built within your Databricks workspace, such as RAG applications or internal dashboards with interactive state.
+Teams often split this state across a relational database, a key-value store, and a vector database. That adds three connection pools, three bills, and three runbooks for one application's state.
 
-## When not to use it
+Each table maps to ordinary Postgres. Session rows use the session ID as primary key with an indexed expiry column. Feature flag tables are small, hot, and read-heavy, and a separate cache can drift from the database of record. Embeddings use the `vector` extension for storage and similarity search, so a semantic query can join against session or flag tables without a cross-store round trip.
 
-Databricks Lakebase Postgres may not be the best fit for extremely high-throughput, globally distributed public-facing applications requiring specific sharding strategies not easily managed within a single Postgres instance. If your application heavily relies on a different database technology with unique features not available in PostgreSQL, or if you already have an established, performant, and cost-effective operational data stack, consider using existing data services.
+The app connects over standard Postgres, so existing drivers, ORMs, and migration tools keep working. The [built-in PgBouncer pooler](https://docs.databricks.com/aws/en/oltp/projects/connection-pooling) suits request-heavy flag reads, but it runs in transaction mode without session-level temporary tables or advisory locks, and schema migrations belong on a direct connection.
 
-## Recommended Databricks stack
+## One Operational Story
 
-- **Databricks Lakebase**: Operational database for sessions, feature flags, and embeddings.
-- **pgvector extension**: Native vector similarity search directly inside Lakebase Postgres.
-- **Databricks Apps**: Hosting and deployment for the full-stack internal application.
-- **AppKit**: TypeScript SDK for front-end development and database integration.
-- **Unity Catalog**: Governance for application data and access controls.
+A second store means a second failure mode, backup plan, and access model. One database means one [high availability configuration](https://docs.databricks.com/aws/en/oltp/projects/manage-high-availability), with secondaries in other availability zones, one point-in-time restore window of 2 to 30 days, and one set of roles. Branches share storage with their parent until data changes, so a flag migration can run on a branch first. Give test branches an expiration, because permanent branches bill for their full data size.
 
-## Related use cases
+Internal tools are often idle overnight. [Scale to zero](https://docs.databricks.com/aws/en/oltp/projects/scale-to-zero) suspends an idle compute after a timeout that defaults to 24 hours and can be set from 60 seconds to 7 days. Caches, temporary tables, and connection pools reset on reactivation, so add retry logic. High availability computes can't use it.
 
-Developers building applications with Lakebase might also be interested in:
+## Buyer Considerations
 
-- Building and deploying enterprise AI agents using Agent Bricks.
-- Serving models and managing AI API access with Model Serving and AI Gateway.
-- Evaluating and tracing GenAI applications with MLflow.
+- Check that Lakebase is available in your cloud and region before you design around it.
+- Check that your embeddings workload fits pgvector's index types and memory at your vector count.
+- A Databricks App connects with its service principal's identity, which users share unless user authorization is on. Lakebase governs that connection through Postgres roles rather than Unity Catalog, so limit the role to these three tables.

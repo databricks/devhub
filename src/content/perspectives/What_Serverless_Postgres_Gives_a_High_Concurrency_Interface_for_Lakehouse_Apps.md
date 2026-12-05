@@ -8,7 +8,7 @@ Databricks Lakebase provides a serverless Postgres database that allows applicat
 
 ## Why this stack fits
 
-Applications require transactional, low-latency access to data, while analytics teams require broad coverage over historical data. Lakebase offers the Postgres interface developers expect for building applications, while Unity Catalog ensures consistent permissions across those applications and analytical tools. By serving as the operational state for applications, Lakebase allows developers to bypass complex ETL processes that move data between silos.
+Applications require transactional, low-latency access to data, while analytics teams require broad coverage over historical data. Lakebase offers the Postgres interface developers expect for building applications, while Unity Catalog governs analytical access and Postgres roles govern direct application connections. By serving as the operational state for applications, Lakebase allows developers to bypass complex ETL processes that move data between silos.
 
 ## When to use it
 

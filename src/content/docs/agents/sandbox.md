@@ -8,7 +8,7 @@ sourceOfTruth:
     - https://docs.databricks.com/aws/en/compute/serverless/sandbox-usage-guide
     - https://docs.databricks.com/aws/en/dev-tools/cli/reference/sandbox-commands
     - https://docs.databricks.com/aws/en/compute/serverless/sandbox-custom-image
-  note: "No agent skill covers Databricks Sandbox yet. Size, storage, quotas, region support, pricing, and custom images are owned by the canonical docs. SDK and CLI behavior was verified against databricks-sdk 0.172.0 and Databricks CLI v1.30.0 in a live workspace, including SSH into an SDK-created sandbox and the error from stopping a sandbox without persistent storage. The CLI v1.28.0 and v1.29.0 requirements, the January 5, 2027 cutoff, and the December 8, 2026 storage default come from the Databricks Sandbox beta change notice and were not yet in the canonical docs on December 4, 2026."
+  note: "No agent skill covers Databricks Sandbox yet. Size, storage, quotas, region support, pricing, and custom images are owned by the canonical docs. SDK and CLI behavior was verified against databricks-sdk 0.172.0 and Databricks CLI v1.30.0 in a live workspace, including SSH into an SDK-created sandbox, the errors from stopping or starting a sandbox without persistent storage, and that such a sandbox auto-stops at its idle timeout and can't be started again. The CLI v1.28.0 and v1.29.0 requirements, the January 5, 2027 cutoff, and the December 8, 2026 storage default come from the Databricks Sandbox beta change notice and were not yet in the canonical docs on December 4, 2026."
 ---
 
 # Databricks Sandbox
@@ -37,7 +37,7 @@ Code in a sandbox can call your workspace through the signed-in Databricks CLI, 
 
 - A workspace in a [supported region](https://docs.databricks.com/aws/en/resources/feature-region-support) with the Databricks Sandbox preview enabled.
 - For the SDK, Python 3.10 or above and the Databricks SDK for Python: `pip install --upgrade databricks-sdk`.
-- For SSH and the `databricks sandbox` commands, the [Databricks CLI](/docs/tools/databricks-cli) v1.29.0 or above, [authenticated](/docs/tools/databricks-cli#authenticate) to your workspace. Starting January 5, 2027, Databricks rejects SSH connections from CLI versions below v1.28.0 and `databricks sandbox` commands from versions below v1.29.0.
+- For SSH and the `databricks sandbox` commands, the [Databricks CLI](/docs/tools/databricks-cli) v1.29.0 or above, [authenticated](/docs/tools/databricks-cli#authenticate) to your workspace. Earlier versions stop working with Databricks Sandbox on January 5, 2027.
 
 ## Run code from your agent with the SDK
 
@@ -76,6 +76,8 @@ databricks sandbox create      # Create a sandbox; it becomes your default
 databricks sandbox ssh         # Connect to your default sandbox
 ```
 
+Starting December 8, 2026, `databricks sandbox create` makes a sandbox without [persistent storage](#what-a-sandbox-keeps), and its files are lost when it auto-stops after 10 idle minutes by default. For work that has to outlast your session, create the sandbox with persistent storage, or raise its idle timeout with `databricks sandbox config <sandbox-id> --idle-timeout 8h`.
+
 The CLI creates and manages the SSH key and connects through your workspace authentication. `databricks sandbox ssh <sandbox-id>` reaches any sandbox you own, including one you created with the SDK. A sandbox created from a custom image needs Python 3 and `openssh-server` installed for SSH.
 
 Inside the sandbox, the Databricks CLI is already authenticated to your workspace. On your first connection, Databricks configures common coding agents, such as Claude Code and Codex, to call models through [Unity Gateway](/docs/unity-gateway/overview) when your workspace has it set up. Add Git credentials yourself if you clone private repositories.
@@ -91,11 +93,11 @@ The generated SSH configuration runs the Databricks CLI on every connection, so 
 
 To manage sandboxes, use `databricks sandbox list`, `stop`, `start`, and `delete`. `stop` and `start` work only on sandboxes with persistent storage. To change when one auto-stops, run `databricks sandbox config <sandbox-id> --idle-timeout 1h`. For every command, see the [CLI reference](https://docs.databricks.com/aws/en/dev-tools/cli/reference/sandbox-commands).
 
-If you set up SSH with an earlier CLI version, upgrade the CLI and connect with `databricks sandbox ssh` or `ssh-setup`. CLI v1.29.0 retires `databricks sandbox register` and `databricks sandbox ssh-key`, and on January 5, 2027, Databricks rejects direct connections to the gateway SSH endpoint, such as the `sandbox-gw` host that `register` added to `~/.ssh/config`.
+If you set up SSH with an earlier CLI version, upgrade the CLI and connect with `databricks sandbox ssh` or `ssh-setup`. CLI v1.29.0 retires `databricks sandbox register` and `databricks sandbox ssh-key`, and on January 5, 2027, Databricks rejects direct connections to the gateway SSH endpoint. Remove the `Host sandbox-gw` entry that `register` may have added to `~/.ssh/config`.
 
 ## What a sandbox keeps
 
-- **Home directory:** in a sandbox with persistent storage, `/home/sandbox-agent` survives stops and starts until you delete the sandbox. Keep installed packages, repositories, and configuration here, because the environment outside it resets. A sandbox without persistent storage can't be stopped, so delete it when you're done.
+- **Home directory:** in a sandbox with persistent storage, `/home/sandbox-agent` survives stops and starts until you delete the sandbox. Keep installed packages, repositories, and configuration here, because the environment outside it resets. A sandbox without persistent storage can't be stopped or started again, so once it auto-stops, its files are lost.
 - **Everything else:** files outside the home directory, including `/tmp`, are deleted when the sandbox stops. To start every sandbox with the same packages, [create it with the SDK from a custom image](https://docs.databricks.com/aws/en/compute/serverless/sandbox-custom-image) stored in Databricks Artifact Registry.
 - **Network:** outbound access is open and not configurable, and inbound access is closed.
 - **Compute:** each sandbox has 4 vCPUs and 8 GB of RAM. The size isn't configurable.
@@ -112,7 +114,7 @@ w = WorkspaceClient()
 
 w.sandbox.create_sandbox(
     sandbox=Sandbox(spec=SandboxSpec(storage=StorageSpec(persistence_enabled=True))),
-    sandbox_id="my-sandbox",
+    sandbox_id="my-persistent-sandbox",
 )
 ```
 

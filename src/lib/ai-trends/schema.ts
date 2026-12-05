@@ -179,16 +179,8 @@ const sectionCopy = z.object({
 const chartCopy = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
+  /** The note under the chart, the same at every width and filter. */
   note: z.string().optional(),
-  /** The note while a family filter labels every visible point. */
-  note_filtered: z.string().optional(),
-  /** Sentences about new models; `{date}` becomes the run they were added in. */
-  note_new: z.string().optional(),
-  /** Names the new models the chart left without a label: `{names}`. */
-  note_new_unlabeled: z.string().optional(),
-  /** Phone versions: phones draw no point labels and have no hover. */
-  note_phone: z.string().optional(),
-  note_filtered_phone: z.string().optional(),
   tooltip_new: z.string().optional(),
 });
 

@@ -46,6 +46,29 @@ const distanceToSegment = (
 
 type Pt = { x: number; y: number };
 
+/** Distance from segment a-b to a box (0 when it touches or enters it). */
+const segmentToBox = (a: Pt, b: Pt, box: Box) => {
+  const inBox = (p: Pt) =>
+    p.x >= box.left && p.x <= box.right && p.y >= box.top && p.y <= box.bottom;
+  if (inBox(a) || inBox(b)) return 0;
+  const corners: Pt[] = [
+    { x: box.left, y: box.top },
+    { x: box.right, y: box.top },
+    { x: box.right, y: box.bottom },
+    { x: box.left, y: box.bottom },
+  ];
+  const side = (p: Pt, q: Pt, r: Pt) =>
+    (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  const crosses = (c: Pt, d: Pt) =>
+    side(c, d, a) * side(c, d, b) < 0 && side(a, b, c) * side(a, b, d) < 0;
+  if (corners.some((c, k) => crosses(c, corners[(k + 1) % 4]))) return 0;
+  return Math.min(
+    ...corners.map((c) => distanceToSegment(c.x, c.y, a, b)),
+    distanceToBox(a.x, a.y, box),
+    distanceToBox(b.x, b.y, box),
+  );
+};
+
 /**
  * The part of a leader the card shows: it is drawn from the point's centre
  * beneath its own mark (a logo's opaque backing, or a dot), so it shows from
@@ -175,6 +198,28 @@ describe("share card scatter on the live benchmark", () => {
           p.reach,
         );
     }
+  });
+
+  test("no label or New callout sits on the frontier line", () => {
+    const line = layout.pareto.map((m) => ({
+      x: layout.x(m.cost),
+      y: layout.y(m.quality),
+    }));
+    const boxes = [
+      ...layout.labelBoxes.map(({ m, box }) => ({ name: m.name, box })),
+      ...models.flatMap((m, i) => {
+        const c = layout.callouts[i];
+        return c.kind === "callout" || c.kind === "new-only"
+          ? [{ name: `New ${m.name}`, box: c.box }]
+          : [];
+      }),
+    ];
+    for (const { name, box } of boxes)
+      for (let k = 1; k < line.length; k++)
+        expect(
+          segmentToBox(line[k - 1], line[k], box),
+          `${name} on the frontier`,
+        ).toBeGreaterThanOrEqual(2);
   });
 
   test("the page's new models are marked New, clear of the labels", () => {

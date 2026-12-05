@@ -44,12 +44,7 @@
     "scatter": {
       "title": "Cost per Task vs Quality",
       "description": "Pass rate against average cost per task on Databricks' internal coding benchmark, one point per model. Hover over a point for exact values.",
-      "note": "Built from internal benchmarks on the Databricks codebase. Each model is shown in the harness that sits closest to the frontier: Claude Code, Codex, or Antigravity for Gemini models run in it. Labeled points are on the frontier: no other model is both cheaper and better. Hover or tap any point to see its model and harness.",
-      "note_filtered": "Built from internal benchmarks on the Databricks codebase. Each model is shown in the harness that sits closest to the frontier: Claude Code, Codex, or Antigravity for Gemini models run in it. Labels show every model in the selected families. The dashed line is still the frontier across all models. Hover or tap any point to see its model and harness.",
-      "note_new": "Points marked New were added in the {date} benchmark run.",
-      "note_new_unlabeled": "New in the {date} benchmark run: {names}.",
-      "note_phone": "Built from internal benchmarks on the Databricks codebase. Each model is shown in the harness that sits closest to the frontier: Claude Code, Codex, or Antigravity for Gemini models run in it. Points on the dashed line are on the frontier: no other model is both cheaper and better. Tap any point to see its model and harness.",
-      "note_filtered_phone": "Built from internal benchmarks on the Databricks codebase. Each model is shown in the harness that sits closest to the frontier: Claude Code, Codex, or Antigravity for Gemini models run in it. The dashed line is still the frontier across all models. Tap any point to see its model and harness.",
+      "note": "Built from internal benchmarks on the Databricks codebase. Each model is shown in the harness that sits closest to the frontier.",
       "tooltip_new": "Added in the {date} benchmark run"
     },
     "top_models": {

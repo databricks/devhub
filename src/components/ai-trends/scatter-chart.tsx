@@ -19,6 +19,7 @@ import {
   placeNewCallouts,
   type CalloutPlacement,
   type LabelPlacement,
+  type Segment,
 } from "@/lib/ai-trends/label-placement";
 import type { BenchmarkModel } from "@/lib/ai-trends/schema";
 import { useChart } from "@/lib/ai-trends/use-chart";
@@ -29,6 +30,7 @@ import { FamilyFilter } from "./family-filter";
 import {
   computeCostRange,
   costXScale,
+  drawsLate,
   qualityYScale,
   SCATTER_POINT_STYLES,
   type DatalabelsCtx,
@@ -55,6 +57,20 @@ type ScatterPoint = {
   place?: LabelPlacement;
   callout?: CalloutPlacement;
 };
+
+/** Hidden frontier points are drawn at this opacity while a filter is on. */
+const HIDDEN_FRONTIER_ALPHA = 0.25;
+
+/** Frontier points in families the filter hides; none when nothing is hidden. */
+function hiddenFrontier(chart: Chart) {
+  return chart.data.datasets.flatMap((ds, di) =>
+    ds.label === "Pareto frontier" || chart.isDatasetVisible(di)
+      ? []
+      : (ds.data as ScatterPoint[])
+          .filter((pt) => pt.frontier)
+          .map((pt) => ({ pt, ds })),
+  );
+}
 
 type HoveredModel = {
   name: string;
@@ -84,7 +100,6 @@ export function ScatterChart({
   labeledNames,
   newNames,
   newTooltips,
-  onNewUnlabeled,
 }: {
   models: BenchmarkModel[];
   paretoNames: string[];
@@ -96,8 +111,6 @@ export function ScatterChart({
   labeledNames: Set<string>;
   /** Points of models new this week, latest run first; they get a New callout in that order. */
   newNames: string[];
-  /** Told which visible new points have no label after each layout, in newNames order. */
-  onNewUnlabeled?: (names: string[]) => void;
   /** Tooltip line per new point, e.g. "Added in the Nov 19, 2026 benchmark run". */
   newTooltips?: Record<string, string>;
 }) {
@@ -112,8 +125,6 @@ export function ScatterChart({
   // Read by the chart's label callbacks, so a filter change only needs an update.
   const labeledRef = useRef(labeledNames);
   labeledRef.current = labeledNames;
-  const onNewUnlabeledRef = useRef(onNewUnlabeled);
-  onNewUnlabeledRef.current = onNewUnlabeled;
 
   const { xMin, xMax } = computeCostRange(models);
 
@@ -154,9 +165,11 @@ export function ScatterChart({
       datasets.push({
         label: vendor,
         type: "scatter",
-        // A vendor with no logo is a small dot; draw it after the logos (lower
-        // order draws later) so a logo at nearly the same point can't hide it.
-        ...(logo ? {} : { order: -1 }),
+        ghostColor: color,
+        // Dots and vendors on the frontier draw after the other logos (lower
+        // order draws later): a dot can't hide behind a logo, and a frontier
+        // logo stays whole where the line bends.
+        ...(drawsLate(!!logo, pts) ? { order: -1 } : {}),
         backgroundColor: (ctx: { raw: unknown }) => {
           const pt = ctx.raw as ScatterPoint;
           return pt.frontier ? color : `${color}BB`;
@@ -222,27 +235,37 @@ export function ScatterChart({
     const labelPlacementPlugin = {
       id: "labelPlacement",
       afterLayout(chart: Chart) {
-        const visibleNew = (labeled: (name: string) => boolean) =>
-          newNames.filter(
-            (name) =>
-              chart.data.datasets.some(
-                (ds, di) =>
-                  ds.label !== "Pareto frontier" &&
-                  chart.isDatasetVisible(di) &&
-                  (ds.data as ScatterPoint[]).some((pt) => pt.label === name),
-              ) && !labeled(name),
-          );
         const { ctx, chartArea, scales } = chart;
         const points = chart.data.datasets.flatMap((ds, di) =>
           ds.label === "Pareto frontier" || !chart.isDatasetVisible(di)
             ? []
             : (ds.data as ScatterPoint[]),
         );
+        // Hidden frontier points, drawn faintly with a filter on: labels keep
+        // off them, but they get no label, and a "New" callout ignores them
+        // (one can sit almost under a new point's own mark).
+        const ghosts = hiddenFrontier(chart).map(({ pt }) => ({
+          x: scales.x.getPixelForValue(pt.x),
+          y: scales.y.getPixelForValue(pt.y),
+        }));
         const family = Chart.defaults.font.family;
         const measure = (text: string, weight: string) => {
           ctx.font = `${weight} ${LABEL_FONT_SIZE}px ${family}`;
           return ctx.measureText(text).width;
         };
+        // The frontier line, as drawn: labels and callouts keep off it.
+        const frontier = chart.data.datasets.find(
+          (ds) => ds.label === "Pareto frontier",
+        )?.data as { x: number; y: number }[] | undefined;
+        const avoid: Segment[] = (frontier ?? []).slice(1).map((b, k) => {
+          const a = frontier![k];
+          return [
+            scales.x.getPixelForValue(a.x),
+            scales.y.getPixelForValue(a.y),
+            scales.x.getPixelForValue(b.x),
+            scales.y.getPixelForValue(b.y),
+          ];
+        });
         ctx.save();
         const newWidth = measure("New", "700");
         const prefixWidth = newWidth + measure(" ", "500");
@@ -267,36 +290,49 @@ export function ScatterChart({
               newWidth: newWidth + LABEL_PADDING * 2,
               height: LABEL_FONT_SIZE * 1.2 + LABEL_PADDING * 2,
             },
-            { names: false, max: 0, level: true, far: true },
+            { names: false, max: 0, level: true, far: true, avoid },
           );
           ctx.restore();
           points.forEach((pt, i) => {
             pt.place = undefined;
             pt.callout = callouts[i];
           });
-          onNewUnlabeledRef.current?.(visibleNew(() => false));
           return;
         }
         ctx.font = `500 ${LABEL_FONT_SIZE}px ${family}`;
         const placements = placeLabels(
-          points.map((pt) => ({
-            x: scales.x.getPixelForValue(pt.x),
-            y: scales.y.getPixelForValue(pt.y),
-            // A new point's own label gains a "New" prefix, so it needs the room.
-            width:
-              measure(pt.label, "500") +
-              (pt.isNew ? prefixWidth : 0) +
-              LABEL_PADDING * 2 +
-              LABEL_GAP,
-            height: LABEL_FONT_SIZE * 1.2 + LABEL_PADDING * 2 + LABEL_GAP,
-            marker: logoSize,
-            priority: (pt.frontier ? 1000 : 0) + pt.y,
-            required: labeledRef.current.has(pt.label),
-            labeled: labeledRef.current.has(pt.label),
-          })),
+          points
+            .map((pt) => ({
+              x: scales.x.getPixelForValue(pt.x),
+              y: scales.y.getPixelForValue(pt.y),
+              // A new point's own label gains a "New" prefix, so it needs the room.
+              width:
+                measure(pt.label, "500") +
+                (pt.isNew ? prefixWidth : 0) +
+                LABEL_PADDING * 2 +
+                LABEL_GAP,
+              height: LABEL_FONT_SIZE * 1.2 + LABEL_PADDING * 2 + LABEL_GAP,
+              marker: logoSize,
+              priority: (pt.frontier ? 1000 : 0) + pt.y,
+              required: labeledRef.current.has(pt.label),
+              labeled: labeledRef.current.has(pt.label),
+            }))
+            .concat(
+              ghosts.map((g) => ({
+                ...g,
+                width: 0,
+                height: 0,
+                marker: logoSize,
+                priority: 0,
+                required: false,
+                labeled: false,
+              })),
+            ),
           chartArea,
           LABEL_OFFSET,
-        );
+          { avoid },
+          // The faint hidden points only shape the spots; keep the visible ones.
+        ).slice(0, points.length);
         const xy = points.map((pt) => ({
           x: scales.x.getPixelForValue(pt.x),
           y: scales.y.getPixelForValue(pt.y),
@@ -322,27 +358,70 @@ export function ScatterChart({
             newWidth: newWidth + LABEL_PADDING * 2,
             height: LABEL_FONT_SIZE * 1.2 + LABEL_PADDING * 2,
           },
-          NEW_CALLOUT_OPTIONS,
+          { ...NEW_CALLOUT_OPTIONS, avoid },
         );
         ctx.restore();
         points.forEach((pt, i) => {
           pt.place = placements[i];
           pt.callout = callouts[i];
         });
-        const named = new Set(
-          points
-            .filter(
-              (pt) =>
-                pt.callout?.kind === "callout" || pt.callout?.kind === "prefix",
-            )
-            .map((pt) => pt.label),
-        );
-        onNewUnlabeledRef.current?.(visibleNew((name) => named.has(name)));
       },
     };
 
+    // With a filter on, a frontier point of a hidden family is drawn faintly
+    // where the line bends, so the bend reads as its point and not a visible
+    // neighbour's. Like frontier logos, these draw after the visible marks
+    // that aren't on the frontier, and before the ones that are.
+    const drawHiddenFrontier = (chart: Chart) => {
+      const { ctx, scales } = chart;
+      ctx.save();
+      ctx.globalAlpha = HIDDEN_FRONTIER_ALPHA;
+      hiddenFrontier(chart).forEach(({ pt, ds }) => {
+        const x = scales.x.getPixelForValue(pt.x);
+        const y = scales.y.getPixelForValue(pt.y);
+        const style = (ds as { pointStyle?: unknown }).pointStyle;
+        if (style instanceof Image) {
+          ctx.drawImage(
+            style,
+            x - logoSize / 2,
+            y - logoSize / 2,
+            logoSize,
+            logoSize,
+          );
+          return;
+        }
+        const color = (ds as { ghostColor?: string }).ghostColor;
+        ctx.fillStyle = color ?? "#888888";
+        ctx.beginPath();
+        ctx.arc(x, y, SCATTER_POINT_STYLES.pointRadius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    };
+    let hiddenFrontierDrawn = false;
+
     const logoBackdropPlugin = {
       id: "logoBackdrop",
+      beforeDatasetsDraw() {
+        hiddenFrontierDrawn = false;
+      },
+      beforeDatasetDraw(chart: Chart, args: { index: number }) {
+        const ds = chart.data.datasets[args.index];
+        if (
+          hiddenFrontierDrawn ||
+          ds?.label === "Pareto frontier" ||
+          !chart.isDatasetVisible(args.index) ||
+          !(ds?.data as ScatterPoint[]).some((pt) => pt.frontier)
+        )
+          return;
+        drawHiddenFrontier(chart);
+        hiddenFrontierDrawn = true;
+      },
+      afterDatasetsDraw(chart: Chart) {
+        // No visible family is on the frontier: the faint marks go on top.
+        if (!hiddenFrontierDrawn) drawHiddenFrontier(chart);
+        hiddenFrontierDrawn = true;
+      },
       afterDatasetDraw(chart: Chart, args: { index: number }) {
         if (chart.data.datasets[args.index]?.label !== "Pareto frontier")
           return;
@@ -371,9 +450,16 @@ export function ScatterChart({
         chart.data.datasets.forEach((ds, di) => {
           if (ds.label === "Pareto frontier" || !chart.isDatasetVisible(di))
             return;
+          // A dot's disc is the dot's own size, so the line runs right up to
+          // it (and not through a see-through dot) instead of stopping short.
+          const r =
+            (ds as { pointStyle?: unknown }).pointStyle instanceof Image
+              ? logoSize / 2 + 1
+              : SCATTER_POINT_STYLES.pointRadius +
+                SCATTER_POINT_STYLES.borderWidth / 2;
           chart.getDatasetMeta(di).data.forEach((pt) => {
             ctx.beginPath();
-            ctx.arc(pt.x, pt.y, logoSize / 2 + 1, 0, Math.PI * 2);
+            ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
             ctx.fill();
           });
         });

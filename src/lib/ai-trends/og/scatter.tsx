@@ -9,6 +9,7 @@ import {
   CALLOUT_COLOR,
   placeLabels,
   placeNewCallouts,
+  type Segment,
 } from "@/lib/ai-trends/label-placement";
 import type { BenchmarkModel } from "@/lib/ai-trends/schema";
 
@@ -71,6 +72,15 @@ export function layoutOgScatter({
   const pareto = models
     .filter((m) => paretoSet.has(m.name))
     .sort((a, b) => a.cost - b.cost);
+  // The frontier line, as drawn: labels and callouts keep off it.
+  const avoid: Segment[] = pareto
+    .slice(1)
+    .map((b, k) => [
+      x(pareto[k].cost),
+      y(pareto[k].quality),
+      x(b.cost),
+      y(b.quality),
+    ]);
   const yTicks: number[] = [];
   for (let v = axis.min; v <= axis.max; v += Y_STEP) yTicks.push(v);
   const xTicks = logTicks(xMin, xMax);
@@ -99,7 +109,7 @@ export function layoutOgScatter({
     // Card labels are larger than the page's, so crowded spots need the
     // stricter rules: each label nearest its own point, and only a logo
     // itself counts as covered.
-    { nearestOwn: true, inkOnly: true },
+    { nearestOwn: true, inkOnly: true, avoid },
   );
   const callouts = placeNewCallouts(
     models.map((m, i) => ({
@@ -123,7 +133,7 @@ export function layoutOgScatter({
       newWidth: NEW_PREFIX_WIDTH,
       height: LABEL_HEIGHT,
     },
-    NEW_CALLOUT_OPTIONS,
+    { ...NEW_CALLOUT_OPTIONS, avoid },
   );
   const labelBoxes = models.flatMap((m, i) => {
     const box = placements[i].box;
@@ -265,7 +275,12 @@ export function OgScatter({
           );
         })}
       </svg>
-      {models.map((m) => {
+      {/* Frontier logos last, as on the page, so where logos nearly
+          coincide the frontier's own mark stays whole. */}
+      {[
+        ...models.filter((m) => !paretoSet.has(m.name)),
+        ...models.filter((m) => paretoSet.has(m.name)),
+      ].map((m) => {
         const src = logos[m.vendor];
         if (!src) return null;
         const size = markerSize(m);

@@ -14,7 +14,6 @@ import {
   getPricedModels,
   getProviderOrder,
   getQualityAxis,
-  getScatterNote,
   getSeriesLayers,
   getSpendAxis,
   getStackLayers,
@@ -983,104 +982,6 @@ describe("isNewThisWeek and getNewModels", () => {
   });
 });
 
-describe("getScatterNote", () => {
-  const copy = {
-    note: "Base.",
-    note_filtered: "Filtered.",
-    note_new: "Points marked New were added in the {date} benchmark run.",
-    note_new_unlabeled: "New in the {date} benchmark run: {names}.",
-  };
-  const note = (all: boolean, newNames: string[], unlabeled: string[] | null) =>
-    getScatterNote(copy, {
-      all,
-      newNames,
-      unlabeled,
-      addedLabel: newNames.length ? "Nov 19, 2026" : null,
-    });
-
-  test("no new point, no sentence", () => {
-    expect(note(false, [], [])).toBe("Base.");
-  });
-
-  test("every new point named on the chart: the 'Points marked New' line", () => {
-    expect(note(false, ["A"], [])).toBe(
-      "Base. Points marked New were added in the Nov 19, 2026 benchmark run.",
-    );
-    expect(note(true, ["A"], [])).toBe(
-      "Filtered. Points marked New were added in the Nov 19, 2026 benchmark run.",
-    );
-  });
-
-  test("any new point without a name (or not placed yet): name them all", () => {
-    expect(
-      note(false, ["Gemini 4 Neon (codex)"], ["Gemini 4 Neon (codex)"]),
-    ).toBe(
-      "Base. New in the Nov 19, 2026 benchmark run: Gemini 4 Neon (codex).",
-    );
-    expect(note(false, ["A", "B", "C"], ["C"])).toBe(
-      "Base. New in the Nov 19, 2026 benchmark run: A, B, and C.",
-    );
-    expect(note(false, ["A", "B", "C", "D", "E"], ["E"])).toBe(
-      "Base. New in the Nov 19, 2026 benchmark run: A, B, C, and 2 more.",
-    );
-    expect(note(false, ["A", "B"], null)).toBe(
-      "Base. New in the Nov 19, 2026 benchmark run: A and B.",
-    );
-  });
-});
-
-describe("getScatterNote across two runs", () => {
-  const copy = {
-    note: "Base.",
-    note_new: "Points marked New were added in the {date} benchmark run.",
-    note_new_unlabeled: "New in the {date} benchmark run: {names}.",
-  };
-  const addedLabels = {
-    "Later A": "Oct 24, 2026",
-    "Later B": "Oct 24, 2026",
-    "Earlier A": "Oct 21, 2026",
-    "Earlier B": "Oct 21, 2026",
-    "Earlier C": "Oct 21, 2026",
-  };
-  const newNames = [
-    "Later A",
-    "Later B",
-    "Earlier A",
-    "Earlier B",
-    "Earlier C",
-  ];
-
-  test("names each run's models under that run's own date, latest first", () => {
-    for (const unlabeled of [[], ["Earlier B", "Earlier C"], null])
-      expect(
-        getScatterNote(copy, {
-          all: false,
-          newNames,
-          unlabeled,
-          addedLabel: "Oct 24, 2026",
-          addedLabels,
-        }),
-      ).toBe(
-        "Base. New in the Oct 24, 2026 benchmark run: Later A and Later B. " +
-          "New in the Oct 21, 2026 benchmark run: Earlier A, Earlier B, and Earlier C.",
-      );
-  });
-
-  test("one run among the visible points: the usual sentence", () => {
-    expect(
-      getScatterNote(copy, {
-        all: false,
-        newNames: ["Earlier A"],
-        unlabeled: [],
-        addedLabel: "Oct 24, 2026",
-        addedLabels,
-      }),
-    ).toBe(
-      "Base. Points marked New were added in the Oct 21, 2026 benchmark run.",
-    );
-  });
-});
-
 describe("newCalloutOrder", () => {
   test("new points in newNames order first, then the rest by quality", () => {
     const points = [
@@ -1095,40 +996,6 @@ describe("newCalloutOrder", () => {
     ).toEqual([2, 3, 0, 1, 4]);
     // With no new points, it's the old highest-quality-first order.
     expect(newCalloutOrder(points, [])).toEqual([1, 0, 2, 3, 4]);
-  });
-});
-
-describe("getScatterNote on phones", () => {
-  const copy = {
-    note: "Base. Labeled points are on the frontier.",
-    note_filtered: "Filtered. Labels show every model.",
-    note_new: "Points marked New were added in the {date} benchmark run.",
-    note_new_unlabeled: "New in the {date} benchmark run: {names}.",
-    note_phone: "Base. Points on the dashed line are on the frontier.",
-    note_filtered_phone: "Filtered. The dashed line is still the frontier.",
-  };
-  const phone = (all: boolean, newNames: string[]) =>
-    getScatterNote(copy, {
-      all,
-      phone: true,
-      newNames,
-      unlabeled: newNames,
-      addedLabel: newNames.length ? "Nov 19, 2026" : null,
-    });
-
-  test("never mentions labels, and names every new model", () => {
-    expect(phone(false, [])).toBe(
-      "Base. Points on the dashed line are on the frontier.",
-    );
-    expect(phone(false, ["Gemini 4 Neon (codex)"])).toBe(
-      "Base. Points on the dashed line are on the frontier. New in the Nov 19, 2026 benchmark run: Gemini 4 Neon (codex).",
-    );
-  });
-
-  test("with a family filter on, it still names the new models", () => {
-    expect(phone(true, ["Gemini 4 Neon (codex)"])).toBe(
-      "Filtered. The dashed line is still the frontier. New in the Nov 19, 2026 benchmark run: Gemini 4 Neon (codex).",
-    );
   });
 });
 
@@ -1511,6 +1378,55 @@ describe("placeNewCallouts", () => {
       { names: true, max: 3 },
     );
     expect(c.kind).toBe("none");
+  });
+});
+
+describe("labels and callouts keep off an avoided line", () => {
+  const area = { left: 0, top: 0, right: 400, bottom: 300 };
+  // A level line 18px above the point, where a label above it would sit.
+  const line: [number, number, number, number] = [0, 132, 400, 132];
+  const crossesLine = (b: { top: number; bottom: number }) =>
+    b.top - 2 < 132 && b.bottom + 2 > 132;
+  test("a label leaves the line for its next side", () => {
+    const item = {
+      x: 200,
+      y: 150,
+      width: 100,
+      height: 14,
+      marker: 24,
+      priority: 1,
+      required: true,
+    };
+    const [plain] = placeLabels([item], area, 6);
+    expect(plain.angle).toBe(-90);
+    expect(crossesLine(plain.box!)).toBe(true);
+    const [kept] = placeLabels([item], area, 6, { avoid: [line] });
+    expect(kept.hidden).toBe(false);
+    expect(crossesLine(kept.box!)).toBe(false);
+  });
+  test("a New callout's text leaves the line too", () => {
+    const pt = { x: 200, y: 160, marker: 24, isNew: true, labeled: false };
+    const size = { fullWidth: () => 120, newWidth: 30, height: 16 };
+    // Leaders lean up first here, so the text would land on the line.
+    const up: [number, number, number, number] = [0, 136, 400, 136];
+    const onUp = (b: { top: number; bottom: number }) =>
+      b.top - 2 < 136 && b.bottom + 2 > 136;
+    const [plain] = placeNewCallouts([pt], [0], [], area, size, {
+      names: true,
+      max: 3,
+    });
+    const [kept] = placeNewCallouts([pt], [0], [], area, size, {
+      names: true,
+      max: 3,
+      avoid: [up],
+    });
+    expect(plain.kind).toBe("callout");
+    expect(kept.kind).toBe("callout");
+    if (plain.kind === "callout" && kept.kind === "callout") {
+      expect(onUp(plain.box)).toBe(true);
+      expect(onUp(kept.box)).toBe(false);
+      expect(kept.box).not.toEqual(plain.box);
+    }
   });
 });
 

@@ -30,7 +30,7 @@ import { FamilyFilter } from "./family-filter";
 import {
   computeCostRange,
   costXScale,
-  drawsLate,
+  drawOrder,
   qualityYScale,
   SCATTER_POINT_STYLES,
   type DatalabelsCtx,
@@ -165,11 +165,7 @@ export function ScatterChart({
       datasets.push({
         label: vendor,
         type: "scatter",
-        ghostColor: color,
-        // Dots and vendors on the frontier draw after the other logos (lower
-        // order draws later): a dot can't hide behind a logo, and a frontier
-        // logo stays whole where the line bends.
-        ...(drawsLate(!!logo, pts) ? { order: -1 } : {}),
+        order: drawOrder(!!logo, pts),
         backgroundColor: (ctx: { raw: unknown }) => {
           const pt = ctx.raw as ScatterPoint;
           return pt.frontier ? color : `${color}BB`;
@@ -228,9 +224,6 @@ export function ScatterChart({
       datalabels: { display: false },
     });
 
-    // Logos are line art with transparent gaps; a white disc behind each one
-    // keeps the frontier line from showing through, so every logo reads as
-    // sitting on top of the line.
     // Before labels are laid out, give each one a side where it fits.
     const labelPlacementPlugin = {
       id: "labelPlacement",
@@ -241,24 +234,14 @@ export function ScatterChart({
             ? []
             : (ds.data as ScatterPoint[]),
         );
-        // Hidden frontier points, drawn faintly with a filter on: labels keep
-        // off them, but they get no label, and a "New" callout ignores them
-        // (one can sit almost under a new point's own mark).
-        const ghosts = hiddenFrontier(chart).map(({ pt }) => ({
-          x: scales.x.getPixelForValue(pt.x),
-          y: scales.y.getPixelForValue(pt.y),
-        }));
         const family = Chart.defaults.font.family;
         const measure = (text: string, weight: string) => {
           ctx.font = `${weight} ${LABEL_FONT_SIZE}px ${family}`;
           return ctx.measureText(text).width;
         };
         // The frontier line, as drawn: labels and callouts keep off it.
-        const frontier = chart.data.datasets.find(
-          (ds) => ds.label === "Pareto frontier",
-        )?.data as { x: number; y: number }[] | undefined;
-        const avoid: Segment[] = (frontier ?? []).slice(1).map((b, k) => {
-          const a = frontier![k];
+        const avoid: Segment[] = frontierPts.slice(1).map((b, k) => {
+          const a = frontierPts[k];
           return [
             scales.x.getPixelForValue(a.x),
             scales.y.getPixelForValue(a.y),
@@ -299,6 +282,13 @@ export function ScatterChart({
           });
           return;
         }
+        // Hidden frontier points, drawn faintly with a filter on: labels keep
+        // off them, but they get no label, and a "New" callout ignores them
+        // (one can sit almost under a new point's own mark).
+        const ghosts = hiddenFrontier(chart).map(({ pt }) => ({
+          x: scales.x.getPixelForValue(pt.x),
+          y: scales.y.getPixelForValue(pt.y),
+        }));
         ctx.font = `500 ${LABEL_FONT_SIZE}px ${family}`;
         const placements = placeLabels(
           points
@@ -370,7 +360,7 @@ export function ScatterChart({
 
     // With a filter on, a frontier point of a hidden family is drawn faintly
     // where the line bends, so the bend reads as its point and not a visible
-    // neighbour's. Like frontier logos, these draw after the visible marks
+    // neighbour's. Like frontier logos, these draw after the visible logos
     // that aren't on the frontier, and before the ones that are.
     const drawHiddenFrontier = (chart: Chart) => {
       const { ctx, scales } = chart;
@@ -390,8 +380,9 @@ export function ScatterChart({
           );
           return;
         }
-        const color = (ds as { ghostColor?: string }).ghostColor;
-        ctx.fillStyle = color ?? "#888888";
+        const color = vendorMap.get(String(ds.label))?.color;
+        if (!color) throw new Error(`No vendor color for "${ds.label}"`);
+        ctx.fillStyle = color;
         ctx.beginPath();
         ctx.arc(x, y, SCATTER_POINT_STYLES.pointRadius, 0, Math.PI * 2);
         ctx.fill();
@@ -410,7 +401,6 @@ export function ScatterChart({
         if (
           hiddenFrontierDrawn ||
           ds?.label === "Pareto frontier" ||
-          !chart.isDatasetVisible(args.index) ||
           !(ds?.data as ScatterPoint[]).some((pt) => pt.frontier)
         )
           return;
@@ -446,12 +436,15 @@ export function ScatterChart({
             ctx.stroke();
           });
         });
+        // Logos are line art with transparent gaps; a white disc behind each
+        // one keeps the frontier line from showing through, so every logo
+        // reads as sitting on top of the line. A dot gets a dot-sized disc, so
+        // the line runs right up to it (and not through a see-through dot)
+        // instead of stopping short.
         ctx.fillStyle = "#ffffff";
         chart.data.datasets.forEach((ds, di) => {
           if (ds.label === "Pareto frontier" || !chart.isDatasetVisible(di))
             return;
-          // A dot's disc is the dot's own size, so the line runs right up to
-          // it (and not through a see-through dot) instead of stopping short.
           const r =
             (ds as { pointStyle?: unknown }).pointStyle instanceof Image
               ? logoSize / 2 + 1

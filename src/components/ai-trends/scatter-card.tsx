@@ -63,7 +63,7 @@ export function ScatterCard({
         {...chart}
         selectedFamilies={selectedFamilies}
         onSelectedFamiliesChange={setSelectedFamilies}
-        labeledNames={labeled.names}
+        labeledNames={labeled}
       />
     </ChartCard>
   );

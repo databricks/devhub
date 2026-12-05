@@ -875,8 +875,7 @@ describe("getLabeledNames", () => {
   const pareto = getParetoNames(priced);
 
   test("with no filter, only frontier points are labeled", () => {
-    const { names, all } = getLabeledNames(priced, pareto, []);
-    expect(all).toBe(false);
+    const names = getLabeledNames(priced, pareto, []);
     expect([...names].sort()).toEqual([...pareto].sort());
   });
 
@@ -886,8 +885,7 @@ describe("getLabeledNames", () => {
       makeModel("A2", 80, 2, "h", "A"),
       makeModel("B1", 95, 0.5, "h", "B"),
     ];
-    const { names, all } = getLabeledNames(pool, ["B1"], ["A"]);
-    expect(all).toBe(true);
+    const names = getLabeledNames(pool, ["B1"], ["A"]);
     expect([...names].sort()).toEqual(["A1", "A2"]);
   });
 
@@ -895,8 +893,7 @@ describe("getLabeledNames", () => {
     const pool = Array.from({ length: LABEL_ALL_MAX + 1 }, (_, i) =>
       makeModel(`A${i}`, 80 + i, 1 + i, "h", "A"),
     );
-    const { names, all } = getLabeledNames(pool, ["A0", "A3"], ["A"]);
-    expect(all).toBe(false);
+    const names = getLabeledNames(pool, ["A0", "A3"], ["A"]);
     expect([...names].sort()).toEqual(["A0", "A3"]);
   });
 
@@ -907,7 +904,7 @@ describe("getLabeledNames", () => {
       ),
       makeModel("B1", 99, 0.5, "h", "B"),
     ];
-    const { names } = getLabeledNames(pool, ["B1"], ["A"]);
+    const names = getLabeledNames(pool, ["B1"], ["A"]);
     expect(names.size).toBe(0);
   });
 });

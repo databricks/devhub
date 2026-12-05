@@ -65,6 +65,6 @@ For how all the Databricks developer services fit together, see [Platform overvi
 - [Agent Bricks CLI](/docs/agents/cli) to develop a new agent or bring an existing one, step by step.
 - [Deploy agents on the agent runtime](/docs/agents/runtime) to serve an agent with `DurableAgentServer` and run it in production.
 - [Agent memory and sessions](/docs/agents/memory) to give an agent conversation history and long-term memory.
-- [Databricks Sandbox](/docs/agents/sandbox) to run agents and AI-written code in an isolated, persistent environment.
+- [Databricks Sandbox](/docs/agents/sandbox) to run agents and AI-written code in an isolated environment.
 - [Unity Gateway](/docs/unity-gateway/overview) for governed access to models, MCP servers, and skills.
 - [Omnigent](/docs/omnigent/overview) to develop agents with coding agents in one interface.

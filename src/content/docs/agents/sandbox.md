@@ -76,7 +76,7 @@ databricks sandbox create      # Create a sandbox; it becomes your default
 databricks sandbox ssh         # Connect to your default sandbox
 ```
 
-Starting December 8, 2026, `databricks sandbox create` makes a sandbox without [persistent storage](#what-a-sandbox-keeps), and its files are lost when it auto-stops after 10 idle minutes by default. For work that has to outlast your session, create the sandbox with persistent storage, or raise its idle timeout with `databricks sandbox config <sandbox-id> --idle-timeout 8h`.
+Starting December 8, 2026, `databricks sandbox create` makes a sandbox without [persistent storage](#what-a-sandbox-keeps) unless your workspace is still in the transition period, and its files are lost when it auto-stops after 10 idle minutes by default. For work that has to outlast your session, create the sandbox with persistent storage, or raise its idle timeout with `databricks sandbox config <sandbox-id> --idle-timeout 8h`.
 
 The CLI creates and manages the SSH key and connects through your workspace authentication. `databricks sandbox ssh <sandbox-id>` reaches any sandbox you own, including one you created with the SDK. A sandbox created from a custom image needs Python 3 and `openssh-server` installed for SSH.
 
@@ -91,13 +91,13 @@ ssh my-sandbox
 
 The generated SSH configuration runs the Databricks CLI on every connection, so the CLI and that profile's credentials must stay available on the machine.
 
-To manage sandboxes, use `databricks sandbox list`, `stop`, `start`, and `delete`. `stop` and `start` work only on sandboxes with persistent storage. To change when one auto-stops, run `databricks sandbox config <sandbox-id> --idle-timeout 1h`. For every command, see the [CLI reference](https://docs.databricks.com/aws/en/dev-tools/cli/reference/sandbox-commands).
+To manage sandboxes, use `databricks sandbox list`, `stop`, `start`, and `delete`. `stop` and `start` work only on sandboxes with persistent storage. For every command, see the [CLI reference](https://docs.databricks.com/aws/en/dev-tools/cli/reference/sandbox-commands).
 
 If you set up SSH with an earlier CLI version, upgrade the CLI and connect with `databricks sandbox ssh` or `ssh-setup`. CLI v1.29.0 retires `databricks sandbox register` and `databricks sandbox ssh-key`, and on January 5, 2027, Databricks rejects direct connections to the gateway SSH endpoint. Remove the `Host sandbox-gw` entry that `register` may have added to `~/.ssh/config`.
 
 ## What a sandbox keeps
 
-- **Home directory:** in a sandbox with persistent storage, `/home/sandbox-agent` survives stops and starts until you delete the sandbox. Keep installed packages, repositories, and configuration here, because the environment outside it resets. A sandbox without persistent storage can't be stopped or started again, so once it auto-stops, its files are lost.
+- **Home directory:** in a sandbox with persistent storage, `/home/sandbox-agent` survives stops and starts until you delete the sandbox. Keep installed packages, repositories, and configuration here, because the environment outside it resets. You can't stop or start a sandbox without persistent storage, and once it auto-stops, its files are lost.
 - **Everything else:** files outside the home directory, including `/tmp`, are deleted when the sandbox stops. To start every sandbox with the same packages, [create it with the SDK from a custom image](https://docs.databricks.com/aws/en/compute/serverless/sandbox-custom-image) stored in Databricks Artifact Registry.
 - **Network:** outbound access is open and not configurable, and inbound access is closed.
 - **Compute:** each sandbox has 4 vCPUs and 8 GB of RAM. The size isn't configurable.

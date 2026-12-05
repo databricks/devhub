@@ -1,44 +1,50 @@
 import { describe, expect, test } from "vitest";
 
-import { drawsLate } from "../src/components/ai-trends/scatter-scale-utils";
+import { drawOrder } from "../src/components/ai-trends/scatter-scale-utils";
 import { getParetoNames } from "../src/lib/ai-trends/compute";
+import type { BenchmarkModel } from "../src/lib/ai-trends/schema";
 import { getVendorLogo } from "../src/lib/ai-trends/vendor-logos";
 
-describe("drawsLate", () => {
-  test("dots and vendors with a frontier point draw after the others", () => {
-    expect(drawsLate(false, [{ frontier: false }])).toBe(true);
-    expect(drawsLate(true, [{ frontier: false }, { frontier: true }])).toBe(
-      true,
-    );
-    expect(drawsLate(true, [{ frontier: false }, { frontier: false }])).toBe(
-      false,
-    );
-  });
-
-  test("a mark keeps its order when its New mark expires", () => {
-    const point = { frontier: false };
-    expect(drawsLate(true, [{ ...point, isNew: true }])).toBe(
-      drawsLate(true, [{ ...point, isNew: false }]),
-    );
+describe("drawOrder", () => {
+  test("vendors with a frontier point draw after other logos, and dots after every logo", () => {
+    expect(drawOrder(true, [{ frontier: false }, { frontier: false }])).toBe(0);
+    expect(drawOrder(true, [{ frontier: false }, { frontier: true }])).toBe(-1);
+    expect(drawOrder(false, [{ frontier: false }])).toBe(-2);
+    expect(drawOrder(false, [{ frontier: true }])).toBe(-2);
   });
 
   test("DeepSeek's frontier mark draws over Amazon's, as in the Dec 3 benchmark", () => {
     // Pinned from the Dec 3 page: the two marks sit 10px apart on desktop.
+    const model = (
+      name: string,
+      vendor: string,
+      quality: number,
+      cost: number,
+    ): BenchmarkModel => ({
+      name,
+      vendor,
+      harness: "Codex",
+      color: "#000000",
+      quality,
+      cost,
+      avg_turns: null,
+      avg_latency_min: null,
+    });
     const models = [
-      { name: "Ergo", vendor: "Amazon", quality: 93.1, cost: 1.088 },
-      { name: "Flash", vendor: "DeepSeek", quality: 93.1, cost: 1.021 },
-      { name: "Hydrogen", vendor: "Google", quality: 94.3, cost: 1.19 },
+      model("Ergo", "Amazon", 93.1, 1.088),
+      model("Flash", "DeepSeek", 93.1, 1.021),
+      model("Hydrogen", "Google", 94.3, 1.19),
     ];
-    const frontier = new Set(getParetoNames(models as never));
-    const late = (vendor: string) =>
-      drawsLate(
+    const frontier = new Set(getParetoNames(models));
+    const order = (vendor: string) =>
+      drawOrder(
         !!getVendorLogo(vendor),
         models
           .filter((m) => m.vendor === vendor)
           .map((m) => ({ frontier: frontier.has(m.name) })),
       );
     expect(frontier.has("Ergo")).toBe(false);
-    expect(late("DeepSeek")).toBe(true);
-    expect(late("Amazon")).toBe(false);
+    expect(order("DeepSeek")).toBe(-1);
+    expect(order("Amazon")).toBe(0);
   });
 });

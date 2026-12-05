@@ -275,8 +275,9 @@ export function OgScatter({
           );
         })}
       </svg>
-      {/* Frontier logos last, as on the page, so where logos nearly
-          coincide the frontier's own mark stays whole. */}
+      {/* Frontier models' logos last, so where logos nearly coincide the
+          frontier's own mark stays whole. The page orders by vendor instead:
+          every point of a vendor with a frontier point draws late. */}
       {[
         ...models.filter((m) => !paretoSet.has(m.name)),
         ...models.filter((m) => paretoSet.has(m.name)),

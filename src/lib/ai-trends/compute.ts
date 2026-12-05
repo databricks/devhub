@@ -353,19 +353,16 @@ export function getLabeledNames(
   models: BenchmarkModel[],
   paretoNames: string[],
   selectedFamilies: string[],
-): { names: Set<string>; all: boolean } {
+): Set<string> {
   const visible =
     selectedFamilies.length === 0
       ? models
       : models.filter((m) => selectedFamilies.includes(m.vendor));
   const all = selectedFamilies.length > 0 && visible.length <= LABEL_ALL_MAX;
   const pareto = new Set(paretoNames);
-  return {
-    names: new Set(
-      visible.filter((m) => all || pareto.has(m.name)).map((m) => m.name),
-    ),
-    all,
-  };
+  return new Set(
+    visible.filter((m) => all || pareto.has(m.name)).map((m) => m.name),
+  );
 }
 
 export function getFamilies(models: BenchmarkModel[]): FamilyOption[] {

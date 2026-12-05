@@ -18,18 +18,20 @@ export const SCATTER_POINT_STYLES = {
 } as const;
 
 /**
- * Whether a vendor's marks draw after the others (Chart.js order -1): a vendor
- * drawn as a dot, so a logo at nearly the same point can't hide it, or one
- * with a point on the frontier, so where logos nearly coincide the frontier's
- * own mark stays whole where the line bends. It depends only on the logo and
- * frontier membership, never on which points are new this week, so the order
- * holds when a "New" mark expires.
+ * A vendor's Chart.js dataset order (lower draws later). A vendor with a point
+ * on the frontier draws after the other logos (-1), so where logos nearly
+ * coincide the frontier's own mark stays whole where the line bends. A vendor
+ * drawn as a dot draws after every logo (-2), so a logo at nearly the same
+ * point can't hide it. It depends only on the logo and frontier membership,
+ * never on which points are new this week, so the order holds when a "New"
+ * mark expires.
  */
-export function drawsLate(
+export function drawOrder(
   hasLogo: boolean,
   points: readonly { frontier: boolean }[],
-): boolean {
-  return !hasLogo || points.some((p) => p.frontier);
+): -2 | -1 | 0 {
+  if (!hasLogo) return -2;
+  return points.some((p) => p.frontier) ? -1 : 0;
 }
 
 export function computeCostRange(models: { cost: number }[]) {

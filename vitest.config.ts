@@ -11,5 +11,9 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.ts"],
     exclude: ["tests/docs-verify/**"],
+    // appkit-ui imports "echarts-for-react/esm/core" without a file
+    // extension, which plain Node ESM can't resolve. Let Vite resolve it, as
+    // Next.js does in the real build.
+    server: { deps: { inline: ["@databricks/appkit-ui"] } },
   },
 });

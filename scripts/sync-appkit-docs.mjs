@@ -19,10 +19,11 @@ const nextAppKitDocsRoot = path.join(
 
 const APPKIT_REMOTE =
   process.env.APPKIT_REMOTE || "https://github.com/databricks/appkit.git";
-// The synced examples must compile against the installed @databricks/appkit-ui
-// (0.22.0), and AppKit main targets newer releases. Move this tag forward
-// together with appkit-ui.
-const APPKIT_BRANCH = process.env.APPKIT_BRANCH || "v0.106.1";
+// The synced examples must compile against the installed @databricks/appkit-ui,
+// so sync the AppKit release tag that matches it. AppKit main can document
+// components that aren't published yet. Upgrading appkit-ui moves the docs too.
+const APPKIT_BRANCH =
+  process.env.APPKIT_BRANCH || `v${readInstalledAppKitChannel().version}`;
 
 if (!/^[\w.\-/]+$/.test(APPKIT_BRANCH)) {
   throw new Error(`Invalid APPKIT_BRANCH: ${APPKIT_BRANCH}`);

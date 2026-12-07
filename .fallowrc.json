@@ -41,6 +41,7 @@
     "react-day-picker",
     "react-hook-form",
     "react-resizable-panels",
+    "recharts",
     "remark-gfm",
     "remark-frontmatter",
     "remark-mdx",

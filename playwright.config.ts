@@ -22,6 +22,9 @@ export default defineConfig({
     command: `pnpm exec next start -p ${PORT}`,
     port: PORT,
     reuseExistingServer: true,
+    // Keep the OneTrust banner off for pages rendered on demand, even when
+    // .env.local sets ONETRUST_ENV. The test scripts do the same for the build.
+    env: { ONETRUST_ENV: "" },
     timeout: 30_000,
   },
 });

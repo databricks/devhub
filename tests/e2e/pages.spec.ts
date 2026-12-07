@@ -672,7 +672,7 @@ test.describe("docs MDX compatibility", () => {
     const article = page.locator("article");
     const listResourcesCode = article.locator(".prose-docs > code").filter({
       hasText:
-        "list_docs_resources() → markdown index of all doc pages with slugs and titles",
+        "list_docs_resources() → markdown index of pages with URLs, titles, and descriptions",
     });
     const getResourceCode = article.locator(".prose-docs > code").filter({
       hasText:
@@ -704,8 +704,10 @@ test.describe("docs MDX compatibility", () => {
       hasText:
         'POST /api/genie/:alias/messages Content-Type: application/json { "content": "What were total sales last quarter?",',
     });
+    // Exact match: the visualization endpoint snippet starts with the same path.
     const getSnippet = article.locator(".prose-docs > code").filter({
-      hasText: "GET /api/genie/:alias/conversations/:conversationId",
+      hasText:
+        /^\s*GET \/api\/genie\/:alias\/conversations\/:conversationId\s*$/,
     });
 
     await expect(
@@ -951,8 +953,10 @@ test.describe("docs MDX compatibility", () => {
 
     const localSetupCopy = page
       .locator("article p")
-      .filter({ hasText: "Copy .env.example to .env" });
-    const inlineCode = localSetupCopy.locator("code").first();
+      .filter({ hasText: ".env.example lists the connection keys" });
+    const inlineCode = localSetupCopy
+      .locator("code")
+      .filter({ hasText: /^\.env\.example$/ });
 
     await expect(inlineCode).toHaveText(".env.example");
 
@@ -960,18 +964,26 @@ test.describe("docs MDX compatibility", () => {
       const paragraph = element.closest("p");
       const codeStyle = getComputedStyle(element);
 
+      const lineHeight = paragraph
+        ? parseFloat(getComputedStyle(paragraph).lineHeight)
+        : NaN;
+      const lines = paragraph
+        ? paragraph.getBoundingClientRect().height / lineHeight
+        : NaN;
+
       return {
         codeColor: codeStyle.color,
-        paragraphHeight: paragraph
-          ? Math.round(paragraph.getBoundingClientRect().height)
-          : null,
+        // Inline code must not stretch the lines it sits on, so the paragraph
+        // height stays a whole number of lines.
+        lineOffset: Math.abs(lines - Math.round(lines)),
+        lines: Math.round(lines),
         verticalAlign: codeStyle.verticalAlign,
       };
     });
 
     expect(inlineCodeLayout.codeColor).toBe("rgb(245, 247, 248)");
-    expect(inlineCodeLayout.paragraphHeight).toBeGreaterThanOrEqual(54);
-    expect(inlineCodeLayout.paragraphHeight).toBeLessThanOrEqual(81);
+    expect(inlineCodeLayout.lines).toBeGreaterThanOrEqual(2);
+    expect(inlineCodeLayout.lineOffset).toBeLessThan(0.1);
     expect(inlineCodeLayout.verticalAlign).toBe("middle");
   });
 

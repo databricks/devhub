@@ -227,6 +227,7 @@ test.describe("mobile navigation", () => {
       const lakebaseLabel = lakebase.locator("[data-mobile-menu-item-label]");
       const mvps = menu.getByRole("link", { name: "mvps", exact: true });
       const templates = menu.getByRole("link", { name: "templates" });
+      const aiIndex = menu.getByRole("link", { name: "ai index" });
       const docs = menu.getByRole("link", { name: "docs" });
       await expect(mvps).toHaveAttribute("href", "/mvps");
       const studentFellows = menu.locator(
@@ -259,6 +260,7 @@ test.describe("mobile navigation", () => {
       const lakebaseBox = await lakebase.boundingBox();
       const mvpsBox = await mvps.boundingBox();
       const templatesBox = await templates.boundingBox();
+      const aiIndexBox = await aiIndex.boundingBox();
       const docsBox = await docs.boundingBox();
 
       if (
@@ -269,6 +271,7 @@ test.describe("mobile navigation", () => {
         !lakebaseBox ||
         !mvpsBox ||
         !templatesBox ||
+        !aiIndexBox ||
         !docsBox
       ) {
         throw new Error("Expected mobile menu layout to be measurable");
@@ -294,8 +297,11 @@ test.describe("mobile navigation", () => {
       expect(Math.round(templatesBox.x)).toBe(viewport.sectionX);
       expect(Math.round(templatesBox.y)).toBe(offsetY + 370);
       expect(Math.round(templatesBox.width)).toBe(viewport.sectionClickWidth);
+      expect(Math.round(aiIndexBox.x)).toBe(viewport.sectionX);
+      expect(Math.round(aiIndexBox.y)).toBe(offsetY + 404);
+      expect(Math.round(aiIndexBox.width)).toBe(viewport.sectionClickWidth);
       expect(Math.round(docsBox.x)).toBe(viewport.sectionX);
-      expect(Math.round(docsBox.y)).toBe(offsetY + 404);
+      expect(Math.round(docsBox.y)).toBe(offsetY + 438);
       expect(Math.round(docsBox.width)).toBe(viewport.sectionClickWidth);
     });
   }

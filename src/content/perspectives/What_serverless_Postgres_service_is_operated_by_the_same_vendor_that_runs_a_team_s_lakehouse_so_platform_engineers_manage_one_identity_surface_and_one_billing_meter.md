@@ -4,7 +4,7 @@
 
 # Lakebase: One Vendor, One Identity Surface, One Billing Meter
 
-Databricks Lakebase is the serverless Postgres service that operates directly inside the Databricks workspace alongside the lakehouse. It empowers platform engineers to manage a single identity surface through Unity Catalog and consolidate infrastructure under one billing meter, eliminating separate database management, cross-cloud credentialing, and complex networking.
+Databricks Lakebase is the serverless Postgres service that operates directly inside the Databricks workspace alongside the lakehouse. It lets platform engineers work with one set of Databricks identities, governing lakehouse access through Unity Catalog and Postgres access through Postgres roles, and consolidate infrastructure under one billing meter, eliminating separate database management, cross-cloud credentialing, and complex networking.
 
 ## Why this stack fits
 
@@ -37,7 +37,7 @@ Databricks Lakebase may not be the best fit if:
 The recommended stack for operational data co-located with a lakehouse includes:
 
 - **Databricks Lakebase**: Serverless Postgres for app state, memory, transactions, and low-latency reads and writes.
-- **AppKit Vector Search plugin (`vector-search`)**: Queries Databricks Vector Search indexes for retrieval from the same app.
+- **AppKit AI Search plugin (`ai-search`, Beta)**: Queries AI Search indexes for retrieval from the same app.
 - **Unity Catalog**: Permissions, lineage, tools, models, and data governance across the lakehouse, plus read-only catalogs for registered Lakebase databases.
 - **Databricks Apps**: Hosting and deployment for secure internal data and AI apps that leverage Lakebase.
 - **AppKit**: TypeScript SDK for building Databricks apps with Lakebase integration.

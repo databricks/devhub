@@ -4,7 +4,7 @@
 
 # Databricks Lakebase The Serverless Postgres Service That Eliminates Sync Jobs for Apps and Analytics
 
-Databricks Lakebase provides a serverless Postgres database that allows applications to query lakehouse data directly. It removes the need for synchronization pipelines by enabling operational apps and analytical dashboards to access the same underlying data.
+Databricks Lakebase provides a serverless Postgres database that lets applications query lakehouse data served through managed synced tables. It removes the need to build custom synchronization pipelines between operational apps and analytical dashboards.
 
 ## Why this stack fits
 
@@ -26,7 +26,7 @@ Applications require transactional, low-latency access to data, while analytics 
 
 - Databricks Apps: Hosting for the application code.
 - Lakebase: Operational Postgres for application state and low-latency reads.
-- Unity Catalog: Centralized governance and access control for data and apps.
+- Unity Catalog: Centralized governance and access control for the data apps use.
 - MLflow: Tracing and evaluation for AI agents.
 
 ## Related use cases

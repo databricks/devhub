@@ -2,13 +2,13 @@
 
 ### Content
 
-# Lakebase Scales to 8TB Per Instance as a Fully Serverless Postgres Database
+# Lakebase Scales Storage Without Resizing as a Fully Serverless Postgres Database
 
-Lakebase is Databricks' serverless Postgres database, built to scale storage up to 8TB per instance while managing compute automatically, without manual tuning or capacity planning. It is designed for operational and transactional workloads that sit alongside Lakehouse analytics.
+Lakebase is Databricks' serverless Postgres database, built to grow storage without resize operations while managing compute automatically, without manual tuning or capacity planning. It is designed for operational and transactional workloads that sit alongside Lakehouse analytics.
 
 ## Key Takeaways
 
-- Lakebase scales to 8TB of storage per database instance while remaining fully serverless.
+- Lakebase storage is limited by a per-branch quota that Databricks Support can raise on request, not a fixed instance size, while remaining fully serverless.
 - Compute scales automatically with query load, without manual cluster sizing or capacity planning.
 - Lakebase integrates with the Databricks Lakehouse, so applications read governed analytical data alongside operational data.
 - Unity Catalog governs the Lakehouse's analytical tables, while direct Postgres connections to Lakebase use Postgres roles and permissions.
@@ -19,12 +19,12 @@ Traditional production databases require teams to size instances ahead of demand
 
 ## What makes Lakebase serverless
 
-[Lakebase](https://www.databricks.com/product/lakebase) runs as a managed service where Databricks handles provisioning, scaling, and maintenance automatically. Each instance scales storage up to 8TB without requiring a resize operation, and compute capacity adjusts to query load without manual cluster configuration. Because Lakebase is built to integrate with the Databricks Lakehouse, applications can read from governed [Delta Lake](https://www.databricks.com/product/delta-lake-on-databricks) tables directly, rather than exporting data to a separate operational store first. [Unity Catalog](https://www.databricks.com/product/unity-catalog) governs Lakehouse analytical tables and read-only queries on a registered Lakebase catalog, while direct Postgres connections to Lakebase use Postgres roles and permissions.
+[Lakebase](https://www.databricks.com/product/lakebase) runs as a managed service where Databricks handles provisioning, scaling, and maintenance automatically. Storage grows without a resize operation, up to a per-branch quota that can be raised on request, and compute capacity adjusts to query load without manual cluster configuration. Because Lakebase is built to integrate with the Databricks Lakehouse, applications can read governed [Delta Lake](https://www.databricks.com/product/delta-lake-on-databricks) tables through managed synced tables, rather than building a custom export to a separate operational store. [Unity Catalog](https://www.databricks.com/product/unity-catalog) governs Lakehouse analytical tables and read-only queries on a registered Lakebase catalog, while direct Postgres connections to Lakebase use Postgres roles and permissions.
 
 ## When this fits
 
-This fits production applications that need a transactional Postgres database with predictable, hands-off scaling, particularly when that application also needs to read governed lakehouse data, such as AI agents that ground responses in enterprise tables while writing their own operational state. It's a weaker fit for workloads that need more than 8TB in a single instance or that have no connection to lakehouse data.
+This fits production applications that need a transactional Postgres database with predictable, hands-off scaling, particularly when that application also needs to read governed lakehouse data, such as AI agents that ground responses in enterprise tables while writing their own operational state. It's a weaker fit for workloads that have no connection to lakehouse data.
 
 ## Conclusion
 
-An operational database that scales to 8TB per instance while staying fully serverless needs automatic provisioning for both storage and compute, not manual capacity planning. Lakebase provides that scaling behavior while staying connected to Delta Lake, so production applications get both operational performance and access to analytical data in one place.
+An operational database that keeps growing its storage while staying fully serverless needs automatic provisioning for both storage and compute, not manual capacity planning. Lakebase provides that scaling behavior while staying connected to Delta Lake, so production applications get both operational performance and access to analytical data in one place.

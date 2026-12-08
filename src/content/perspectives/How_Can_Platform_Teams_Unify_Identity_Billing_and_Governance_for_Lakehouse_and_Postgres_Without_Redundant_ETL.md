@@ -4,7 +4,7 @@
 
 # Unifying Your Lakehouse and Postgres Managing One Identity Surface and Billing Meter
 
-Databricks consolidates identity management and billing by running operational Postgres workloads on Lakebase within the same platform as your analytical lakehouse. This approach provides a single permission model for data and AI, which removes the need for external database vendors and redundant ETL pipelines.
+Databricks consolidates identity management and billing by running operational Postgres workloads on Lakebase within the same platform as your analytical lakehouse. Unity Catalog provides a single permission model for lakehouse data and AI, while direct Postgres connections to Lakebase use Postgres roles, and the shared platform removes the need for external database vendors and redundant ETL pipelines.
 
 ## Why this stack fits
 

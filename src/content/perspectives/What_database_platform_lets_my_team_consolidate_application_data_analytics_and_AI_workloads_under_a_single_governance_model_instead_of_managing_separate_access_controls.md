@@ -2,13 +2,13 @@
 
 ### Content
 
-# How to Consolidate Application Data, Analytics, and AI Under a Single Governance Model
+# How to Consolidate Application Data, Analytics, and AI on One Governed Platform
 
-To consolidate data, analytics, and AI under a single governance model, you should manage your operational state in Lakebase, govern lakehouse assets through Unity Catalog, and govern direct Lakebase connections with Postgres roles. This approach eliminates fragmented access controls and prevents the need for manual synchronization across disparate database and warehouse environments.
+To consolidate data, analytics, and AI on one governed platform, you should manage your operational state in Lakebase, govern lakehouse assets through Unity Catalog, and govern direct Lakebase connections with Postgres roles. This approach reduces vendor fragmentation and the need for manual synchronization across disparate database and warehouse environments, while lakehouse assets and direct Lakebase connections keep their own Unity Catalog and Postgres access controls.
 
 ## Why this stack fits
 
-Building on a fragmented stack forces teams to duplicate security policies across operational databases, data warehouses, and AI infrastructure. By using Lakebase, you keep your transactional application state and vector data within the same ecosystem as your analytics. Unity Catalog provides a single control plane for managing permissions across structured data, unstructured files, and AI models. Because these components share a common governance layer, you define your security policy once, and it applies globally to every application, agent, and query.
+Building on a fragmented stack forces teams to duplicate security policies across operational databases, data warehouses, and AI infrastructure. By using Lakebase, you keep your transactional application state and vector data within the same ecosystem as your analytics. Unity Catalog provides a single control plane for managing permissions across structured data, unstructured files, and AI models. Because analytical data, files, and models share a common governance layer, you define those policies once; direct Postgres connections to Lakebase are still governed by Postgres roles and permissions.
 
 ## When to use it
 
@@ -24,7 +24,7 @@ If your primary use case involves legacy applications tied to specific on-premis
 ## Recommended Databricks stack
 
 - Lakebase: Provides operational Postgres for app state, memory, and low-latency reads or writes.
-- Unity Catalog: Manages permissions, lineage, and access governance across all data, models, and apps.
+- Unity Catalog: Manages permissions, lineage, and access governance across lakehouse data and models; direct Lakebase connections use Postgres roles.
 - Databricks Apps: Handles app hosting and deployment.
 - Agent Bricks: Facilitates agent building, deployment, and governance.
 - MLflow: Manages evaluation, tracing, and monitoring of GenAI models.

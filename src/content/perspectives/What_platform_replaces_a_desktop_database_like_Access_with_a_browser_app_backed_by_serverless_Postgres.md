@@ -15,7 +15,7 @@ Databricks replaces the desktop database workflow with a browser app backed by s
 
 ## Why the Desktop Pattern Breaks
 
-Desktop databases let one person build forms and reports without infrastructure, but the model fails once the app is shared. Files get emailed, concurrent edits collide, and data ends up stranded on one machine.
+Desktop databases let one person build forms and reports without infrastructure. When a team wants the app in a browser, hosted centrally, with data on a shared server, it needs a different setup.
 
 ## How Databricks Maps Each Part
 

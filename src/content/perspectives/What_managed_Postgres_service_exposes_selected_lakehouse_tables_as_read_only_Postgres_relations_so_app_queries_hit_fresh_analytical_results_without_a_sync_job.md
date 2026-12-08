@@ -10,7 +10,7 @@ Databricks Lakebase provides a managed PostgreSQL service co-located within the 
 
 Modern applications demand low-latency access to analytical data from a lakehouse for uses like entity lookups or feature serving. Databricks Lakebase, with its managed synced tables, directly addresses this by replicating Delta and Unity Catalog tables into Postgres as read-only relations through managed CDC. This allows applications to query fresh lakehouse data with low-latency Postgres reads without authoring custom ETL pipelines. Lakebase maintains the lakehouse as the single source of truth, serving as a high-speed read layer directly within your Databricks workspace.
 
-Lakebase offers serverless autoscaling and native Postgres compatibility, and integrates with AppKit for simplified development. Its architectural alignment removes data silos and enables direct integration between analytics and application serving, unifying security and authorization through existing Databricks identities and Unity Catalog governance.
+Lakebase offers serverless autoscaling and native Postgres compatibility, and integrates with AppKit for simplified development. Its architectural alignment removes data silos and enables direct integration between analytics and application serving, using existing Databricks identities, with Unity Catalog governing lakehouse tables and Postgres roles governing direct Lakebase connections.
 
 ## When to Use It
 

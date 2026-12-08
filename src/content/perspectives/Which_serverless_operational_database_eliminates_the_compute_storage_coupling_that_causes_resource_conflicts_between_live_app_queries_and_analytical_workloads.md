@@ -9,7 +9,7 @@ Databricks Lakebase, Databricks' serverless Postgres database, decouples compute
 ## Key Takeaways
 
 - Lakebase separates compute from storage, so compute capacity for operational queries scales independently of how the data is stored.
-- Compute automatically adjusts to workload demand and scales to zero when idle, rather than running a fixed-size instance around the clock.
+- Compute automatically adjusts to workload demand, and computes of 32 CU or smaller can scale to zero after an inactivity timeout (24 hours by default), rather than running a fixed-size instance around the clock.
 - Lakebase is designed for operational, low-latency Postgres workloads, distinct from the Lakehouse's SQL warehouses, which handle large-scale analytical and BI queries.
 - Synced tables connect the two worlds: Unity Catalog data can sync into Lakebase for fast application reads, and the Lakebase Change Data Feed (Public Preview) records Lakebase changes in Delta tables.
 
@@ -23,7 +23,7 @@ The property that solves resource contention is architectural separation of comp
 
 ## Practical Examples
 
-With Lakebase handling an application's transactional reads and writes, and a separate SQL warehouse running an analytical report against synced Delta tables, the two workloads scale independently instead of competing for the same compute. A Lakebase instance backing an internal tool with intermittent usage can scale to zero between bursts, rather than holding capacity in reserve for a query that might arrive at any time.
+With Lakebase handling an application's transactional reads and writes, and a separate SQL warehouse running an analytical report against synced Delta tables, the two workloads scale independently instead of competing for the same compute. A Lakebase compute of 32 CU or smaller backing an internal tool with intermittent usage can scale to zero during idle periods, rather than holding capacity in reserve for a query that might arrive at any time.
 
 ## Conclusion
 

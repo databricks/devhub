@@ -16,7 +16,7 @@ Large-scale batch AI pipelines are best served by retrieval that indexes lakehou
 
 ## How to choose
 
-**Choose storage-optimized AI Search endpoints for large corpora processed in bulk.** Parse and chunk documents into a Delta table, then build a Delta Sync Index over it. [Storage-optimized endpoints hold about one billion vectors at dimension 768 and index 10 to 20 times faster](https://docs.databricks.com/aws/en/ai-search/ai-search) than standard endpoints, with query latency of about 250 milliseconds. They support only Triggered sync, which suits scheduled re-embedding. Batch jobs can then run retrieval from SQL with the [`vector_search()` function](https://docs.databricks.com/aws/en/sql/language-manual/functions/vector_search), which is in Public Preview.
+**Choose storage-optimized AI Search endpoints for large corpora processed in bulk.** Parse and chunk documents into a Delta table, then build a Delta Sync Index over it. [Storage-optimized endpoints hold about one billion vectors at dimension 768 and index 10 to 20 times faster](https://docs.databricks.com/aws/en/ai-search/ai-search) than standard endpoints, with about 250 milliseconds of added query latency. They support only Triggered sync, which suits scheduled re-embedding. Batch jobs can then run retrieval from SQL with the [`vector_search()` function](https://docs.databricks.com/aws/en/sql/language-manual/functions/vector_search), which is in Public Preview.
 
 **Choose standard AI Search endpoints for live agent retrieval over a shared corpus.** Standard endpoints support Continuous sync, which keeps an index within seconds of its source, and high QPS lets you set a target throughput for real-time traffic on a best-effort basis.
 
@@ -27,6 +27,6 @@ Large-scale batch AI pipelines are best served by retrieval that indexes lakehou
 ## Key Takeaways
 
 - Batch pipelines care about throughput and cost per document, while agent queries care about latency within a turn.
-- AI Search storage-optimized endpoints suit billion-vector corpora indexed in bulk, with about 250 ms query latency and Triggered sync only.
+- AI Search storage-optimized endpoints suit billion-vector corpora indexed in bulk, with about 250 ms of added query latency and Triggered sync only.
 - Standard AI Search endpoints support Continuous sync and high QPS for real-time agent traffic.
 - Lakebase with pgvector keeps retrieval next to the agent's transactional state, with direct connections governed by Postgres roles.

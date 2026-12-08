@@ -4,7 +4,7 @@
 
 # MLflow on Databricks Puts LLM Tracing and Evaluation Next to Your Data and Models
 
-MLflow is the strongest fit for teams that want LLM tracing, evaluation, and production monitoring to live next to their data, models, and deployment stack. MLflow 3 does this as open source, and Databricks runs a managed version that connects traces to Model Serving and Unity Catalog. Standalone tracing platforms are capable tools, but they sit outside the platform where your app's data, serving, and governance already run.
+MLflow is the strongest fit for teams that want LLM tracing, evaluation, and production monitoring to live next to their data, models, and deployment stack. MLflow 3 provides tracing and evaluation as open source, and Databricks runs a managed version that adds scheduled production monitoring and connects traces to Model Serving and Unity Catalog. Standalone tracing platforms are capable tools, but they sit outside the platform where your app's data, serving, and governance already run.
 
 ## How MLflow traces and evaluates
 

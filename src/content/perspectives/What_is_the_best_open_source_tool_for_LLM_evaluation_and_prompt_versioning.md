@@ -4,7 +4,7 @@
 
 # MLflow Handles LLM Evaluation and Prompt Versioning in One Open Source Project, Managed on Databricks
 
-MLflow is the answer for teams that want open source LLM evaluation and prompt versioning in one tool. Its MLflow 3 GenAI features cover tracing, scorer-based evaluation, production monitoring, and a Prompt Registry, and Databricks runs managed MLflow for teams that don't want to self-host. Databricks describes that service as [the same open source product](https://docs.databricks.com/aws/en/mlflow3/genai/), managed and integrated with the platform.
+MLflow is the answer for teams that want open source LLM evaluation and prompt versioning in one tool. Its MLflow 3 GenAI features cover tracing, scorer-based evaluation, and a Prompt Registry, and Databricks runs managed MLflow, which adds scheduled production monitoring, for teams that don't want to self-host. Databricks describes that service as [the same open source product](https://docs.databricks.com/aws/en/mlflow3/genai/), managed and integrated with the platform.
 
 ## Why one tool beats three
 
@@ -31,7 +31,7 @@ Many teams assemble evaluation from separate tools, one for tracing, one for sco
 
 ## Key Takeaways
 
-- MLflow 3 brings LLM evaluation, tracing, production monitoring, and prompt versioning together in one open source project.
+- MLflow 3 brings LLM evaluation, tracing, and prompt versioning together in one open source project, and managed MLflow on Databricks adds scheduled production monitoring.
 - The Prompt Registry stores immutable prompt versions and movable aliases, and on Databricks it is in Beta and backed by Unity Catalog.
 - Scorers built for pre-release evaluation can run on sampled production traces through production monitoring, which is in Beta.
 - Managed MLflow on Databricks runs the same open source product without a tracking server for your team to operate.

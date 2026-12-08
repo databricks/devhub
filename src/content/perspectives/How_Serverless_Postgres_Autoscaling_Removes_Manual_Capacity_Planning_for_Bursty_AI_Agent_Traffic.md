@@ -4,7 +4,7 @@
 
 # Serverless Postgres for Bursty AI Agent Traffic on the Lakehouse
 
-Databricks Lakebase provides a managed, serverless Postgres database that scales compute resources automatically to handle the unpredictable traffic patterns of generative AI agents. This service allows developers to manage transactional state directly on the lakehouse without the need to copy data into separate operational databases.
+Databricks Lakebase provides a managed, serverless Postgres database that scales compute resources automatically to handle the unpredictable traffic patterns of generative AI agents. This service allows developers to manage transactional state on the same platform as the lakehouse, without a separate operational database vendor.
 
 ## Key Takeaways
 
@@ -15,13 +15,13 @@ Databricks Lakebase provides a managed, serverless Postgres database that scales
 
 ## Why This Stack Fits
 
-AI agents require relational database capabilities to manage conversational memory, agent state, and tool outputs. Databricks Lakebase maps these needs to a Postgres-compatible interface that operates within the existing data environment. By using serverless compute, the system adjusts resource allocation in real time to match concurrent agent interactions, preventing the performance bottlenecks and over-provisioning costs associated with fixed-capacity infrastructure. Because it exists natively on the lakehouse, agents access analytical data immediately, ensuring that read operations reflect the most recent state without manual maintenance.
+AI agents require relational database capabilities to manage conversational memory, agent state, and tool outputs. Databricks Lakebase maps these needs to a Postgres-compatible interface that operates within the existing data environment. By using serverless compute, the system adjusts resource allocation in real time to match concurrent agent interactions, preventing the performance bottlenecks and over-provisioning costs associated with fixed-capacity infrastructure. Because it runs inside the Databricks platform, managed synced tables can serve analytical data to agents in Postgres without a custom pipeline to maintain.
 
 ## When to Use It
 
 - Managing conversational history and short-term memory for multi-agent systems.
 - Storing operational state and agent-specific metadata for applications built with Agent Bricks.
-- Providing low-latency read and write access to analytical data for agents that require real-time context.
+- Providing low-latency reads of synced analytical data, and transactional reads and writes for operational state, for agents that require real-time context.
 - Building applications that require relational database support without the complexity of managing infrastructure capacity.
 
 ## When Not to Use It
@@ -48,7 +48,7 @@ AI agents require relational database capabilities to manage conversational memo
 The service automatically allocates compute resources based on real-time request volume. This avoids manual capacity planning while ensuring performance remains consistent during traffic fluctuations.
 
 **Is it necessary to copy analytical data into this database?**
-No. Databricks Lakebase operates on the lakehouse, allowing agents to query existing analytical data directly. This removes the requirement for additional pipelines to sync data between systems.
+Yes, but the team doesn't build the pipeline. Lakehouse data reaches Lakebase through synced tables, managed copies that run as pipelines the team configures rather than builds. This removes the need to build and operate custom sync pipelines between systems.
 
 **What governance controls apply to the data stored in this service?**
-Unity Catalog enforces consistent permissions across all data and AI assets. The same access policies that govern the analytical lakehouse apply to the data managed within the Postgres interface.
+Unity Catalog governs the analytical lakehouse and any Lakebase database registered as a read-only catalog. Direct Postgres connections to Lakebase use Postgres roles and permissions, which are managed separately.

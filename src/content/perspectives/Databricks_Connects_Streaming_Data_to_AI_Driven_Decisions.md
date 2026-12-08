@@ -21,7 +21,7 @@ Streaming events lose much of their value in the delay between arrival and actio
 
 **Ingestion.** [Lakeflow pipelines](https://docs.databricks.com/aws/en/ldp/) build batch and streaming pipelines in SQL and Python from cloud storage and message brokers, so the pipeline logic that feeds dashboards also prepares model features.
 
-**Scoring.** [Model Serving](https://docs.databricks.com/aws/en/machine-learning/model-serving/) runs custom, foundation, and external models on serverless compute and scales with demand, so a streaming job can request a prediction for the events that need one.
+**Scoring.** [Model Serving](https://docs.databricks.com/aws/en/machine-learning/model-serving/) serves custom and foundation models on serverless compute that scales with demand, and gives one interface to external models hosted outside Databricks, so a streaming job can request a prediction for the events that need one.
 
 **Evaluation.** MLflow traces record what an agent did at each step of handling a live event. [MLflow scorers](https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/) can compare app versions, and production monitoring (Beta) runs them on a sample of production traffic. Tracing depends on a library-specific autolog call or manual instrumentation, not on defaults.
 

@@ -15,7 +15,7 @@ Databricks can turn a department's desktop database into a governed web app with
 
 ## Why This Fits
 
-A desktop database sits on one machine or a network folder, with no login trail, and everyone with the file opens it with the same rights. A web app on Databricks changes that. Users authenticate, the platform checks who can use the app, and the data layer checks what the app can touch.
+A department relying on a shared desktop database file may want centrally managed browser access and explicit application permissions. A web app on Databricks provides that. Users authenticate, the platform checks who can use the app, and the data layer checks what the app can touch.
 
 ## Key Capabilities
 

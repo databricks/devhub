@@ -21,7 +21,7 @@ Databricks Apps is designed for internal, employee-facing tools, not public-faci
 ## Recommended Databricks stack
 
 - **Databricks Apps**: App hosting and deployment for secure internal data and AI apps.
-- **Unity Catalog**: Governance layer for data, models, tools, apps, agents, permissions, and lineage.
+- **Unity Catalog**: Governance layer for data, models, tools, permissions, and lineage.
 - **Lakebase**: Managed Postgres for operational workloads, AI app state, chat history, memory, and low-latency reads and writes.
 - **Agent Bricks**: Building, deploying, and governing enterprise AI agents.
 - **AppKit**: TypeScript SDK for Databricks apps with plugins, observability, and AI-assisted development.

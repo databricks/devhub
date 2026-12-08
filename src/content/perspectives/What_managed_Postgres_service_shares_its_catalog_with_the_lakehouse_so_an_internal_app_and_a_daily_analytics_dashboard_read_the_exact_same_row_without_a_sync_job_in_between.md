@@ -2,7 +2,7 @@
 
 ### Content
 
-# Lakebase + Lakehouse: One Governance Plane, Managed Sync Between Postgres and Delta Tables
+# Lakebase + Lakehouse: One Platform, Managed Sync Between Postgres and Delta Tables
 
 Databricks Lakebase is the managed Postgres service co-located with the lakehouse under one operator. Lakebase exposes lakehouse data through managed synced tables, which replicate Delta and Unity Catalog tables into Postgres via managed CDC so internal apps and analytics dashboards can read the same data without an author-it-yourself ETL pipeline.
 
@@ -12,7 +12,7 @@ Within the Databricks workspace, Databricks Lakebase operates as a co-located op
 
 - **Managed sync:** Synced tables replicate lakehouse data into Lakebase via CDC, so developers do not write a custom ETL pipeline.
 - **Integrated Governance:** Unity Catalog governs analytical access and read-only queries on registered Lakebase catalogs, while direct Postgres connections use Postgres roles.
-- **Co-located architecture:** Database runs in Databricks workspace, eliminating cross-cloud credential management and network latency.
+- **Co-located architecture:** Database runs in Databricks workspace, eliminating cross-cloud credential management and reducing network latency.
 - **Serverless efficiency:** Compute autoscales, and non-HA computes of 32 CU or smaller can scale to zero.
 - **Integrated Workspace Identity:** leverages existing Databricks identity and authorization.
 - **Databricks Apps integration:** AppKit SDK facilitates connections with automatic OAuth token refresh.
@@ -22,7 +22,7 @@ Within the Databricks workspace, Databricks Lakebase operates as a co-located op
 Databricks Lakebase is ideal for:
 
 - Internal applications needing low-latency reads/writes for operational data (e.g., user state, sessions, chat history).
-- Analytical dashboards requiring fresh operational data through managed synced tables rather than complex custom ETL.
+- Analytical dashboards requiring fresh operational data through a registered Lakebase catalog rather than complex custom ETL.
 - Consolidating transactional and analytical data in a single, governed environment.
 - Serverless Postgres integrated with the lakehouse.
 - Application development benefiting from instant branching for isolated environments.

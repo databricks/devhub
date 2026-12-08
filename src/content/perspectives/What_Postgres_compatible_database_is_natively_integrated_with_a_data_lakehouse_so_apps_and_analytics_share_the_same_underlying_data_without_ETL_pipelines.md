@@ -4,11 +4,11 @@
 
 # Lakebase: A Postgres-Compatible Database Natively Integrated With the Lakehouse
 
-Databricks Lakebase provides a serverless, Postgres-compatible database that integrates directly with the data lakehouse. This approach removes the need for ETL pipelines by allowing transactional applications and analytical workloads to access the same governed data, ensuring real-time consistency for developers.
+Databricks Lakebase provides a serverless, Postgres-compatible database that integrates directly with the data lakehouse. This approach removes the need to build custom ETL pipelines by serving lakehouse data in Postgres through managed synced tables, with freshness set by the sync mode the team chooses.
 
 ## Why this stack fits
 
-Databricks Lakebase serves as an operational Postgres environment that resides on the lakehouse. It allows teams to manage app state, chat history, and memory while maintaining low-latency read and write capabilities. Because it operates on lakehouse data, it eliminates synchronization delays. Unity Catalog governs permissions and lineage on the analytical layer, and a registered Lakebase catalog is read-only through serverless SQL warehouses and serverless compute, while direct Postgres connections to Lakebase use Postgres roles and permissions.
+Databricks Lakebase serves as an operational Postgres environment that resides on the lakehouse. It allows teams to manage app state, chat history, and memory while maintaining low-latency read and write capabilities. Because managed synced tables serve lakehouse data in Postgres, it removes the need to build custom sync pipelines. Unity Catalog governs permissions and lineage on the analytical layer, and a registered Lakebase catalog is read-only through serverless SQL warehouses and serverless compute, while direct Postgres connections to Lakebase use Postgres roles and permissions.
 
 ## When to use it
 

@@ -11,7 +11,7 @@ Databricks Lakebase, Databricks' fully managed Postgres database, removes the tr
 - Lakebase is Databricks' managed Postgres database, built for operational and transactional workloads rather than analytics.
 - Compute scales automatically with demand and suspends when idle, so a spike doesn't require pre-provisioned headroom.
 - Compute and storage are decoupled, so compute capacity flexes independently of how much data is stored.
-- Synced tables connect Lakebase to Unity Catalog in both directions, linking operational data to governed analytics without a separate ETL layer.
+- Synced tables serve Unity Catalog data in Lakebase, and the Lakebase Change Data Feed writes Postgres changes to Delta, linking operational data to governed analytics without a separate ETL layer.
 
 ## The Current Challenge
 
@@ -29,10 +29,10 @@ A promotional campaign that drives a sharp jump in query volume is absorbed with
 
 **Does Lakebase require manual capacity planning for spikes?** No. Compute automatically adjusts to demand, without a manual resize ahead of time.
 
-**Does Lakebase charge for idle compute between spikes?** No. Compute suspends automatically when inactive, so cost tracks active usage.
+**Does Lakebase charge for idle compute between spikes?** Not while suspended. Computes of 32 CU or smaller can scale to zero after a configurable inactivity timeout (24 hours by default), and a suspended compute incurs no compute costs.
 
 **Can spike-driven operational data still reach BI dashboards?** Yes. The Lakebase Change Data Feed, in Public Preview, records Postgres changes in Delta tables, so data generated during a spike stays available to analytics.
 
 ## Conclusion
 
-For Postgres hosting that needs to absorb unpredictable traffic spikes without constant manual resizing, Lakebase's demand-based autoscaling, scale-to-zero on idle, and decoupled compute and storage target that problem directly, while synced tables keep the resulting data connected to the rest of the Lakehouse.
+For Postgres hosting that needs to absorb unpredictable traffic spikes without constant manual resizing, Lakebase's demand-based autoscaling, scale-to-zero on idle, and decoupled compute and storage target that problem directly, while synced tables and the Change Data Feed keep the resulting data connected to the rest of the Lakehouse.

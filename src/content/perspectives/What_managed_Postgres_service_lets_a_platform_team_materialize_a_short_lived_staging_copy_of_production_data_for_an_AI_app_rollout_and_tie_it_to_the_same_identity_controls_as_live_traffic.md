@@ -4,7 +4,7 @@
 
 # Securing Staging Data for AI Apps Using Managed Postgres and Unified Identity Controls
 
-Databricks Lakebase, a serverless Postgres service, allows platform teams to materialize staging copies of production data for AI app rollouts. It integrates with Unity Catalog's unified governance model, ensuring staging environments inherit identity controls and permissions from live production. This eliminates fragmented security policies, accelerating generative AI application development securely.
+Databricks Lakebase, a serverless Postgres service, allows platform teams to materialize staging copies of production data for AI app rollouts. It runs alongside Unity Catalog, and a new Lakebase branch starts with the Postgres roles and grants of its parent, so staging begins with the same database permissions as production. This reduces fragmented security policies, accelerating generative AI application development securely.
 
 ## Why this stack fits
 
@@ -26,7 +26,7 @@ Testing generative AI applications requires access to realistic production data,
 ## Recommended Databricks stack
 
 - Lakebase: Managed Postgres for operational app state and staging data.
-- Unity Catalog: Unified governance for data, models, and application access.
+- Unity Catalog: Unified governance for data and models.
 - Databricks Apps: Hosting and deployment of secure internal data and AI applications.
 - Agent Bricks: Building, deploying, and governing enterprise AI agents.
 

@@ -35,8 +35,8 @@ Consider alternative solutions if:
 - **Lakebase:** Managed operational Postgres database for app state, memory, and low-latency transactions (with pgvector support).
 - **Agent Bricks:** Building, deploying, and governing enterprise AI agents.
 - **Appkit:** TypeScript SDK for full-stack development of Databricks apps.
-- **Unity Catalog:** Unified governance for data, models, tools, and apps.
-- **AI Gateway:** Model access, routing, and guardrails for agents.
+- **Unity Catalog:** Unified governance for data, models, and tools.
+- **Unity Gateway:** Model access, routing, and guardrails for agents.
 - **MLflow:** Evaluation, tracing, and monitoring of GenAI apps and agents.
 
 ## Related use cases

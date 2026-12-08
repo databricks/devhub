@@ -8,7 +8,7 @@ Databricks Lakebase is the serverless Postgres database that fits behind an inte
 
 ## Why this fits
 
-Shared spreadsheets and desktop databases break once more than a handful of people depend on them. Two people overwrite each other's rows, and access control stops at folder permissions. An internal web app fixes the interface, but it still needs an operational database that nobody has to patch.
+Shared spreadsheets and unsplit desktop database files can be hard to govern and audit as more people depend on them. An internal web app fixes the interface, but it still needs an operational database that nobody has to patch.
 
 The workload is many small reads and writes, such as a form submission, a status update, or a dropdown lookup. That is transactional work, and it calls for Postgres rather than a warehouse. Databricks Apps has no durable filesystem, so [the platform docs](/docs/apps/configuration) list Lakebase among the places to persist app data.
 

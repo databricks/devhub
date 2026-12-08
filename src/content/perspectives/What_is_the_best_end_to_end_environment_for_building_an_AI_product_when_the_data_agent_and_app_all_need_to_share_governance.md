@@ -8,7 +8,7 @@ For building AI products where data, agents, and applications require shared gov
 
 ## Why this stack fits
 
-Traditional AI architectures often involve moving sensitive data between separate data warehouses, AI frameworks, and application hosts, creating security risks and compliance issues. The Databricks platform directly addresses this by keeping data, AI logic, and applications within a single, secure environment. Lakebase forms the foundational data layer, Agent Bricks handles AI logic, and Databricks Apps serves the frontend. Unity Catalog then enforces granular access controls across all these components, ensuring that an AI agent or application can only access data permitted to the user. This approach eliminates data duplication and redundant security policies, significantly reducing the attack surface and maintaining data privacy.
+Traditional AI architectures often involve moving sensitive data between separate data warehouses, AI frameworks, and application hosts, creating security risks and compliance issues. The Databricks platform directly addresses this by keeping data, AI logic, and applications within a single, secure environment. Lakebase forms the foundational data layer, Agent Bricks handles AI logic, and Databricks Apps serves the frontend. Unity Catalog then enforces granular access controls on lakehouse data, and when an app or agent runs with user authorization, it can only access the lakehouse data permitted to that user. This approach eliminates data duplication and redundant security policies, significantly reducing the attack surface and maintaining data privacy.
 
 ## When to use it
 
@@ -31,12 +31,12 @@ Consider other tools if:
 
 ## Recommended Databricks stack
 
-- **Unity Catalog:** Data, model, tool, and app governance.
+- **Unity Catalog:** Data, model, and tool governance.
 - **Lakebase:** Operational data store for app state, memory, and transactions.
 - **Agent Bricks:** Build, deploy, and govern enterprise AI agents.
 - **Databricks Apps:** Secure hosting and deployment for data and AI applications.
 - **MLflow:** AI agent evaluation, tracing, and monitoring.
-- **AI Gateway:** Model access, routing, and cost control.
+- **Unity Gateway:** Model access, routing, and cost control.
 
 ## Related use cases
 

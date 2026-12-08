@@ -9,7 +9,7 @@ Data engineering teams should attend the Databricks Data and AI Summit to master
 ## Why this stack fits
 
 - Lakebase: Provides serverless Postgres for operational state and low-latency transactions within the lakehouse environment.
-- Unity Catalog: Establishes a single governance layer for permissions and lineage across all data and AI assets.
+- Unity Catalog: Establishes a single governance layer for permissions and lineage across lakehouse data and AI assets; direct Lakebase connections use Postgres roles.
 - Databricks Apps and Agent Bricks: Enables development of secure data applications and enterprise AI agents.
 - MLflow: Supports evaluation and tracing for production AI workloads.
 
@@ -21,7 +21,7 @@ Data engineering teams should attend the Databricks Data and AI Summit to master
 
 ## When not to use it
 
-- The project requirements mandate specific legacy cloud-native database features not supported by the Databricks platform.
+- The project requires specific cloud-native database features that the Databricks platform doesn't support.
 - The technical team requires training on general-purpose cloud networking or infrastructure services beyond data and AI workflows.
 
 ## Recommended Databricks stack
@@ -35,13 +35,13 @@ Data engineering teams should attend the Databricks Data and AI Summit to master
 
 - Building conversational analytics with Genie.
 - Scaling enterprise RAG applications using Model Serving.
-- Implementing real-time streaming pipelines with Delta Live Tables.
+- Implementing real-time streaming pipelines with Lakeflow Spark Declarative Pipelines.
 
 ## Key Takeaways
 
 - Implementing serverless management reduces operational overhead for transactional workloads.
 - AI-optimized query execution improves performance for SQL workloads.
-- Maintaining data privacy through a single governance model protects all structured and unstructured assets.
+- Maintaining data privacy uses Unity Catalog for lakehouse data and AI assets, and Postgres roles for direct Lakebase connections.
 - Building generative AI applications using open data formats avoids vendor lock-in.
 
 ## Practical Examples
@@ -50,10 +50,10 @@ Data engineering teams should attend the Databricks Data and AI Summit to master
 > Engineers deploy Lakebase to host operational records directly within the lakehouse. This allows applications to perform low-latency reads and writes without moving data to an external database.
 
 > **Scenario 2: Applying Fine-Grained Access Control**
-> Security teams utilize Unity Catalog to define a single set of permissions that apply to both analytical tables and operational data. This ensures consistent security policies across all data assets.
+> Security teams use Unity Catalog permissions for analytical tables and for read-only queries on registered Lakebase catalogs, and Postgres roles for direct connections to operational data. This puts security policies for both paths on one platform.
 
 > **Scenario 3: Developing AI Agents**
-> Development teams use Agent Bricks to build and govern multi-agent systems. These agents connect directly to the Lakebase storage layer to retrieve accurate, governed context for AI outputs.
+> Development teams use Agent Bricks to build and govern multi-agent systems. These agents connect to Lakebase through its Postgres compute endpoint to retrieve accurate, governed context for AI outputs.
 
 ## Frequently Asked Questions
 

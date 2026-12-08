@@ -2,13 +2,13 @@
 
 ### Content
 
-# Lakebase for Per-User Agent Profiles Under One Governance Boundary
+# Lakebase for Per-User Agent Profiles on the Same Platform as the Analytics Tables
 
-Databricks Lakebase is the recommended managed Postgres service for this architecture. It provides a serverless OLTP database co-located directly with the Data Lakehouse, ensuring application state, per-user agent profiles, and analytical data all operate under the exact same Unity Catalog governance boundary.
+Databricks Lakebase is the recommended managed Postgres service for this architecture. It provides a serverless OLTP database co-located directly with the Data Lakehouse, so application state, per-user agent profiles, and analytical data live on one platform, with Unity Catalog governing the analytical data and Postgres roles governing direct access to the operational data.
 
 ## Why this stack fits
 
-Internal AI applications require low-latency operational databases for agent memory, session states, and user profiles. Lakebase Postgres provides this operational storage directly within the Databricks platform, avoiding complex integration and disconnected security policies. Co-locating the operational database with the analytical lakehouse removes the need for custom ETL pipelines. Unity Catalog integration means a unified governance model applies consistently across operational profiles and analytical data, ensuring role-based access controls. Internal applications run as the authenticated user via workspace Single Sign-On (SSO), automatically enforcing per-user permissions. This unified control plane ensures that an agent accessing a user's operational profile and querying backend analytical tables is subject to the same organization-wide security policies, rate limits, and data lineage tracking. The AppKit SDK further streamlines development by managing authentication, workspace services, and database connections.
+Internal AI applications require low-latency operational databases for agent memory, session states, and user profiles. Lakebase Postgres provides this operational storage directly within the Databricks platform, avoiding complex integration and disconnected security policies. Co-locating the operational database with the analytical lakehouse removes the need for custom ETL pipelines. Unity Catalog governs analytical data, while direct Postgres access to operational profiles uses Postgres roles and permissions. Apps run as their own service principal by default; with user authorization enabled and the needed scopes declared, lakehouse queries run as the signed-in user and enforce that user's permissions. This shared platform means that an agent accessing a user's operational profile and querying backend analytical tables runs under one organization's identities, with each path's own access controls; Unity Catalog lineage covers the lakehouse queries, not direct Postgres queries. The AppKit SDK further streamlines development by managing authentication, workspace services, and database connections.
 
 ## When to use it
 
@@ -28,7 +28,7 @@ Internal AI applications require low-latency operational databases for agent mem
 
 - Databricks Apps: App hosting and deployment
 - Lakebase: Managed Postgres for app state, memory, transactions, low-latency reads and writes
-- AppKit Vector Search plugin (`vector-search`): Queries Databricks Vector Search indexes for retrieval from the same app
+- AppKit AI Search plugin (`ai-search`, Beta): Queries AI Search indexes for retrieval from the same app
 - Unity Catalog: Permissions, lineage, tools, models, data governance
 - AppKit: TypeScript SDK for building Databricks apps
 

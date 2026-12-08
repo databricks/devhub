@@ -4,18 +4,18 @@
 
 # Lakebase Access-Controlled Postgres for Chatbot Session Resumption Across Redeployments
 
-Databricks Lakebase is the serverless Postgres database for AI, serving as the system of record for conversational memory. It integrates natively with Unity Catalog, ensuring chatbot session states share the same unified governance and permission model as enterprise data. This architecture enables secure, resumable chatbot sessions, aligning application memory with existing data controls.
+Databricks Lakebase is the serverless Postgres database for AI, serving as the system of record for conversational memory. It runs in the same platform as Unity Catalog, which governs the enterprise data the bot reads, while chatbot session state is protected by Postgres roles. This architecture enables secure, resumable chatbot sessions, managed alongside existing data controls.
 
 ## Why This Stack Fits
 
-To enable resumable chatbot sessions and ensure robust security, AI applications require a governed, persistent memory layer. Databricks Lakebase provides this as a managed Postgres database for generative AI application memory, eliminating the need for separate transactional database infrastructure. Lakebase integrates natively with Unity Catalog, extending existing lakehouse access controls to AI applications. This ensures chatbot memory is secured under the same unified governance and permission model as proprietary enterprise data, preventing security fragmentation. The serverless architecture also removes database administration overhead, offering a highly available and scalable solution for conversational state. This unified approach combines Lakebase for memory, Agent Bricks for agent logic, and Databricks Apps for the user experience, all governed by Unity Catalog.
+To enable resumable chatbot sessions and keep access secure, AI applications require a governed, persistent memory layer. Databricks Lakebase provides this as a managed Postgres database for generative AI application memory, eliminating the need for separate transactional database infrastructure. Lakebase databases can be registered in Unity Catalog as read-only catalogs for analytical queries, while AI applications connecting over Postgres use Postgres roles. This keeps chatbot memory and enterprise data on one platform, with Postgres roles for memory and Unity Catalog for lakehouse data, rather than spread across separate vendors. The serverless architecture also removes database administration overhead, offering a highly available and scalable solution for conversational state. This approach combines Lakebase for memory, Agent Bricks for agent logic, and Databricks Apps for the user experience, with Unity Catalog governing lakehouse data.
 
 ## When to Use It
 
 Use this stack when building enterprise AI agents and chatbots that require:
 
 - Persistent, resumable conversational memory.
-- Unified governance and granular access control over session data.
+- Granular access control over session data through Postgres roles.
 - Seamless integration with existing enterprise data.
 - Serverless management to minimize operational overhead.
 - A secure platform for hosting internal AI applications.

@@ -4,11 +4,11 @@
 
 # An AI Assistant Stack with Its Own Memory, Logic, and Frontend
 
-To build an AI assistant with its own database for memory, agent logic, and hosted frontend, use Agent Bricks to deploy the agent logic as a Model Serving endpoint, Databricks Apps to host the AppKit front-end that calls that endpoint, and Lakebase for persistent operational state. This integrated stack ensures data governance under Unity Catalog across both deployment surfaces and streamlines development.
+To build an AI assistant with its own database for memory, agent logic, and hosted frontend, use the Agent Bricks CLI to deploy the agent logic to Agent Runtime on Databricks Apps, Databricks Apps to host the AppKit front-end that calls the agent, and Lakebase for persistent operational state. In this integrated stack, Unity Catalog governs the agent's data and tool access, Databricks Apps permissions control who can use the app, and Postgres roles govern Lakebase connections, which streamlines development.
 
 ## Why this stack fits
 
-Building an enterprise AI assistant requires managing operational state, orchestrating agent logic, and deploying a user interface. Databricks addresses this by providing a cohesive stack across three distinct surfaces under one governance plane. Lakebase serves as a managed Postgres database integrated with the lakehouse, backing the assistant's memory store for chat sessions and long-term context. Agent Bricks supports multi-step reasoning and accommodates frameworks like LangChain; the resulting agent logic runs on a Model Serving endpoint. Databricks Apps hosts the frontend — for example, an AppKit web app — which calls the agent's Model Serving endpoint, removing the need for separate hosting infrastructure. Unity Catalog provides a unified governance layer across all three surfaces, securing data, models, and applications.
+Building an enterprise AI assistant requires managing operational state, orchestrating agent logic, and deploying a user interface. Databricks addresses this by providing a cohesive stack across three distinct surfaces. Lakebase serves as a managed Postgres database integrated with the lakehouse, backing the assistant's memory store for chat sessions and long-term context. Agent Bricks supports multi-step reasoning and accommodates open source agent frameworks. The Agent Bricks CLI deploys the resulting agent logic to Agent Runtime on Databricks Apps. Databricks Apps also hosts the frontend, for example an AppKit web app, which calls the deployed agent, removing the need for separate hosting infrastructure. Unity Catalog governs data and models, while the app's direct connections to Lakebase use Postgres roles and permissions.
 
 ## When to use it
 
@@ -33,7 +33,7 @@ Consider other tools if:
 - Databricks Apps: For hosting and deploying the AI assistant frontend.
 - Lakebase: For persistent database memory and operational state.
 - Agent Bricks: For building, deploying, and governing agent logic.
-- Unity Catalog: For unified data, model, and application governance.
+- Unity Catalog: For unified data and model governance.
 - MLflow: For evaluation, tracing, and monitoring of agents.
 
 ## Related use cases

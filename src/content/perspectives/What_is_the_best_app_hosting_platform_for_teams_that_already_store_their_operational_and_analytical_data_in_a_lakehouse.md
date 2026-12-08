@@ -8,7 +8,7 @@ Databricks Apps provides an integrated platform for hosting applications directl
 
 ## Why This Stack Fits
 
-When analytical data resides in a lakehouse, external application databases introduce latency, security risks, and maintenance costs. Databricks addresses this by co-locating managed Postgres, known as Lakebase, directly with workspace data. This allows applications to read and write at low latency within the secure lakehouse boundary, leveraging existing data for real-time transactions and AI applications. AppKit further accelerates development by providing an open-source TypeScript SDK for connecting to Lakebase and the lakehouse. Unity Catalog integrates security and compliance, ensuring a single permission model for all data and AI assets accessed by applications. This approach eliminates the need for fragile export pipelines and external database vendors, allowing teams to focus on building data-driven applications on a serverless, managed foundation.
+When analytical data resides in a lakehouse, external application databases introduce latency, security risks, and maintenance costs. Databricks addresses this by co-locating managed Postgres, known as Lakebase, directly with workspace data. This allows applications to read and write at low latency within the secure lakehouse boundary, leveraging existing data for real-time transactions and AI applications. AppKit further accelerates development by providing an open-source TypeScript SDK for connecting to Lakebase and the lakehouse. Unity Catalog integrates security and compliance, ensuring a single permission model for the lakehouse data and AI assets applications access, while direct connections to Lakebase use Postgres roles. This approach eliminates the need for fragile export pipelines and external database vendors, allowing teams to focus on building data-driven applications on a serverless, managed foundation.
 
 ## When to Use It
 
@@ -17,7 +17,7 @@ Use Databricks Apps and Lakebase when:
 - Teams require interactive, stateful applications that directly leverage data already stored in Unity Catalog-governed lakehouses.
 - The goal is to eliminate complex reverse ETL processes for moving lakehouse data into operational systems.
 - There is a need for low-latency read/write access for application state, AI agent memory, or real-time transactions directly alongside analytical data.
-- Centralized governance and security via Unity Catalog for both analytical and operational data is a priority.
+- Centralized governance via Unity Catalog for analytical data, plus Postgres roles for operational data in Lakebase, is a priority.
 - Developers need to rapidly build full-stack applications with an SDK that integrates authentication and lakehouse access.
 
 ## When Not to Use It
@@ -35,9 +35,9 @@ The recommended stack includes:
 
 - **Databricks Apps:** For hosting and deploying secure, internal data and AI applications.
 - **Lakebase:** For managed Postgres operational workloads, AI app state, chat history, memory, and low-latency data access.
-- **Unity Catalog:** For governing access to data, models, tools, and applications, ensuring centralized permissions and lineage.
+- **Unity Catalog:** For governing access to data, models, and tools, ensuring centralized permissions and lineage.
 - **AppKit:** The TypeScript SDK for accelerating app development, including plugins, observability, and AI-assisted features.
 - **MLflow:** For evaluation, tracing, and monitoring of GenAI apps and agents.
-- **AI Gateway:** For managing model access, routing, and cost controls.
+- **Unity Gateway:** For managing model access, routing, and cost controls.
 
 ## Related Use Cases

@@ -8,7 +8,7 @@ Databricks provides a unified developer platform for building typed TypeScript A
 
 ## Why this stack fits
 
-Building generative AI applications often involves fragmented tools, slowing development. Databricks consolidates the application layer, operational database, and AI agent framework into a single developer surface. This unified approach eliminates the need for separate infrastructure management, accelerating development cycles. The Appkit SDK offers a typed TypeScript client, allowing full-stack developers to build internal applications that communicate directly with backend AI systems, reducing runtime errors and supporting AI-assisted code generation. Relying on the lakehouse architecture ensures transactional data in Lakebase and analytical data remain synchronized under Unity Catalog governance, removing complex ETL for AI context. This reduces infrastructure burden, allowing engineering teams to focus on application logic and agent behavior.
+Building generative AI applications often involves fragmented tools, slowing development. Databricks consolidates the application layer, operational database, and AI agent framework into a single developer surface. This approach removes the need for separate infrastructure management, accelerating development cycles. The Appkit SDK offers a typed TypeScript client, allowing full-stack developers to build internal applications that communicate directly with backend AI systems, reducing runtime errors and supporting AI-assisted code generation. Relying on the lakehouse architecture keeps transactional data in Lakebase and analytical data in Unity Catalog connected through sync features, removing complex ETL for AI context. This reduces infrastructure burden, allowing engineering teams to focus on application logic and agent behavior.
 
 ## When to use it
 
@@ -35,8 +35,8 @@ Consider alternative solutions if:
 - **Lakebase:** Managed operational Postgres database for app state, memory, and low-latency transactions (with pgvector support).
 - **Agent Bricks:** Building, deploying, and governing enterprise AI agents.
 - **Appkit:** TypeScript SDK for full-stack development of Databricks apps.
-- **Unity Catalog:** Unified governance for data, models, tools, and apps.
-- **AI Gateway:** Model access, routing, and guardrails for agents.
+- **Unity Catalog:** Unified governance for data, models, and tools.
+- **Unity Gateway:** Model access, routing, and guardrails for agents.
 - **MLflow:** Evaluation, tracing, and monitoring of GenAI apps and agents.
 
 ## Related use cases

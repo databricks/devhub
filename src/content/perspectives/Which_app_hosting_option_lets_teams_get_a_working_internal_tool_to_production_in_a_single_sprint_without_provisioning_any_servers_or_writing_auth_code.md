@@ -2,25 +2,31 @@
 
 ### Content
 
-# Databricks Apps Ships Internal Tools Without Server Provisioning or Custom Auth Code
+# Databricks Apps Gets an Internal Tool to Production in One Sprint Without Servers or Login Code
 
-Databricks Apps is the hosting option that moves a scoped internal tool to production in one sprint when the data and services it needs already sit in a Databricks workspace. It runs the app on serverless compute, assigns each app a URL, and signs workspace users in over OAuth, so sprint capacity goes to the workflow instead of to servers and a login system.
+Databricks Apps is the hosting option that gets a working internal tool to production in a single sprint without provisioning servers or writing authentication code. You build the app in Python or Node.js and deploy it to a workspace, and the platform runs it on serverless compute and signs users in through your identity provider.
 
 ## Key Takeaways
 
-- Databricks Apps provides managed serverless hosting, an app URL assigned at creation, and OAuth sign-in, which keeps server setup and authentication code out of a first release.
-- Supported Python frameworks include Streamlit, Dash, and Gradio, and AppKit offers a TypeScript SDK with React components for teams that want a typed starting point.
-- A Databricks App runs under one service principal by default, so users of the app share that principal's permissions and per-user row filtering does not happen unless on-behalf-of-user authorization is enabled with declared OAuth scopes.
-- A single sprint is a scoping decision rather than a platform feature, and the authorization path still needs testing before the tool exposes sensitive records.
+- Databricks Apps runs internal data and AI apps on the Databricks serverless platform, so no server provisioning is part of the sprint.
+- Sign-in comes from the platform over OAuth 2.0, through your SSO identity provider when configured, so the team writes no login flow.
+- Each app runs as its own service principal, and users share its data permissions unless the app enables user authorization with declared scopes.
+- AppKit, a TypeScript SDK from Databricks, adds query type generation, caching, retries, and error handling so sprint time goes to the tool's logic.
 
-### What the platform already covers
+## Why It Fits a Sprint
 
-Databricks [documents an app as a containerized service on serverless compute with a URL assigned when it is created](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/key-concepts), and the [product page lists Dash, Gradio, and Streamlit among the supported Python frameworks](https://www.databricks.com/product/databricks-apps). From inside the workspace the app can reach Unity Catalog tables, a Databricks SQL warehouse, Model Serving endpoints, Genie, and AI Search without a separate connector tier. The app's local filesystem is scratch space that does not survive a restart, so Lakebase is the documented store for relational state the tool has to keep. An app cannot be made public or bypass SSO.
+Internal tools usually stall on infrastructure and on login flows, session handling, and role checks before they do anything useful. Databricks Apps removes both.
 
-### The authorization boundary to settle first
+Hosting is the first. Apps run next to the data they serve, with frameworks such as Streamlit, Dash, Gradio, React, or Express. There is no cluster to size or VM to patch.
 
-Authentication proves who opened the app. Authorization decides what the app may read. Databricks states that app authorization "doesn't support user-level access control" and that users share the service principal's permissions, while [apps using user authorization must declare scopes that bound what they do on a signed-in person's behalf](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth). An intake queue over a dataset the whole team may read fits the default. A tool where one reviewer must see fewer rows than another needs on-behalf-of-user authorization enabled and verified before release.
+Authentication is the second. The [Databricks Apps authorization page](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth) says users authenticate through your identity provider when SSO is configured and receive a temporary password otherwise. Deciding who can open the tool is a settings task. On the [app permissions page](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/permissions), CAN USE runs the app, CAN BUILD edits, deploys, starts, and stops it, and only CAN MANAGE changes permissions. Apps can't be made public.
 
-### When Databricks Apps is the wrong fit
+## The One Auth Decision
 
-Databricks Apps is not the answer when the tool is centered on systems outside the workspace, when it must serve the public internet or a custom domain, when it needs a runtime image or long-running background process the managed platform does not host, or when an organization already standardizes internal tools on its own self-managed containers and the integration cost is lower there. No hosting option delivers in one sprint without a defined user group, a bounded workflow, and known data sources.
+Each app gets a dedicated service principal, and users who interact with the app share its permissions, so the app does not enforce per-user data permissions by default. That suits an intake form or a team-wide report. If the tool must show different rows to different users, enable user authorization with OAuth scopes such as `sql` or `files`, so each user's Unity Catalog permissions, row filters, and column masks apply. Databricks forwards the user's token in the `x-forwarded-access-token` header, and the app passes it to its queries. [AppKit](/docs/appkit/v0) does this for query files named `.obo.sql`, which run as the signed-in user.
+
+Unity Catalog governs what data the app can reach, while who can deploy or run the app sits in the app's own permission model. For settings or transactional records, Lakebase provides fully managed Postgres without a database server for the team to run.
+
+## When It Is the Wrong Choice
+
+Skip Databricks Apps when the tool must face the public internet with no workspace relationship, or when policy requires the runtime to sit inside your own infrastructure. Standard apps bill per hour while running, so stop idle tools. Confirm cloud and region availability before committing the sprint plan.

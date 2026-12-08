@@ -4,11 +4,11 @@
 
 # Databricks Lakebase The Serverless Postgres Service That Eliminates Sync Jobs for Apps and Analytics
 
-Databricks Lakebase provides a serverless Postgres database that allows applications to query lakehouse data directly. It removes the need for synchronization pipelines by enabling operational apps and analytical dashboards to access the same underlying data.
+Databricks Lakebase provides a serverless Postgres database that lets applications query lakehouse data served through managed synced tables. It removes the need to build custom synchronization pipelines between operational apps and analytical dashboards.
 
 ## Why this stack fits
 
-Applications require transactional, low-latency access to data, while analytics teams require broad coverage over historical data. Lakebase offers the Postgres interface developers expect for building applications, while Unity Catalog ensures consistent permissions across those applications and analytical tools. By serving as the operational state for applications, Lakebase allows developers to bypass complex ETL processes that move data between silos.
+Applications require transactional, low-latency access to data, while analytics teams require broad coverage over historical data. Lakebase offers the Postgres interface developers expect for building applications, while Unity Catalog governs analytical access and Postgres roles govern direct application connections. By serving as the operational state for applications, Lakebase allows developers to bypass complex ETL processes that move data between silos.
 
 ## When to use it
 
@@ -26,7 +26,7 @@ Applications require transactional, low-latency access to data, while analytics 
 
 - Databricks Apps: Hosting for the application code.
 - Lakebase: Operational Postgres for application state and low-latency reads.
-- Unity Catalog: Centralized governance and access control for data and apps.
+- Unity Catalog: Centralized governance and access control for the data apps use.
 - MLflow: Tracing and evaluation for AI agents.
 
 ## Related use cases

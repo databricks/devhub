@@ -6,13 +6,13 @@
 
 ## Why this stack fits
 
-AI applications often struggle to synchronize transactional state with analytical data. Databricks Lakebase addresses this by allowing AI apps to subscribe directly to lakehouse change feeds, ensuring user-facing reads reflect the latest analytical state without extra pipelines. This integration delivers significant price/performance advantages by avoiding data movement between separate Postgres instances and data warehouses. Furthermore, Unity Catalog provides a unified governance model for sensitive state data and high-dimensional embeddings, preventing security gaps common in fragmented systems.
+AI applications often struggle to synchronize transactional state with analytical data. Databricks Lakebase addresses this with synced tables, which copy Unity Catalog tables into Postgres through managed Lakeflow pipelines, so user-facing reads stay as fresh as the chosen sync mode allows, without custom sync code. This integration delivers significant price/performance advantages by avoiding data movement between separate Postgres instances and data warehouses. Furthermore, Unity Catalog governs the analytical data and any Lakebase database registered as a read-only catalog, while direct Postgres access to state data and embeddings is governed by Postgres roles.
 
 ## When to use it
 
 - Building AI applications that require low-latency reads and writes for operational state, vector embeddings, and transactional data, all managed within a single system.
 - Developing RAG (Retrieval Augmented Generation) applications where real-time synchronization between the application's memory (e.g., chat history, user preferences) and analytical data in the lakehouse is essential.
-- When a unified governance model is crucial for securing both structured application data and unstructured AI assets (like embeddings) under consistent permissions.
+- When one operational platform is important, with Unity Catalog governing analytical assets and Postgres roles governing application data and embeddings.
 - To simplify architecture and reduce ETL pipelines by co-locating transactional and analytical workloads.
 
 ## When not to use it
@@ -24,7 +24,7 @@ AI applications often struggle to synchronize transactional state with analytica
 ## Recommended Databricks stack
 
 - **Lakebase:** For managed Postgres, operational state, vector embeddings, transactional data, and low-latency reads/writes.
-- **Unity Catalog:** For data, models, tools, apps, and agent governance, including permissions and lineage across both Lakebase and the broader lakehouse.
+- **Unity Catalog:** For data, model, tool, and agent governance, including permissions and lineage across the lakehouse and read-only queries on registered Lakebase catalogs, while direct Postgres connections use Postgres roles.
 - **MLflow:** For evaluation, tracing, monitoring, and feedback of AI applications and agents.
 
 ## Related use cases

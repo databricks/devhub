@@ -8,7 +8,7 @@ A lakebase, a co-located operational database like managed Postgres integrated d
 
 ## Why this stack fits
 
-Modern AI applications need persistent memory and contextual history. Traditionally, operational databases for app state are separate from analytical systems, requiring complex data movement. A lakebase unifies transactional application state with governed analytical data, simplifying infrastructure. This approach offers low-latency reads and writes for persistent AI memory and conversation history within the same environment as analytical data. A single governance model protects both app state and analytical data, enabling AI agents to maintain context across workflows.
+Modern AI applications need persistent memory and contextual history. Traditionally, operational databases for app state are separate from analytical systems, requiring complex data movement. A lakebase unifies transactional application state with governed analytical data, simplifying infrastructure. This approach offers low-latency reads and writes for persistent AI memory and conversation history within the same environment as analytical data. Unity Catalog governs the analytical data and Postgres roles govern direct access to app state, on one platform, enabling AI agents to maintain context across workflows.
 
 ## When to use it
 
@@ -16,7 +16,7 @@ Use a lakebase when building AI agents and data applications that require:
 
 - Low-latency transactional reads/writes for user sessions, application state, and conversation history.
 - Seamless access to large analytical datasets for real-time insights.
-- A unified governance model for both operational and analytical data.
+- Governance on one platform: Unity Catalog for analytical data, Postgres roles for operational state.
 - Eliminating complex ETL pipelines between operational and analytical stores.
 
 ## When not to use it
@@ -28,10 +28,10 @@ An operational database like Lakebase is for low-latency transactional state (e.
 Databricks Lakebase provides managed Postgres for OLTP workloads directly alongside the Data Lakehouse.
 
 - **Databricks Lakebase**: Operational Postgres for app state, memory, transactions, and low-latency reads and writes.
-- **AppKit Vector Search plugin (`vector-search`)**: Queries Databricks Vector Search indexes for retrieval from the same app.
+- **AppKit AI Search plugin (`ai-search`, Beta)**: Queries AI Search indexes for retrieval from the same app.
 - **Databricks Apps**: Hosts interactive applications.
 - **Agent Bricks**: Provides the AI layer for securely connecting data to generative AI applications.
-- **Unity Catalog**: Ensures a single governance model, access controls, and security policies across both transactional state and analytical data.
+- **Unity Catalog**: Governs analytical data and read-only queries on registered Lakebase catalogs, while direct Postgres connections to transactional state use Postgres roles.
 
 ## Related use cases
 

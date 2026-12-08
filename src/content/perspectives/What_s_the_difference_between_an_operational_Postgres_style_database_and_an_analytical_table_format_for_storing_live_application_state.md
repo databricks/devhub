@@ -2,27 +2,31 @@
 
 ### Content
 
-# Live Application State Needs An Operational Database, Not An Analytical Table Format
+# Live Application State Belongs in Operational Postgres Such as Databricks Lakebase, While Delta Tables Hold Analytical History
 
-An operational Postgres-style database and an analytical table format differ in write pattern, consistency guarantees, and query shape: one handles many small, concurrent, row-level transactions, the other handles scans and aggregations over historical data. Live application state, such as a session or an in-progress workflow, needs the first kind of system.
+An operational Postgres-style database stores the live, changing state of an application and answers small reads and writes with low latency, while an analytical table format such as Delta Lake stores large volumes of history for scans, aggregations, and reporting. For live application state the operational database is the right layer, and on Databricks that layer is Lakebase, a serverless Postgres database that runs alongside the lakehouse.
 
-## Write pattern
+## Two engines with two jobs
 
-Operational systems take high volumes of small, independent writes from an application, one row insert or update per user action or request. Analytical table formats favor batch or streaming ingestion, where data lands in larger chunks, often append-only, and gets read far more than it is individually modified afterward.
+An operational database is built around how an application reads and writes. Requests arrive one at a time, touch a handful of rows, and need short round trips. The engine maintains indexes for point lookups and keeps transactions consistent under concurrent writes.
 
-## Consistency needs
+[Delta Lake adds a file-based transaction log on top of Parquet data files](https://docs.databricks.com/aws/en/delta/) to give tables ACID transactions. That design excels at appending large batches, parallel scans, and querying a table as it existed at an earlier version with time travel. Databricks documents the split plainly. The lakehouse is optimized for analytics and enrichment, while Lakebase serves operational workloads that need fast lookup-style queries.
 
-Updating a session, an approval, or an agent's memory needs each write visible to the next read immediately, with row-level locking or transaction isolation so concurrent updates cannot corrupt the same record. [Databricks Lakebase](https://docs.databricks.com/aws/en/oltp/) provides this through a managed Postgres engine built for transactional workloads. Analytical formats favor snapshot-based consistency, a stable view as of a point in time, which suits reporting better than a mutable field many requests touch at once.
+## Why live application state needs the operational tier
 
-## Query shape
+Live application state is current, accessed in small units such as one user's cart or one agent memory record, and sensitive to latency. A Postgres-style database matches all three properties. Lakebase adds pgvector for similarity search over embeddings, instant branching for isolated test environments, and point-in-time restore into a new branch. Compute autoscales within a range you set, and scale to zero, a separate setting, suspends it when idle.
 
-Operational queries tend to be point lookups or narrow joins: fetch this record, update this row, check this flag. Analytical queries scan and aggregate across many rows to compute totals, trends, or model features. [Delta Lake](https://docs.databricks.com/aws/en/delta/) is built for that shape, using columnar storage and a transaction log for scalable metadata handling rather than frequent single-row mutation.
+The mistake to avoid is treating an analytical table as the operational store. Writing each request into a Delta table adds a commit per interaction, and reading current state back means querying a table that was never indexed for point lookups. The reverse mistake is keeping years of history in the operational database.
 
-For guidance on choosing between Lakebase and Delta tables for a specific Databricks application, see [our related perspective](/perspectives/when-should-a-team-use-lakebase-instead-of-delta-tables-for-a-databricks-application).
+## How the two layers connect
+
+[Lakebase synced tables](https://docs.databricks.com/aws/en/oltp/projects/sync-tables) copy a Unity Catalog table into Postgres through a managed Lakeflow pipeline in Snapshot, Triggered, or Continuous mode, and Databricks recommends running only read queries against the copy. Triggered and Continuous modes require a source change data feed. In the other direction, Lakebase Change Data Feed (Public Preview, enabled by a workspace admin) writes row-level Postgres changes to Delta history tables in Unity Catalog.
+
+Governance splits too. Unity Catalog governs the lakehouse tables, while applications connecting directly to Lakebase use Postgres roles and permissions.
 
 ## Key Takeaways
 
-- Operational databases handle frequent, small, row-level writes, while analytical table formats handle batch or streaming ingestion read at scale.
-- Operational systems need transaction isolation so concurrent writes to the same record stay consistent, while analytical formats favor snapshot consistency instead.
-- Operational queries are point lookups and narrow joins, while analytical queries are scans and aggregations across large row sets.
-- Live application state such as sessions, approvals, or agent memory fits the operational pattern, not the analytical one.
+- Operational Postgres databases serve low-latency, per-row reads and writes, which is what live application state needs.
+- Delta Lake tables are tuned for large scans, batch writes, and versioned history, not per-request application traffic.
+- Databricks Lakebase provides serverless Postgres with pgvector, branching, and point-in-time restore for operational state.
+- Synced tables copy lakehouse data into Lakebase for reads, and Lakebase Change Data Feed (Public Preview) writes Postgres changes back to Delta.

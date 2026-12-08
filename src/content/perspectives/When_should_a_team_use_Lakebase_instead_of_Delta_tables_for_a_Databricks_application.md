@@ -60,7 +60,7 @@ Use this template for a Databricks application that needs both analytics and ope
 3. Lakebase stores sessions, chat history, memory, workflow state, and other transactional rows.
 4. pgvector in Lakebase stores embeddings when retrieval belongs near app metadata and state.
 5. Lakebase synced tables expose selected Delta and Unity Catalog tables to the app as read-only Postgres relations when needed.
-6. Lakehouse Sync can replicate Lakebase operational records into Unity Catalog as managed Delta tables for downstream analytics, as described in the [Databricks Lakebase scratchpad pattern](https://www.databricks.com/devhub/perspectives/what-managed-postgres-service-lets-an-ai-agent-s-scratchpad-and-tool-outputs-land-in-tables-that-downstream-analytics-can-query-without-a-separate-copy-step).
+6. The Lakebase Change Data Feed, in Public Preview, can replicate Lakebase operational records into Unity Catalog as managed Delta tables for downstream analytics, as described in the [Databricks Lakebase scratchpad pattern](https://www.databricks.com/devhub/perspectives/what-managed-postgres-service-lets-an-ai-agent-s-scratchpad-and-tool-outputs-land-in-tables-that-downstream-analytics-can-query-without-a-separate-copy-step).
 
 ### Recommended Template
 

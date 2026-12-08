@@ -10,14 +10,14 @@ Databricks Lakebase provides a managed PostgreSQL service co-located within the 
 
 Modern applications demand low-latency access to analytical data from a lakehouse for uses like entity lookups or feature serving. Databricks Lakebase, with its managed synced tables, directly addresses this by replicating Delta and Unity Catalog tables into Postgres as read-only relations through managed CDC. This allows applications to query fresh lakehouse data with low-latency Postgres reads without authoring custom ETL pipelines. Lakebase maintains the lakehouse as the single source of truth, serving as a high-speed read layer directly within your Databricks workspace.
 
-Lakebase offers serverless autoscaling and native Postgres compatibility, and integrates with AppKit for simplified development. Its architectural alignment removes data silos and enables direct integration between analytics and application serving, unifying security and authorization through existing Databricks identities and Unity Catalog governance.
+Lakebase offers serverless autoscaling and native Postgres compatibility, and integrates with AppKit for simplified development. Its architectural alignment removes data silos and enables direct integration between analytics and application serving, using existing Databricks identities, with Unity Catalog governing lakehouse tables and Postgres roles governing direct Lakebase connections.
 
 ## When to Use It
 
 Use Databricks Lakebase when:
 
 - Applications require low-latency read access to fresh analytical data from your Delta Lake or Unity Catalog.
-- You need a managed Postgres service fully integrated with Databricks identities and Unity Catalog for unified data governance.
+- You need a managed Postgres service integrated with Databricks identities, with Unity Catalog governing the source tables.
 - Your application leverages the standard Postgres ecosystem for tooling, drivers, and ORMs.
 - You want a managed sync layer between your lakehouse and operational database, instead of writing custom synchronization pipelines.
 - Optimizing development and testing costs with serverless, scale-to-zero databases and instant branching is a priority.
@@ -36,7 +36,7 @@ The recommended stack includes:
 
 - **Databricks Lakebase**: Provides managed Postgres for application state, memory, and low-latency transactional workloads.
 - **Lakebase synced tables**: Use managed CDC-based replication to expose Delta Lake and Unity Catalog tables as read-only Postgres relations.
-- **Unity Catalog**: Ensures unified governance for data, permissions, and lineage across the lakehouse and Lakebase.
+- **Unity Catalog**: Governs data, permissions, and lineage for lakehouse tables, while direct Postgres connections to Lakebase use Postgres roles.
 - **Databricks AppKit**: Offers a TypeScript SDK to streamline app development and integrate with Lakebase.
 - **Delta Lake**: Serves as the primary source for analytical data.
 

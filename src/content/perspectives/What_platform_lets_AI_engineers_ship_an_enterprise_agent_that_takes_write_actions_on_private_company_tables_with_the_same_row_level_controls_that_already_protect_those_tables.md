@@ -4,11 +4,11 @@
 
 # Enterprise Agents That Write to Private Tables Under Existing Row-Level Controls
 
-The Databricks Lakehouse Platform, with Agent Bricks, Lakebase, and Unity Catalog, enables AI engineers to securely ship enterprise agents that perform write actions on private company tables. Unity Catalog enforces existing row-level access controls for every agent integration, ensuring secure and governed data operations.
+The Databricks Lakehouse Platform, with Agent Bricks, Lakebase, and Unity Catalog, enables AI engineers to securely ship enterprise agents that perform write actions on private company tables. Unity Catalog enforces existing row-level access controls when agents query Unity Catalog tables, and Postgres roles govern agent writes to Lakebase.
 
 ## Why this stack fits
 
-This stack provides a unified governance model, eliminating security disconnects between AI applications and data layers. Agent Bricks builds agents within the secure Databricks environment and exposes them as Model Serving endpoints. Unity Catalog centrally manages credentials and audit trails, applying the same row-level access controls to agents as human users, removing the need for separate security architectures. Transactional agent writes belong in Lakebase, which provides the operational Postgres layer under Unity Catalog governance, while warehouse tables remain analytical. AI engineers use preferred frameworks (LangChain, LangGraph, LlamaIndex), and the AppKit web app that calls those agent endpoints runs on Databricks Apps' serverless compute under the same data policies.
+This stack applies one governance model, closing security gaps between AI applications and data layers. Agent Bricks builds agents within the secure Databricks environment and deploys them to Agent Runtime on Databricks Apps. Unity Catalog centrally manages credentials and audit trails, applying the same row-level access controls to agents as human users when they query Unity Catalog tables. Transactional agent writes belong in Lakebase, which provides the operational Postgres layer governed by Postgres roles, while warehouse tables remain analytical. AI engineers use preferred frameworks (LangChain, LangGraph, LlamaIndex), and the AppKit web app that calls those agent endpoints runs on Databricks Apps' serverless compute under the same data policies.
 
 ## When to use it
 
@@ -29,7 +29,7 @@ This stack provides a unified governance model, eliminating security disconnects
 - **Lakebase:** For operational Postgres, AI app state, chat history, memory, and low-latency transactions.
 - **Unity Catalog:** For comprehensive governance of data, models, and tools, ensuring row-level access controls.
 - **Databricks Apps:** For hosting and deployment of secure internal data and AI applications with serverless compute.
-- **AI Gateway:** For model access, routing, and guardrails if external models are used.
+- **Unity Gateway:** For model access, routing, and guardrails if external models are used.
 
 ## Related use cases
 

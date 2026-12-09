@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { Check, SquareTerminal } from "lucide-react";
 
@@ -14,7 +13,10 @@ import {
 import { Tabs } from "@/components/content/tabs";
 import { Icons } from "@/components/icons";
 
-// Same commands as https://docs.databricks.com/aws/en/genie-code/genie-code-cli
+const GENIE_CODE_CLI_DOCS_URL =
+  "https://docs.databricks.com/aws/en/genie-code/genie-code-cli";
+
+// Same commands as GENIE_CODE_CLI_DOCS_URL
 const GENIE_CODE_CLI_INSTALL_COMMANDS = {
   "mac-linux":
     "curl -fsSL https://github.com/databricks/genie-code-cli/releases/latest/download/install.sh | bash",
@@ -73,36 +75,41 @@ function InstallPanel({ source }: { source: InstallSource }) {
         Install Genie Code CLI
       </p>
       <p className="text-grey-80 mt-1.5 text-sm/snug">
-        Databricks&apos; coding agent for your terminal. It comes with the
-        Databricks CLI and Databricks agent skills. Paste this into your
-        terminal:
+        Databricks&apos; coding agent specialized for data and AI work. To get
+        started, paste the following command into your terminal:
       </p>
-      <Tabs
-        defaultValue={isWindows ? "windows" : "mac-linux"}
-        groupId="os"
-        tabs={[
-          {
-            label: "macOS / Linux",
-            value: "mac-linux",
-            content: <InstallCommand os="mac-linux" source={source} />,
-          },
-          {
-            label: "Windows",
-            value: "windows",
-            content: <InstallCommand os="windows" source={source} />,
-          },
-        ]}
-      />
-      <p className="text-grey-80 -mt-2 text-sm/snug">
+      {/* The tab bar is taller than its labels, so a small top margin
+          keeps the gap above the tabs even with the gap below the command. */}
+      <div className="[&>.markdown-tabs]:mt-1 [&>.markdown-tabs]:mb-4">
+        <Tabs
+          defaultValue={isWindows ? "windows" : "mac-linux"}
+          groupId="os"
+          tabs={[
+            {
+              label: "macOS / Linux",
+              value: "mac-linux",
+              content: <InstallCommand os="mac-linux" source={source} />,
+            },
+            {
+              label: "Windows",
+              value: "windows",
+              content: <InstallCommand os="windows" source={source} />,
+            },
+          ]}
+        />
+      </div>
+      <p className="text-grey-80 text-sm/snug">
         Then run <code className="font-mono text-white">genie</code> in your
-        project folder.{" "}
-        <Link
-          className="text-white underline underline-offset-2"
-          href="/docs/tools/genie-code-cli"
-        >
-          Setup guide
-        </Link>
+        project folder.
       </p>
+      <a
+        className="mt-2 self-start text-sm/snug text-white underline underline-offset-2"
+        href={GENIE_CODE_CLI_DOCS_URL}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        Learn more
+      </a>
     </div>
   );
 }

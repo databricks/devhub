@@ -131,6 +131,7 @@ function CTAButtons({
           <Copy className="size-4 rotate-180" aria-hidden="true" />
         )}
       </Button>
+      <GenieCodeCliInstallButton source="cta" />
       <Button
         className="h-10 rounded-none bg-white px-7 font-mono text-base leading-none font-medium tracking-tight text-black uppercase shadow-none hover:bg-white/90 lg:h-11"
         asChild
@@ -142,7 +143,6 @@ function CTAButtons({
           Read docs
         </Link>
       </Button>
-      <GenieCodeCliInstallButton source="cta" />
     </div>
   );
 }

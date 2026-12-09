@@ -8,6 +8,7 @@ import { Check, Copy, LoaderCircle } from "lucide-react";
 import { getBootstrapPromptApiPath } from "@/lib/bootstrap-prompt";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { GenieCodeCliInstallButton } from "@/components/home/genie-code-cli-install";
 import { TitleCross } from "@/components/home/title-cross";
 
 const TOPBAR_DOTS = ["bg-db-lava", "bg-yellow-400", "bg-green-500"] as const;
@@ -111,7 +112,7 @@ function CTAButtons({
   onCopy: () => void;
 }) {
   return (
-    <div className="flex w-full flex-col gap-x-5 gap-y-3 sm:w-auto sm:flex-row sm:items-center lg:justify-end">
+    <div className="flex w-full flex-col gap-x-5 gap-y-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center lg:shrink-0 lg:flex-nowrap lg:justify-end">
       <Button
         className="h-10 gap-x-4.5 font-mono text-base leading-none tracking-tight text-black uppercase shadow-none lg:h-11"
         onClick={onCopy}
@@ -141,6 +142,7 @@ function CTAButtons({
           Read docs
         </Link>
       </Button>
+      <GenieCodeCliInstallButton source="cta" />
     </div>
   );
 }

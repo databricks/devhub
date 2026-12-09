@@ -15,6 +15,10 @@ Agent skills are instruction files that AI coding assistants load to perform Dat
 
 Skills tell your coding agent how Databricks works, including CLI conventions, authentication patterns, and resource names, so it generates correct code instead of guessing.
 
+:::note
+[Genie Code CLI](/docs/tools/genie-code-cli) already comes with these skills and more, so you don't need to install them for it.
+:::
+
 ## Install
 
 Install the official Databricks agent skills with the following command:

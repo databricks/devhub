@@ -37,6 +37,10 @@ const steps: ChecklistStep[] = [
       <>
         <p className="m-0">
           We suggest{" "}
+          <Link className={inlineLink} href="/docs/tools/genie-code-cli">
+            Genie Code CLI
+          </Link>
+          ,{" "}
           <a
             href="https://openai.com/codex/"
             target="_blank"

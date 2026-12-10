@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { Check, SquareTerminal } from "lucide-react";
 
@@ -13,10 +14,7 @@ import {
 import { Tabs } from "@/components/content/tabs";
 import { Icons } from "@/components/icons";
 
-const GENIE_CODE_CLI_DOCS_URL =
-  "https://docs.databricks.com/aws/en/genie-code/genie-code-cli";
-
-// Same commands as GENIE_CODE_CLI_DOCS_URL
+// Same commands as https://docs.databricks.com/aws/en/genie-code/genie-code-cli
 const GENIE_CODE_CLI_INSTALL_COMMANDS = {
   "mac-linux":
     "curl -fsSL https://github.com/databricks/genie-code-cli/releases/latest/download/install.sh | bash",
@@ -102,14 +100,12 @@ function InstallPanel({ source }: { source: InstallSource }) {
         Then run <code className="font-mono text-white">genie</code> in your
         project folder.
       </p>
-      <a
+      <Link
         className="mt-2 self-start text-sm/snug text-white underline underline-offset-2"
-        href={GENIE_CODE_CLI_DOCS_URL}
-        rel="noopener noreferrer"
-        target="_blank"
+        href="/docs/tools/genie-code-cli"
       >
         Learn more
-      </a>
+      </Link>
     </div>
   );
 }

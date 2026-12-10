@@ -12,8 +12,8 @@ importers:
         specifier: ^1.3.0
         version: 1.6.0(@date-fns/tz@1.5.0)(@types/react@19.2.17)(date-fns@4.4.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@databricks/appkit-ui':
-        specifier: ^0.107.3
-        version: 0.107.3(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+        specifier: ^0.111.0
+        version: 0.111.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@databricks/lakebase':
         specifier: ^0.5.0
         version: 0.5.0
@@ -389,8 +389,8 @@ packages:
     peerDependencies:
       postcss-selector-parser: ^7.1.1
 
-  '@databricks/appkit-ui@0.107.3':
-    resolution: {integrity: sha512-h9Dd7JD24a+p//gGZvt5+0lUyrXYab8JsBB5pp7peJB8hNP7HX0Xzl4qHXS1JNYcwLfHoFSa6ki68K2kxpEJyg==}
+  '@databricks/appkit-ui@0.111.0':
+    resolution: {integrity: sha512-s9VnvkNN5NRaY+e5oaHVBlrnTl04qaBrO7r+Rb+KEP0PR1BwxiTLzLsGW/5mBOiqD0u3motkGoG3ZeGw6EzFYg==}
     hasBin: true
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
@@ -3487,8 +3487,8 @@ packages:
   dompurify@3.4.11:
     resolution: {integrity: sha512-zhlUV12GsaRzMsf9q5M254YhA4+VuF0fG+QFqu6aYpoGlKtz+w8//jBcGVYBgQkR5GHjUomejY84AV+/uPbWdw==}
 
-  dompurify@3.4.17:
-    resolution: {integrity: sha512-B/pSlYVHQ58kqISD/yDjuJ1yfzI34m1gF4lAod2bwSRhiN4K5Cl3H8Af7hqB2PmTL911tdEudnnXn5FnhRoz0w==}
+  dompurify@3.5.0:
+    resolution: {integrity: sha512-LYC0ZkE8P1V42JsRYTwMdme/2ET8SpOc5AA2eOFjP/IadvRd2fwiT4TVz5vkfy0XUx12aS2UaRkTnfVPNOv9vw==}
 
   dotenv@16.6.1:
     resolution: {integrity: sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow==}
@@ -5442,7 +5442,7 @@ snapshots:
     dependencies:
       postcss-selector-parser: 7.1.4
 
-  '@databricks/appkit-ui@0.107.3(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+  '@databricks/appkit-ui@0.111.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
     dependencies:
       '@ast-grep/napi': 0.37.0
       '@clack/prompts': 1.0.1
@@ -5496,7 +5496,7 @@ snapshots:
       clsx: 2.1.1
       cmdk: 1.1.1(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       commander: 12.1.0
-      dompurify: 3.4.17
+      dompurify: 3.5.0
       dotenv: 16.6.1
       echarts: 6.1.0
       echarts-for-react: 3.0.5(echarts@6.1.0)(react@19.2.7)
@@ -8516,7 +8516,7 @@ snapshots:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
-  dompurify@3.4.17:
+  dompurify@3.5.0:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 

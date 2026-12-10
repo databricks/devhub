@@ -144,5 +144,6 @@ The following skills are experimental. Install them by adding `--experimental` t
 
 With Databricks agent skills installed, your coding agent has the context it needs to build and deploy.
 
+- Don't have a coding agent yet? Install [Genie Code CLI](/docs/tools/genie-code-cli), which comes with these skills already.
 - To give your agent further context, install the [Docs MCP Server](/docs/tools/ai-tools/docs-mcp-server).
 - Ready to start building? Read about how [templates](/docs/templates) can help you quickly scaffold your project.

@@ -1,7 +1,7 @@
 ---
 title: What is Omnigent?
 sidebar_label: Overview
-description: Use Codex, Claude Code, Cursor, and Pi in one interface. Work beyond the terminal, collaborate with teammates, and continue coding sessions from your phone with Omnigent.
+description: Use Genie Code CLI, Codex, Claude Code, Cursor, and Pi in one interface. Work beyond the terminal, collaborate with teammates, and continue coding sessions from your phone with Omnigent.
 sourceOfTruth:
   docs:
     - https://docs.databricks.com/aws/en/omnigent/
@@ -12,7 +12,7 @@ sourceOfTruth:
 
 # What is Omnigent?
 
-Omnigent brings Codex, Claude Code, Cursor, Pi, and other coding agents together in one interface. Run agents on your machine or in the cloud, where they can keep working even when your laptop is off. Collaborate with teammates and follow the work from your browser, desktop app, or phone.
+Omnigent brings [Genie Code CLI](/docs/tools/genie-code-cli), Codex, Claude Code, Cursor, Pi, and other coding agents together in one interface. Run agents on your machine or in the cloud, where they can keep working even when your laptop is off. Collaborate with teammates and follow the work from your browser, desktop app, or phone.
 
 Omnigent on Databricks connects this experience to your workspace identity and model access through Foundation Model APIs and [Unity Gateway](/docs/unity-gateway/overview).
 
@@ -25,7 +25,7 @@ Omnigent on Databricks is in [Beta](https://docs.databricks.com/aws/en/release-n
 ## When to use it
 
 - **Work beyond the terminal.** Read conversations, inspect code changes, and steer agents from a browser or desktop app.
-- **Use multiple coding agents in one place.** Bring Codex, Claude Code, Cursor, Pi, and 10+ other harnesses into a single interface. Choose whichever agent fits each task, switch between agents as you work, and manage all their sessions together.
+- **Use multiple coding agents in one place.** Bring Genie Code CLI, Codex, Claude Code, Cursor, Pi, and 10+ other harnesses into a single interface. Choose whichever agent fits each task, switch between agents as you work, and manage all their sessions together.
 - **Collaborate on a live session.** Share a session with teammates so they can follow the work or help drive it.
 - **Take your agents anywhere.** Start a session on your laptop, then check progress and send instructions from your phone using the mobile app.
 
@@ -34,6 +34,8 @@ Omnigent is an open-source _meta-harness_: a common layer over the runtimes that
 ## Build apps with Omnigent
 
 Use Omnigent while building your application: bring a repository, describe a task, and work with agents on the changes. A [DevHub template](/templates) can provide the starting instructions for an app that uses [Databricks Apps](/docs/apps/overview), [Lakebase](/docs/lakebase/overview), or [Agent Bricks](/docs/agents/overview).
+
+Start with [Genie Code CLI](/docs/tools/genie-code-cli), Databricks' coding agent specialized for data and AI work. It comes pre-configured with the Databricks CLI and Databricks agent skills.
 
 Databricks operates the managed Omnigent server, which coordinates your sessions using your workspace identity. You choose the host where the agent executes commands and accesses files:
 

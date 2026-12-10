@@ -34,7 +34,7 @@ Common starting points:
 
 The [templates catalog](/templates) has the full list, including [Lakebase Postgres](/docs/lakebase/quickstart), [Genie Agents](/docs/lakehouse/genie), [Unity Gateway](/docs/unity-gateway/overview), and [Agent Bricks](/docs/agents/overview).
 
-Give your AI assistant Databricks platform context by installing the [agent skills](/docs/tools/ai-tools/agent-skills) before copying in the template:
+Give your AI assistant Databricks platform context by installing the [agent skills](/docs/tools/ai-tools/agent-skills) before copying in the template. [Genie Code CLI](/docs/tools/genie-code-cli) already comes with them.
 
 ```bash
 databricks aitools install

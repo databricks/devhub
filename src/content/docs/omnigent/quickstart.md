@@ -26,7 +26,7 @@ You need access to a Databricks workspace with the **Omnigent** preview enabled 
 
 Find your **workspace URL**, such as `https://my-workspace.cloud.databricks.com`. Throughout this guide, replace `<workspace-url>` with that full HTTPS URL. Use the workspace URL for CLI and app connections; open `<workspace-url>/omnigent` to use the browser UI.
 
-If a coding agent is helping you set up, give it your workspace URL, preferred host, and the coding agent you want to use, such as Codex, Claude Code, Cursor, or Pi. For a connected machine, also specify which laptop or VM to register and its operating system. Installation and host commands must run on that machine: running them in a remote development environment registers that environment. Complete browser sign-in and interactive credential choices when prompted.
+If a coding agent is helping you set up, give it your workspace URL, preferred host, and the coding agent you want to use, such as Genie Code CLI, Codex, Claude Code, Cursor, or Pi. For a connected machine, also specify which laptop or VM to register and its operating system. Installation and host commands must run on that machine: running them in a remote development environment registers that environment. Complete browser sign-in and interactive credential choices when prompted.
 
 ## Choose where your agent runs
 

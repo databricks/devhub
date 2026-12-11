@@ -91,6 +91,7 @@ describe("docs sidebar", () => {
     const tools = findCategory(items, "Set up your environment");
     expect(tools.collapsed).toBe(false);
     expect(collectHrefs(tools.items)).toEqual([
+      "/docs/tools/genie-code-cli",
       "/docs/tools/databricks-cli",
       "/docs/tools/ai-tools/agent-skills",
       "/docs/tools/ai-tools/docs-mcp-server",

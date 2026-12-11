@@ -614,9 +614,9 @@ test.describe("docs MDX compatibility", () => {
     await expect(
       page.getByRole("button", { name: "Copy code" }).first(),
     ).toBeVisible();
-    await expect(page.locator(".admonition")).toContainText(
-      "All DevHub templates assume",
-    );
+    await expect(
+      page.locator(".admonition", { hasText: "All DevHub templates assume" }),
+    ).toBeVisible();
 
     await macOsTab.focus();
     await page.keyboard.press("ArrowRight");

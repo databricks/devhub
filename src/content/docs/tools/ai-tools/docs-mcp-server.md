@@ -32,6 +32,12 @@ To target a specific agent, add `-a`:
 npx add-mcp __DEVHUB_SITE_URL__/api/mcp --name devhub-docs -g -a cursor
 ```
 
+[Genie Code CLI](/docs/tools/genie-code-cli) isn't supported by `add-mcp`. Add the server with Genie Code CLI's own command instead, then start a new `genie` session:
+
+```bash
+genie mcp add devhub-docs --url __DEVHUB_SITE_URL__/api/mcp
+```
+
 Restart your editor after adding the server. Some editors like Cursor require you to navigate to the MCP settings page and toggle the new server as enabled.
 
 ## Verify the connection
@@ -79,6 +85,6 @@ Docs pages that declare a source of truth begin with a short **Source of truth**
 
 ## Where to next
 
-With the [Databricks CLI](/docs/tools/databricks-cli), [agent skills](/docs/tools/ai-tools/agent-skills), and Docs MCP Server all installed, your coding agent has everything it needs to build and deploy.
+With [Genie Code CLI](/docs/tools/genie-code-cli), or the [Databricks CLI](/docs/tools/databricks-cli) and [agent skills](/docs/tools/ai-tools/agent-skills), plus the Docs MCP Server, your coding agent has everything it needs to build and deploy.
 
 Ready to start building? Read about how [templates](/docs/templates) can help you quickly scaffold your project or jump right in and browse the [templates catalog](/templates).

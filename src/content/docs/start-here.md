@@ -39,5 +39,5 @@ Apps built on Databricks use several workspace services: [Databricks Apps](/docs
 ## Where to go next
 
 - Read the [Platform overview](/docs/platform-overview) to see how the services fit together.
-- [Set up your environment](/docs/tools/databricks-cli) with the Databricks CLI and [Genie Code CLI](/docs/tools/genie-code-cli) to start building apps.
+- [Set up your environment](/docs/tools/databricks-cli) to start building apps.
 - Learn what [templates](/docs/templates) are and how they can help you quickly scaffold an app.

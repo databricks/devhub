@@ -1,5 +1,5 @@
 {
   "title": "Set up your environment",
   "defaultOpen": true,
-  "pages": ["genie-code-cli", "databricks-cli", "...ai-tools"]
+  "pages": ["databricks-cli", "genie-code-cli", "...ai-tools"]
 }

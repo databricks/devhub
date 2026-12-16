@@ -35,8 +35,6 @@ Omnigent is an open-source _meta-harness_: a common layer over the runtimes that
 
 Use Omnigent while building your application: bring a repository, describe a task, and work with agents on the changes. A [DevHub template](/templates) can provide the starting instructions for an app that uses [Databricks Apps](/docs/apps/overview), [Lakebase](/docs/lakebase/overview), or [Agent Bricks](/docs/agents/overview).
 
-Start with [Genie Code CLI](/docs/tools/genie-code-cli), Databricks' coding agent specialized for data and AI work. It comes pre-configured with the Databricks CLI and Databricks agent skills.
-
 Databricks operates the managed Omnigent server, which coordinates your sessions using your workspace identity. You choose the host where the agent executes commands and accesses files:
 
 | Host                   | When to choose it                                                                                                                                                                                      |

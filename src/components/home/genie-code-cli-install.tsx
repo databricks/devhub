@@ -36,9 +36,17 @@ function InstallCommand({
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
-    await navigator.clipboard.writeText(command);
-    setCopied(true);
-    track("copy_genie_code_cli_install", { source, os });
+    // Same as the copy-prompt buttons: if the clipboard is unavailable or the
+    // write is blocked, stay on the copy icon instead of throwing.
+    if (!navigator.clipboard?.writeText) return;
+
+    try {
+      await navigator.clipboard.writeText(command);
+      setCopied(true);
+      track("copy_genie_code_cli_install", { source, os });
+    } catch {
+      setCopied(false);
+    }
   }
 
   return (

@@ -679,7 +679,8 @@ test.describe("docs MDX compatibility", () => {
         'get_doc_resource(slug: "start-here") → full markdown content of the requested page',
     });
 
-    await expect(article.locator("figure.theme-code-block")).toHaveCount(3);
+    // Four install commands: three `npx add-mcp` variants and `genie mcp add`.
+    await expect(article.locator("figure.theme-code-block")).toHaveCount(4);
     await expect(listResourcesCode).toBeVisible();
     await expect(getResourceCode).toBeVisible();
 

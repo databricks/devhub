@@ -186,9 +186,6 @@ function CTA({
     >
       <Topbar theme={theme} />
       <div className="relative mx-auto px-5 md:px-8 lg:px-16 2xl:px-24">
-        {/* The default three buttons don't fit beside the title without
-            squeezing it, so they sit in a row below it, like the hero. Custom
-            actions (one button) keep the side-by-side layout from lg up. */}
         <div
           className={cn(
             "mt-10 flex flex-col gap-8 md:mt-16 lg:mt-20",

@@ -8,6 +8,7 @@ import { Check, LoaderCircle } from "lucide-react";
 import { getBootstrapPromptApiPath } from "@/lib/bootstrap-prompt";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { GenieCodeCliInstallButton } from "@/components/home/genie-code-cli-install";
 import { TitleCross } from "@/components/home/title-cross";
 import { Icons } from "@/components/icons";
 
@@ -114,11 +115,11 @@ function Hero({ className }: HeroProps) {
               </span>
             </h1>
             <p className="text-grey-80 order-last mt-4 max-w-sm text-base/tight tracking-normal xl:order-0 xl:row-span-2 xl:mt-0">
-              Copy the prompt into Codex, Claude Code, Cursor, or any coding
-              agent — it will walk you through building a complete app, step by
-              step.
+              Copy the prompt into Genie Code CLI, Codex, Claude Code, Cursor,
+              or any coding agent — it will walk you through building a complete
+              app, step by step.
             </p>
-            <div className="mt-4.5 flex flex-col gap-x-5 gap-y-3 sm:flex-row md:mt-5 lg:mt-6 xl:mt-0">
+            <div className="mt-4.5 flex flex-col gap-x-5 gap-y-3 sm:flex-row sm:flex-wrap md:mt-5 lg:mt-6 xl:mt-0">
               <Button
                 className="h-10 rounded-none bg-white px-7 font-mono text-base leading-none font-medium tracking-tight text-black uppercase shadow-none hover:bg-white/90 lg:h-11"
                 asChild
@@ -130,6 +131,7 @@ function Hero({ className }: HeroProps) {
                   Read the docs
                 </Link>
               </Button>
+              <GenieCodeCliInstallButton source="hero" />
               <HeroCopyPromptButton />
             </div>
           </div>

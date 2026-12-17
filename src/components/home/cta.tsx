@@ -8,6 +8,7 @@ import { Check, Copy, LoaderCircle } from "lucide-react";
 import { getBootstrapPromptApiPath } from "@/lib/bootstrap-prompt";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { GenieCodeCliInstallButton } from "@/components/home/genie-code-cli-install";
 import { TitleCross } from "@/components/home/title-cross";
 
 const TOPBAR_DOTS = ["bg-db-lava", "bg-yellow-400", "bg-green-500"] as const;
@@ -111,7 +112,7 @@ function CTAButtons({
   onCopy: () => void;
 }) {
   return (
-    <div className="flex w-full flex-col gap-x-5 gap-y-3 sm:w-auto sm:flex-row sm:items-center lg:justify-end">
+    <div className="flex w-full flex-col gap-x-5 gap-y-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
       <Button
         className="h-10 gap-x-4.5 font-mono text-base leading-none tracking-tight text-black uppercase shadow-none lg:h-11"
         onClick={onCopy}
@@ -130,6 +131,7 @@ function CTAButtons({
           <Copy className="size-4 rotate-180" aria-hidden="true" />
         )}
       </Button>
+      <GenieCodeCliInstallButton source="cta" />
       <Button
         className="h-10 rounded-none bg-white px-7 font-mono text-base leading-none font-medium tracking-tight text-black uppercase shadow-none hover:bg-white/90 lg:h-11"
         asChild
@@ -184,7 +186,12 @@ function CTA({
     >
       <Topbar theme={theme} />
       <div className="relative mx-auto px-5 md:px-8 lg:px-16 2xl:px-24">
-        <div className="mt-10 flex flex-col gap-8 md:mt-16 lg:mt-20 lg:flex-row lg:items-end">
+        <div
+          className={cn(
+            "mt-10 flex flex-col gap-8 md:mt-16 lg:mt-20",
+            actions != null && "lg:flex-row lg:items-end",
+          )}
+        >
           <h2 className="font-heading relative text-4xl/none font-normal tracking-normal text-balance text-white md:text-5xl/none xl:text-6xl/none 2xl:text-[5rem]">
             <span className="relative z-10">{before}</span>
             {highlight ? (

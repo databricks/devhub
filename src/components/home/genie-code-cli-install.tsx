@@ -1,6 +1,12 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { Check, SquareTerminal } from "lucide-react";
@@ -38,14 +44,19 @@ function InstallCommand({
     "idle",
   );
   const copied = copyState === "copied";
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(resetTimerRef.current), []);
 
   async function handleCopy() {
+    clearTimeout(resetTimerRef.current);
     // If the clipboard is unavailable or the write is blocked, say so inline
     // (like the docs "Copy as" menu) so the visitor can copy it by hand.
     try {
       if (!navigator.clipboard?.writeText) throw new Error("No clipboard");
       await navigator.clipboard.writeText(command);
       setCopyState("copied");
+      resetTimerRef.current = setTimeout(() => setCopyState("idle"), 2500);
       track("copy_genie_code_cli_install", { source, os });
     } catch {
       setCopyState("error");

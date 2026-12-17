@@ -112,7 +112,7 @@ function CTAButtons({
   onCopy: () => void;
 }) {
   return (
-    <div className="flex w-full flex-col gap-x-5 gap-y-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center lg:shrink-0 lg:flex-nowrap lg:justify-end">
+    <div className="flex w-full flex-col gap-x-5 gap-y-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
       <Button
         className="h-10 gap-x-4.5 font-mono text-base leading-none tracking-tight text-black uppercase shadow-none lg:h-11"
         onClick={onCopy}
@@ -186,7 +186,15 @@ function CTA({
     >
       <Topbar theme={theme} />
       <div className="relative mx-auto px-5 md:px-8 lg:px-16 2xl:px-24">
-        <div className="mt-10 flex flex-col gap-8 md:mt-16 lg:mt-20 lg:flex-row lg:items-end">
+        {/* The default three buttons don't fit beside the title without
+            squeezing it, so they sit in a row below it, like the hero. Custom
+            actions (one button) keep the side-by-side layout from lg up. */}
+        <div
+          className={cn(
+            "mt-10 flex flex-col gap-8 md:mt-16 lg:mt-20",
+            actions != null && "lg:flex-row lg:items-end",
+          )}
+        >
           <h2 className="font-heading relative text-4xl/none font-normal tracking-normal text-balance text-white md:text-5xl/none xl:text-6xl/none 2xl:text-[5rem]">
             <span className="relative z-10">{before}</span>
             {highlight ? (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { Check, SquareTerminal } from "lucide-react";
@@ -110,19 +110,71 @@ function InstallPanel({ source }: { source: InstallSource }) {
   );
 }
 
+// The orange copy-prompt button sits next to the install button: after it in
+// the hero, before it in the closing CTA.
+const COPY_PROMPT_SIBLING: Record<InstallSource, "next" | "previous"> = {
+  hero: "next",
+  cta: "previous",
+};
+
+// Measures how wide the popover should be. When the copy-prompt button is on
+// the same row, the popover spans both buttons. Otherwise (stacked or wrapped
+// layouts) it matches the install button. Returns null when the buttons share
+// no row, so the popover falls back to the trigger width.
+function usePairedButtonSpan(
+  triggerRef: RefObject<HTMLButtonElement | null>,
+  source: InstallSource,
+  open: boolean,
+) {
+  const [span, setSpan] = useState<number | null>(null);
+
+  // Layout effect: measure before paint so the popover never flashes at the
+  // wrong width.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const measure = () => {
+      const trigger = triggerRef.current;
+      if (!trigger) return;
+      const sibling =
+        COPY_PROMPT_SIBLING[source] === "next"
+          ? trigger.nextElementSibling
+          : trigger.previousElementSibling;
+      const a = trigger.getBoundingClientRect();
+      const b = sibling?.getBoundingClientRect();
+      setSpan(
+        b && Math.abs(a.top - b.top) < 1
+          ? Math.max(a.right, b.right) - Math.min(a.left, b.left)
+          : null,
+      );
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [open, source, triggerRef]);
+
+  return span;
+}
+
 export function GenieCodeCliInstallButton({
   source,
 }: {
   source: InstallSource;
 }) {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const span = usePairedButtonSpan(triggerRef, source, open);
+
   return (
     <Popover
-      onOpenChange={(open) => {
-        if (open) track("open_genie_code_cli_install", { source });
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) track("open_genie_code_cli_install", { source });
       }}
     >
       <PopoverTrigger asChild>
         <Button
+          ref={triggerRef}
           className="h-10 gap-x-4.5 border border-white bg-transparent font-mono text-base leading-none font-medium tracking-tight text-white uppercase shadow-none hover:bg-white/10 lg:h-11"
           size="xl"
           type="button"
@@ -131,9 +183,15 @@ export function GenieCodeCliInstallButton({
           <SquareTerminal className="size-4" aria-hidden="true" />
         </Button>
       </PopoverTrigger>
+      {/* Align the popover with the outer edge of the button pair: the install
+          button's left edge in the hero, its right edge in the closing CTA. */}
       <PopoverContent
-        align="start"
-        className="border-grey-20 w-[min(34rem,calc(100vw-2.5rem))] rounded-none bg-black p-5 text-white"
+        align={span !== null && source === "cta" ? "end" : "start"}
+        sideOffset={12}
+        style={{
+          width: span ?? "var(--radix-popover-trigger-width)",
+        }}
+        className="border-grey-20 rounded-none bg-black p-5 text-white"
       >
         <InstallPanel source={source} />
       </PopoverContent>

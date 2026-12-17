@@ -5,6 +5,7 @@ import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { Check, SquareTerminal } from "lucide-react";
 
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -52,7 +53,7 @@ function InstallCommand({
   }
 
   return (
-    <div className="flex flex-col gap-y-2">
+    <div className="flex flex-col">
       <div className="border-grey-20 flex items-start gap-x-3 border bg-black p-3">
         <pre className="m-0 grow bg-transparent p-0 font-mono text-sm/snug break-all whitespace-pre-wrap text-white">
           <code>{command}</code>
@@ -73,14 +74,20 @@ function InstallCommand({
           )}
         </button>
       </div>
-      <p
+      {/* Always rendered (never display: none) so screen readers keep watching
+          the live region; the top margin applies only while it has a message.
+          A div, not a p, so docs prose margins don't add space when empty. */}
+      <div
         aria-live="polite"
-        className="text-orange m-0 text-sm/snug empty:hidden"
+        className={cn(
+          "text-orange text-sm/snug",
+          copyState === "error" && "mt-2",
+        )}
       >
         {copyState === "error"
           ? "Couldn't copy. Select the command and copy it manually."
           : null}
-      </p>
+      </div>
     </div>
   );
 }
@@ -119,8 +126,9 @@ function InstallPanel({ source }: { source: InstallSource }) {
         />
       </div>
       <p className="text-grey-80 text-sm/snug">
-        Then run <code className="font-mono text-white">genie</code> in your
-        project folder.
+        Then open a new terminal and run{" "}
+        <code className="font-mono text-white">genie</code> in your project
+        folder.
       </p>
       <Link
         className="mt-2 self-start text-sm/snug text-white underline underline-offset-2"

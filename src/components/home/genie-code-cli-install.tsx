@@ -33,40 +33,54 @@ function InstallCommand({
   source: InstallSource;
 }) {
   const command = GENIE_CODE_CLI_INSTALL_COMMANDS[os];
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">(
+    "idle",
+  );
+  const copied = copyState === "copied";
 
   async function handleCopy() {
-    // Same as the copy-prompt buttons: if the clipboard is unavailable or the
-    // write is blocked, stay on the copy icon instead of throwing.
-    if (!navigator.clipboard?.writeText) return;
-
+    // If the clipboard is unavailable or the write is blocked, say so inline
+    // (like the docs "Copy as" menu) so the visitor can copy it by hand.
     try {
+      if (!navigator.clipboard?.writeText) throw new Error("No clipboard");
       await navigator.clipboard.writeText(command);
-      setCopied(true);
+      setCopyState("copied");
       track("copy_genie_code_cli_install", { source, os });
     } catch {
-      setCopied(false);
+      setCopyState("error");
     }
   }
 
   return (
-    <div className="border-grey-20 flex items-start gap-x-3 border bg-black p-3">
-      <pre className="m-0 grow bg-transparent p-0 font-mono text-sm/snug break-all whitespace-pre-wrap text-white">
-        <code>{command}</code>
-      </pre>
-      <button
-        aria-label={copied ? "Copied install command" : "Copy install command"}
-        className="text-grey-70 mt-0.5 size-4 shrink-0 hover:text-white"
-        onClick={handleCopy}
-        title={copied ? "Copied" : "Copy"}
-        type="button"
+    <div className="flex flex-col gap-y-2">
+      <div className="border-grey-20 flex items-start gap-x-3 border bg-black p-3">
+        <pre className="m-0 grow bg-transparent p-0 font-mono text-sm/snug break-all whitespace-pre-wrap text-white">
+          <code>{command}</code>
+        </pre>
+        <button
+          aria-label={
+            copied ? "Copied install command" : "Copy install command"
+          }
+          className="text-grey-70 mt-0.5 size-4 shrink-0 hover:text-white"
+          onClick={handleCopy}
+          title={copied ? "Copied" : "Copy"}
+          type="button"
+        >
+          {copied ? (
+            <Check className="size-4" aria-hidden="true" />
+          ) : (
+            <Icons.copy className="size-3.5" aria-hidden="true" />
+          )}
+        </button>
+      </div>
+      <p
+        aria-live="polite"
+        className="text-orange m-0 text-sm/snug empty:hidden"
       >
-        {copied ? (
-          <Check className="size-4" aria-hidden="true" />
-        ) : (
-          <Icons.copy className="size-3.5" aria-hidden="true" />
-        )}
-      </button>
+        {copyState === "error"
+          ? "Couldn't copy. Select the command and copy it manually."
+          : null}
+      </p>
     </div>
   );
 }

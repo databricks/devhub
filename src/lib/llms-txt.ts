@@ -110,6 +110,7 @@ const SIDEBAR_SECTIONS: Array<{
       "CLI, SDKs, agent skills, and MCP integrations for Databricks developer workflows.",
     slugs: [
       "tools/databricks-cli",
+      "tools/genie-code-cli",
       "tools/ai-tools/agent-skills",
       "tools/ai-tools/docs-mcp-server",
     ],

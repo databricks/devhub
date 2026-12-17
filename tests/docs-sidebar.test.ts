@@ -92,6 +92,7 @@ describe("docs sidebar", () => {
     expect(tools.collapsed).toBe(false);
     expect(collectHrefs(tools.items)).toEqual([
       "/docs/tools/databricks-cli",
+      "/docs/tools/genie-code-cli",
       "/docs/tools/ai-tools/agent-skills",
       "/docs/tools/ai-tools/docs-mcp-server",
     ]);

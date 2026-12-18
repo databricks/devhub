@@ -24,7 +24,7 @@ Consistent governance comes from running both surfaces inside the same workspace
 ## When Not To Use It
 
 - If an organization already has heavily customized, high-performance, self-managed Postgres clusters optimized for specific workloads outside of the Databricks ecosystem, migration might not be the immediate priority.
-- If the organization does not use Delta Lake for its primary analytical data and does not plan to adopt the Databricks Lakehouse Platform, the native synchronization and consistent governance benefits of Lakebase will not be fully realized.
+- If the organization does not use Delta Lake for its primary analytical data and does not plan to adopt Databricks, the native synchronization and consistent governance benefits of Lakebase will not be fully realized.
 - If specific compliance or regulatory frameworks mandate data residency or isolation that prevents co-location with a broader cloud data platform.
 
 ## Recommended Databricks Stack

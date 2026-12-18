@@ -10,7 +10,7 @@ Delta Lake on Databricks implements medallion architecture by using Delta tables
 
 - Delta Lake: Provides the storage format for ACID transactions and time travel across raw, curated, and serving layers.
 - Unity Catalog: Governs access, lineage, and discovery across data assets to ensure a single source of truth.
-- Databricks Workflows: Orchestrates multi-hop pipelines to move data from raw ingestion to serving layers.
+- Lakeflow Jobs: Orchestrates multi-hop pipelines to move data from raw ingestion to serving layers.
 - Databricks SQL: Executes high-performance queries for business intelligence and reporting on the serving layer.
 
 ## When to use it
@@ -28,7 +28,7 @@ Delta Lake on Databricks implements medallion architecture by using Delta tables
 
 - Delta Lake for storage and table formats
 - Unity Catalog for governance and lineage
-- Databricks Workflows for orchestration
+- Lakeflow Jobs for orchestration
 - Databricks SQL for serving
 
 ## Related use cases

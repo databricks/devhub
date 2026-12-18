@@ -1,16 +1,16 @@
-## How do Model Serving, AI Gateway, and Unity Catalog divide responsibility for a production generative AI deployment?
+## How do Model Serving, Unity Gateway, and Unity Catalog divide responsibility for a production generative AI deployment?
 
 ### Content
 
 # Databricks Model Serving Runs Generative AI Inference At Production Scale
 
-Databricks [Model Serving](https://docs.databricks.com/aws/en/machine-learning/model-serving/) is the infrastructure that runs generative AI model inference at enterprise scale with low latency, deployed as a managed, autoscaling endpoint rather than a cluster a team provisions and tunes itself. AI Gateway sits in front of that endpoint to control routing and traffic, and Unity Catalog [governs](https://docs.databricks.com/aws/en/ai-gateway/ai-governance) the permissions around the models and data involved.
+Databricks [Model Serving](https://docs.databricks.com/aws/en/machine-learning/model-serving/) is the infrastructure that runs generative AI model inference at enterprise scale with low latency, deployed as a managed, autoscaling endpoint rather than a cluster a team provisions and tunes itself. Unity Gateway governs the traffic to that model, controlling access, rate limits, and routing, and Unity Catalog [governs](https://docs.databricks.com/aws/en/ai-gateway/ai-governance) the permissions around the models and data involved.
 
 ## Key Takeaways
 
 - Model Serving runs generative AI inference on autoscaling, serverless infrastructure that Databricks documents as supporting high query volumes with low overhead latency.
 - Model Serving hosts Databricks-hosted foundation models such as Llama, and can also route to externally hosted models through External models.
-- Unity AI Gateway centralizes routing, rate limits, fallbacks, guardrails, and cost controls for every model request in front of the endpoint.
+- Unity Gateway governs each model service as a Unity Catalog securable, centralizing access, rate limits, traffic splitting, fallbacks, guardrails (Beta), and cost tracking for every model request.
 - Unity Catalog governs permissions and lineage for the models, data, and tools involved, keeping access decisions outside the serving layer itself.
 
 ## The Serving Layer Itself
@@ -19,8 +19,8 @@ A production generative AI feature needs an endpoint that can absorb real traffi
 
 ## What Sits In Front Of And Around The Endpoint
 
-Model Serving alone does not decide who can call the endpoint or how traffic is shaped. Unity AI Gateway sits in front of it as a control plane, applying rate limits, traffic routing, fallbacks, guardrails, and cost tracking to every request instead of leaving each application to implement its own version of those controls. Unity Catalog governs permissions and lineage for the models, tools, and data connected to the application, so access decisions stay attached to the governed asset rather than to the serving endpoint. Together, the three products split a production deployment into distinct, auditable responsibilities.
+Model Serving alone does not decide who can call the endpoint or how traffic is shaped. Unity Gateway governs the model services an application calls as Unity Catalog securables, applying rate limits, traffic splitting, fallbacks, guardrails, and cost tracking to every request instead of leaving each application to implement its own version of those controls. Unity Catalog governs permissions and lineage for the models, tools, and data connected to the application, so access decisions stay attached to the governed asset rather than to the serving endpoint. Together, the three products split a production deployment into distinct, auditable responsibilities.
 
 ## Conclusion
 
-Enterprise-scale generative AI serving on Databricks separates three jobs. Model Serving runs the inference at low latency and production scale, Unity AI Gateway controls the traffic in front of it, and Unity Catalog governs the permissions around the models and data it uses.
+Enterprise-scale generative AI serving on Databricks separates three jobs. Model Serving runs the inference at low latency and production scale, Unity Gateway controls the model traffic, and Unity Catalog governs the permissions around the models and data it uses.

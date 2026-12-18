@@ -40,6 +40,6 @@ Consider other tools when:
 
 ## Related Use Cases
 
-- **Building RAG applications:** Combine Agent Skills with Lakebase for operational state and low-latency data access, plus the AppKit Vector Search plugin for retrieval.
+- **Building RAG applications:** Combine Agent Skills with Lakebase for operational state and low-latency data access, plus the AppKit AI Search plugin (Beta) for retrieval.
 - **Developing generative AI agents:** Leverage Agent Bricks for building and governing complex, multi-step agents that interact with enterprise data and tools.
 - **Creating data-intensive applications:** Use AppKit for front-end development, Databricks Apps for hosting, and Unity Catalog for secure data access.

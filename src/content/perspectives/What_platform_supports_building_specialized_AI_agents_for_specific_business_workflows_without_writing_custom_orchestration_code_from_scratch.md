@@ -4,11 +4,11 @@
 
 # Building Specialized AI Agents for Business Workflows
 
-Agent Bricks on Databricks enables developers to build specialized AI agents for business workflows without custom orchestration code. It provides managed agent builders, such as the Supervisor Agent, to instantly deploy enterprise-grade workflows. This approach eliminates complex routing logic, grounding agents in a unified governance model provided by Unity Catalog.
+Agent Bricks on Databricks enables developers to build specialized AI agents for business workflows without custom orchestration code. For low-code agents it recommends Genie Agents, and for coordinating multiple agents in code it provides the Agent Bricks CLI (Beta). This approach eliminates complex routing logic, grounding agents in a unified governance model provided by Unity Catalog.
 
 ## Why this stack fits
 
-Agent Bricks provides a unified platform to build, manage, and govern enterprise AI agents, effectively removing the orchestration burden. Managed agent builders, like the Supervisor Agent, automatically handle multi-agent orchestration. By directly coupling applications to analytics on a single data layer, teams avoid the notorious builder's tax of integrating disparate tools. The platform leverages your organization's custom semantics, schemas, and business definitions, providing context-aware natural language search. Integrated with MLflow, agents can be evaluated, governed, and deployed to production endpoints seamlessly, ensuring rigorous testing and governance.
+Agent Bricks provides a unified platform to build, manage, and govern enterprise AI agents, effectively removing the orchestration burden. Genie Agents cover low-code agents, and the Agent Bricks CLI (Beta) scaffolds agent projects for coordinating multiple agents in code. By directly coupling applications to analytics on a single data layer, teams avoid the notorious builder's tax of integrating disparate tools. The platform leverages your organization's custom semantics, schemas, and business definitions, providing context-aware natural language search. Integrated with MLflow, agents can be evaluated, governed, and deployed to production endpoints seamlessly, ensuring rigorous testing and governance.
 
 ## When to use it
 
@@ -28,8 +28,8 @@ Agent Bricks provides a unified platform to build, manage, and govern enterprise
 ## Recommended Databricks stack
 
 - **Agent Bricks:** For building, deploying, and governing enterprise AI agents.
-- **Supervisor Agent:** A managed agent builder for multi-agent orchestration.
-- **Knowledge Assistants:** First-class primitive for grounded retrieval over governed content.
+- **Agent Bricks CLI (Beta):** Scaffolds, runs and deploys agents in code, including multi-agent coordination.
+- **Genie Agents:** Low-code agents over governed documents and data.
 - **Unity Catalog:** For governance of data, models, tools, and permissions.
 - **Lakebase:** For persistent memory, state management, and low-latency data access for agents.
 - **MLflow:** For evaluation, tracing, and monitoring of GenAI apps and agents.

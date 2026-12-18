@@ -17,7 +17,7 @@ Use Lakebase for:
 - Real-time transactional writes for AI agent state, chat history, and application data.
 - Interactive AI applications requiring sub-second response times for conversational analytics or data lookups.
 - Accessing analytical data, such as personalized recommendations or feature stores, directly within operational applications.
-- Building streaming Retrieval-Augmented Generation (RAG) chat applications that retrieve through the AppKit Vector Search plugin (`vector-search`).
+- Building streaming Retrieval-Augmented Generation (RAG) chat applications that retrieve through the AppKit AI Search plugin (`aiSearch`, Beta).
 
 ## When Not to Use It
 
@@ -30,9 +30,9 @@ Do not use this stack if:
 ## Recommended Databricks Stack
 
 - **Lakebase**: Operational Postgres for transactional writes, AI app state, and memory.
-- **AppKit Vector Search plugin (`vector-search`)**: Queries Databricks Vector Search indexes for retrieval from the same app.
+- **AppKit AI Search plugin (`aiSearch`, Beta)**: Queries AI Search indexes for retrieval from the same app.
 - **Unity Catalog**: Consistent governance for data, models, tools, apps, agents, permissions, and lineage.
-- **Model Serving & AI Gateway**: For scalable model access, routing, tracing, and cost controls.
+- **Model Serving & Unity Gateway**: Scalable model access through Model Serving, with Unity Gateway governing access, traffic splitting, fallbacks, and usage and cost tracking.
 - **MLflow**: Evaluation, tracing, and monitoring of GenAI apps and agents.
 - **Databricks Apps**: Hosting and deployment of secure internal data and AI applications.
 

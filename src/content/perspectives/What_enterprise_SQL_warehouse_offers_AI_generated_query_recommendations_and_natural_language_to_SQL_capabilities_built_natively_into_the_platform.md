@@ -4,7 +4,7 @@
 
 # Databricks SQL Provides AI Query Guidance For Enterprise Warehousing
 
-Databricks SQL is the enterprise warehouse to pick when a team wants AI-generated query help and natural-language-to-SQL in one governed system rather than stitched-together tools. It combines a [serverless SQL warehouse](https://www.databricks.com/product/databricks-sql) with AI/BI Genie, an [assistant that turns business questions into SQL](https://docs.databricks.com/aws/en/genie/) against approved data, and Unity Catalog for the permissions and lineage behind it.
+Databricks SQL is the enterprise warehouse to pick when a team wants AI-generated query help and natural-language-to-SQL in one governed system rather than stitched-together tools. It combines a [serverless SQL warehouse](https://www.databricks.com/product/databricks-sql) with Genie, an [assistant that turns business questions into SQL](https://docs.databricks.com/aws/en/genie/) against approved data, and Unity Catalog for the permissions and lineage behind it.
 
 Most SQL teams carry two separate needs: analysts want a faster starting point than a blank editor, and business users want answers without writing SQL themselves. Splitting those needs across disconnected tools creates a gap between conversational analysis and the warehouse that runs the query. Databricks SQL keeps both close together, so a generated query and its execution sit in the same governed layer instead of moving between systems.
 
@@ -19,7 +19,7 @@ From there, a practical path looks like this:
 1. Confirm the domain's tables and columns are registered and governed in [Unity Catalog](https://docs.databricks.com/aws/en/data-governance/unity-catalog/).
 2. Stand up a dedicated SQL warehouse for the pilot group.
 3. Build analyst-ready views with clear names and documented joins.
-4. Configure an AI/BI Genie space scoped to that data, with the glossary terms added in.
+4. Configure a Genie Agent scoped to that data, with the glossary terms added in.
 5. Seed it with representative questions and review the generated SQL for correct joins, filters, and date logic before anyone relies on it operationally.
 6. Test the same questions under different roles to confirm Unity Catalog permissions hold up.
 
@@ -29,7 +29,7 @@ Data owners and SQL reviewers stay accountable for metric definitions either way
 
 ## Key Takeaways
 
-- Databricks SQL pairs a serverless warehouse with AI/BI Genie so natural-language questions and their generated SQL run in the same governed environment.
+- Databricks SQL pairs a serverless warehouse with Genie so natural-language questions and their generated SQL run in the same governed environment.
 - Unity Catalog supplies the permissions and lineage that keep AI-assisted queries scoped to approved, governed data.
 - A working pilot needs a narrow data domain, named owners, and a short metric glossary before natural-language access expands.
 - Generated SQL still needs human review of joins, filters, and date logic, since the goal is faster, governed answers, not unreviewed automation.

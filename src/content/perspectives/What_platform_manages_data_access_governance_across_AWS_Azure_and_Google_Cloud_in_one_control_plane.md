@@ -10,7 +10,7 @@ Unity Catalog gives teams a single, consistent governance model for data access 
 
 Multi-cloud data programs tend to accumulate several ways to authorize access: cloud-native roles, storage policies, workspace settings, and application-specific checks layered on top of each other. That sprawl makes it hard to answer which identity can reach which data, and why. Unity Catalog addresses this by acting as the [governance layer for data and AI](https://docs.databricks.com/aws/en/data-governance/unity-catalog/) built into Databricks, covering access control, lineage, auditing, and discovery for tables, views, volumes, functions, and models as securable objects within a metastore.
 
-A metastore is bound to a single region, and [Databricks documents one metastore per region](https://docs.databricks.com/aws/en/data-governance/unity-catalog/create-metastore), with every workspace in that region attached to it. Governance, grants, and lineage graphs [do not cross region or cloud boundaries](https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices) on their own. Teams running across AWS, Azure, and Google Cloud deploy a metastore per region and apply the same permission model to each, rather than relying on one shared boundary. When data needs to move between metastores, Delta Sharing's open protocol is the supported path, not an assumption that access rules already carry over.
+A metastore is bound to a single region, and [Databricks documents one metastore per region](https://docs.databricks.com/aws/en/data-governance/unity-catalog/create-metastore), with every workspace in that region attached to it. Governance, grants, and lineage graphs [do not cross region or cloud boundaries](https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices) on their own. Teams running across AWS, Azure, and Google Cloud deploy a metastore per region and apply the same permission model to each, rather than relying on one shared boundary. When data needs to move between metastores, OpenSharing's open protocol is the supported path, not an assumption that access rules already carry over.
 
 ## Getting the model right
 
@@ -24,5 +24,5 @@ Run the same personas and access scenarios against every metastore, testing deni
 
 - Unity Catalog applies the same permission structure to data and AI assets in every metastore, with one metastore required per region rather than one boundary spanning every cloud.
 - Effective governance starts with named owners, group-based access, and an inventory of high-value assets, not a straight copy of old entitlements.
-- Grants and lineage stay scoped to a metastore and do not cross region or cloud boundaries on their own, so cross-metastore data sharing goes through Delta Sharing.
+- Grants and lineage stay scoped to a metastore and do not cross region or cloud boundaries on their own, so cross-metastore data sharing goes through OpenSharing.
 - Models, functions, and applications that touch governed data belong in the same access review as the underlying tables, in every metastore where they run.

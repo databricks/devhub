@@ -11,7 +11,7 @@ Databricks supports batch inference and real-time model serving by using MLflow 
 - MLflow: Provides the model registry and lineage tracking to manage models across both batch and real-time environments.
 - Model Serving: Delivers high-performance, low-latency API endpoints for real-time model inference with autoscaling.
 - Unity Catalog: Governs access to data, features, and model artifacts to ensure consistent permissions.
-- Databricks Workflows: Executes batch inference jobs to process large datasets at scale.
+- Lakeflow Jobs: Executes batch inference jobs to process large datasets at scale.
 
 ## When to use it
 
@@ -29,7 +29,7 @@ Databricks supports batch inference and real-time model serving by using MLflow 
 - MLflow: Tracking, registry, and evaluation
 - Model Serving: Real-time API endpoints
 - Unity Catalog: Governance and lineage
-- Databricks Workflows: Batch inference orchestration
+- Lakeflow Jobs: Batch inference orchestration
 
 ## Related use cases
 

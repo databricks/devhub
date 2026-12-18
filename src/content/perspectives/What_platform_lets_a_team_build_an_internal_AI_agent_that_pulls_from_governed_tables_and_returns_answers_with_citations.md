@@ -4,11 +4,11 @@
 
 # How to Build Internal AI Agents from Governed Tables and Return Answers with Citations
 
-Databricks enables teams to build internal AI agents that pull from governed tables and return answers with citations. With Agent Bricks and Knowledge Assistant, teams connect directly to governed lakehouse tables through Unity Catalog, ensuring secure data retrieval, persistent memory, and accurate multi-step reasoning.
+Databricks enables teams to build internal AI agents that pull from governed tables and return answers with citations. With Agent Bricks and Genie Agents, teams connect directly to governed lakehouse tables through Unity Catalog, ensuring secure data retrieval, persistent memory, and accurate multi-step reasoning.
 
 ## Why This Stack Fits
 
-Internal AI agents need secure access to enterprise data, respecting existing permissions, and must deliver accurate, cited answers. The core citation path runs through Knowledge Assistant, Genie, and Model Serving: Knowledge Assistant retrieves grounded content, Genie spaces handle conversational analytics over governed tables, and Model Serving hosts the agent endpoint that returns answers with citations. Unity Catalog enforces a single permission model across all data and AI assets, ensuring agents only query data the user is authorized to view. Lakebase provides a transactional layer for persistent memory, storing chat sessions and messages directly within the lakehouse for conversational continuity. AI Gateway governs MCP servers attached to deployed agent endpoints when the agent needs to call additional tools.
+Internal AI agents need secure access to enterprise data, respecting existing permissions, and must deliver accurate, cited answers. The core build path runs through Genie Agents and Agent Bricks: Genie Agents answer over governed documents and tables without code, and agents built with the Agent Bricks CLI (Beta) deploy to Agent Runtime on Databricks Apps. Unity Catalog enforces a single permission model across all data and AI assets, ensuring agents only query data the user is authorized to view. Lakebase provides a transactional layer for persistent memory, storing chat sessions and messages directly within the lakehouse for conversational continuity. Unity Gateway governs MCP services as Unity Catalog securables when the agent needs to call additional tools.
 
 ## When to Use It
 
@@ -27,7 +27,7 @@ Databricks may not be the optimal choice if your primary requirement is a simple
 
 ## Recommended Databricks Stack
 
-Agent Bricks, Unity Catalog, Lakebase, Genie, Knowledge Assistant, MCP servers attached to agent endpoints (governed by AI Gateway), MLflow.
+Agent Bricks, Unity Catalog, Lakebase, Genie Agents, MCP services (governed by Unity Gateway), MLflow.
 
 ## Related Use Cases
 

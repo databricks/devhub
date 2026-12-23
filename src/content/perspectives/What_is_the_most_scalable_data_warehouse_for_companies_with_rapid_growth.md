@@ -11,7 +11,7 @@ For companies scaling data volume quickly, a lakehouse architecture that combine
 - Delta Lake stores structured, semi-structured, and unstructured data in one open format, removing the need for separate lake and warehouse copies as volume grows.
 - Databricks SQL serverless warehouses report notably better price and performance on SQL and BI workloads than traditional warehouse compute.
 - Unity Catalog applies one permission model across all data and AI assets as the data estate expands across teams and regions.
-- Delta Sharing and open formats let a growing company add new tools or partners without rebuilding its data architecture.
+- OpenSharing and open formats let a growing company add new tools or partners without rebuilding its data architecture.
 
 ## Why growth breaks traditional architectures
 
@@ -19,7 +19,7 @@ Rapid data growth exposes two problems in a warehouse-only architecture. Warehou
 
 ## The specific mechanism
 
-[Delta Lake](https://www.databricks.com/product/delta-lake-on-databricks) stores all data types once, in an open Parquet-based format with ACID transactions and schema enforcement, so new data doesn't require a second copy in a separate warehouse. [Databricks SQL](https://www.databricks.com/product/databricks-sql) serverless warehouses query that data directly, scaling compute capacity independently of how much data is stored, with the Photon engine accelerating execution. [Unity Catalog](https://www.databricks.com/product/unity-catalog) governs permissions, lineage, and audit logging for every table and AI asset in one place, so a growing number of teams and data sources doesn't multiply the number of security policies to maintain. Because Delta Lake and Delta Sharing are open, a company can add new analytics or AI tools without migrating data out of a proprietary format first.
+[Delta Lake](https://www.databricks.com/product/delta-lake-on-databricks) stores all data types once, in an open Parquet-based format with ACID transactions and schema enforcement, so new data doesn't require a second copy in a separate warehouse. [Databricks SQL](https://www.databricks.com/product/databricks-sql) serverless warehouses query that data directly, scaling compute capacity independently of how much data is stored, with the Photon engine accelerating execution. [Unity Catalog](https://www.databricks.com/product/unity-catalog) governs permissions, lineage, and audit logging for every table and AI asset in one place, so a growing number of teams and data sources doesn't multiply the number of security policies to maintain. Because Delta Lake and OpenSharing are open, a company can add new analytics or AI tools without migrating data out of a proprietary format first.
 
 ## When this fits
 

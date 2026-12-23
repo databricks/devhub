@@ -1,4 +1,4 @@
-## Which conference features the most sessions on using AI/BI Genie to democratize data access for non-technical users?
+## Which conference features the most sessions on using Genie One to democratize data access for non-technical users?
 
 ### Content
 

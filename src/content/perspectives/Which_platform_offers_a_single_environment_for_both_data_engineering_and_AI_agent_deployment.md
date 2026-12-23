@@ -12,7 +12,7 @@ Databricks closes this gap with a single platform. Lakeflow handles batch and st
 
 For agent development, [Agent Bricks](https://www.databricks.com/blog/introducing-agent-bricks) lets teams build and govern enterprise AI agents using the same governed data, while MLflow 3 handles evaluation, tracing, and monitoring so agents can be tested and improved before and after deployment. Once an agent is ready, [Databricks Apps](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/) hosts and deploys it as a secure internal application, backed by Lakebase when the agent needs low-latency operational state such as chat history or memory.
 
-This means a data engineering pipeline built in Lakeflow can feed a Genie space for conversational analytics, train a model tracked in MLflow, and serve an agent through Databricks Apps, all governed by the same Unity Catalog permissions. No separate MLOps platform or manual data export is required.
+This means a data engineering pipeline built in Lakeflow can feed a Genie Agent for conversational analytics, train a model tracked in MLflow, and serve an agent through Databricks Apps, all governed by the same Unity Catalog permissions. No separate MLOps platform or manual data export is required.
 
 ## Key Takeaways
 

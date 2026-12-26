@@ -6,9 +6,10 @@ sourceOfTruth:
   docs:
     - https://docs.databricks.com/aws/en/compute/serverless/sandbox
     - https://docs.databricks.com/aws/en/compute/serverless/sandbox-usage-guide
+    - https://docs.databricks.com/aws/en/compute/serverless/sandbox-quickstart
     - https://docs.databricks.com/aws/en/dev-tools/cli/reference/sandbox-commands
     - https://docs.databricks.com/aws/en/compute/serverless/sandbox-custom-image
-  note: "No agent skill covers Databricks Sandbox yet. Size, storage, quotas, region support, pricing, and custom images are owned by the canonical docs. SDK and CLI behavior was verified against databricks-sdk 0.172.0 and Databricks CLI v1.30.0 in a live workspace, including SSH into an SDK-created sandbox, the errors from stopping or starting a sandbox without persistent storage, and that such a sandbox auto-stops at its idle timeout and can't be started again. The CLI v1.28.0 and v1.29.0 requirements, the January 5, 2027 cutoff, and the December 8, 2026 storage default come from the Databricks Sandbox beta change notice and were not yet in the canonical docs on December 4, 2026."
+  note: "No agent skill covers Databricks Sandbox yet. Size, storage, quotas, region support, pricing, and custom images are owned by the canonical docs. SDK and CLI behavior was verified against databricks-sdk 0.172.0 and Databricks CLI v1.30.0 in a live workspace, including SSH into an SDK-created sandbox, the errors from stopping or starting a sandbox without persistent storage, and that such a sandbox auto-stops at its idle timeout and can't be started again. The CLI v1.28.0 and v1.29.0 requirements, the January 5, 2027 cutoff, and the December 8, 2026 storage default come from the Databricks Sandbox beta change notice and were not yet in the canonical docs on December 4, 2026. The `databricks sandbox create` size and `--persistence-enabled` flags come from Databricks CLI v1.31.0 (databricks/cli #8462, #8649); the canonical CLI reference didn't list them yet on December 26, 2026. The Agent Bricks sandbox tool section follows the canonical sandbox quickstart."
 ---
 
 # Databricks Sandbox
@@ -31,13 +32,25 @@ Databricks Sandbox is in [Beta](https://docs.databricks.com/aws/en/release-notes
 | **Run untrusted code**            | Isolates code your users submit, or packages you haven't vetted, from your app and its credentials.                                  |
 | **Evaluate agents**               | Gives each evaluation task its own clean environment, so one run can't affect the next.                                              |
 
-Code in a sandbox can call your workspace through the signed-in Databricks CLI, and it has open outbound network access. Before you run code you don't trust, make sure that access is acceptable for it.
+Code in a sandbox can call your workspace through the signed-in Databricks CLI. Outbound network access follows your workspace's [serverless egress control](https://docs.databricks.com/aws/en/compute/serverless/sandbox#networking) in supported regions.
 
 ## Prerequisites
 
 - A workspace in a [supported region](https://docs.databricks.com/aws/en/resources/feature-region-support) with the Databricks Sandbox preview enabled.
 - For the SDK, Python 3.10 or above and the Databricks SDK for Python: `pip install --upgrade databricks-sdk`.
 - For SSH and the `databricks sandbox` commands, the [Databricks CLI](/docs/tools/databricks-cli) v1.29.0 or above, [authenticated](/docs/tools/databricks-cli#authenticate) to your workspace. Earlier versions stop working with Databricks Sandbox on January 5, 2027.
+
+## Give an Agent Bricks agent a sandbox tool
+
+If you build your agent with the [Agent Bricks CLI](/docs/agents/cli), give it a sandbox tool so that the code it writes, such as Python for data analysis, runs in a sandbox instead of in the agent's own environment. You don't create a sandbox first. The tool calls the Databricks-managed `system.ai.sandbox` MCP service, which runs the code in a sandbox for you.
+
+In your agent project, run:
+
+```bash
+agentbricks tools add sandbox
+```
+
+The command records the tool in the project's `agent.toml`. Code in the sandbox runs with the Unity Catalog permissions of the tool's identity, which by default is the user who sent the request. To run it as the app's service principal, add `--auth app`, then grant the service principal access to the data the code needs.
 
 ## Run code from your agent with the SDK
 
@@ -99,12 +112,12 @@ If you set up SSH with an earlier CLI version, upgrade the CLI and connect with 
 
 - **Home directory:** in a sandbox with persistent storage, `/home/sandbox-agent` survives stops and starts until you delete the sandbox. Keep installed packages, repositories, and configuration here, because the environment outside it resets. You can't stop or start a sandbox without persistent storage, and once it auto-stops, its files are lost.
 - **Everything else:** files outside the home directory, including `/tmp`, are deleted when the sandbox stops. To start every sandbox with the same packages, [create it with the SDK from a custom image](https://docs.databricks.com/aws/en/compute/serverless/sandbox-custom-image) stored in Databricks Artifact Registry.
-- **Network:** outbound access is open and not configurable, and inbound access is closed.
-- **Compute:** each sandbox has 4 vCPUs and 8 GB of RAM. The size isn't configurable.
+- **Network:** in supported regions, your workspace's serverless network policy governs outbound connections. You can't set egress per sandbox. Inbound access is closed. See [Networking](https://docs.databricks.com/aws/en/compute/serverless/sandbox#networking).
+- **Compute:** choose a size when you create the sandbox. For the sizes, see [Compute size](https://docs.databricks.com/aws/en/compute/serverless/sandbox-usage-guide#compute-size).
 
 Starting December 8, 2026, new sandboxes are created without persistent storage unless you request it. Sandboxes that already exist keep their storage, and workspaces that already use sandboxes keep persistent storage as the default for new sandboxes until the transition period ends. To check a sandbox, read `spec.storage.persistence_enabled` from `databricks sandbox status <sandbox-id> --json`.
 
-To request persistent storage, set `spec.storage.persistence_enabled` to `true` when you create the sandbox. You can't change it afterwards. `databricks sandbox create` has no option for it, so create the sandbox with the SDK and connect with `databricks sandbox ssh <sandbox-id>` if you need SSH:
+To request persistent storage, set `spec.storage.persistence_enabled` to `true` when you create the sandbox. You can't change it afterwards. With Databricks CLI v1.31.0 or above, pass `--persistence-enabled` to `databricks sandbox create`. You can also create the sandbox with the SDK:
 
 ```python title="persistent.py"
 from databricks.sdk import WorkspaceClient

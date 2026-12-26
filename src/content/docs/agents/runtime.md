@@ -126,7 +126,7 @@ A deployed agent runs as the **service principal of its app**. Each tool call ru
 
 ### What deploy grants
 
-`agentbricks deploy` grants the app's service principal access to the agent's memory and session stores and gives it ownership of the Runtime Store. It also grants access to the resources that app-identity tools declare directly in `agent.toml`, such as a Unity Catalog function, a Genie Agent space, or a sandbox's table and volume scopes. After the rollout, it grants access to any model services and prompts the agent binds.
+`agentbricks deploy` grants the app's service principal access to the agent's memory and session stores and gives it ownership of the Runtime Store. It also grants access to the resources that app-identity tools declare directly in `agent.toml`, such as a Unity Catalog function or a Genie Agent space. After the rollout, it grants access to any model services and prompts the agent binds.
 
 - Deploy grants only resources that `agent.toml` declares directly. Grant access to anything those resources use yourself, such as the tables behind a Genie Agent or the objects a Unity Catalog function reads, when the tool runs as the service principal.
 - The user or service principal that runs `agentbricks deploy` needs permission to create or manage the app, the declared stores, and the MLflow experiment, and to grant the resources that app-identity tools declare. If your tools need new Databricks Apps user scopes, pass `--allow-user-scope-update`.

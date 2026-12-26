@@ -1,21 +1,22 @@
 ---
 title: Agent Bricks CLI
 sidebar_label: Agent Bricks CLI
-description: The Agent Bricks CLI (agentbricks, databricks-agentbricks) is an experimental Databricks command-line tool for building and deploying custom agents. Scaffold a new agent or migrate an existing one, run it locally, and deploy it with managed memory, sessions, tracing, and tools.
+description: The Agent Bricks CLI (agentbricks, databricks-agentbricks) is a Databricks command-line tool, in Beta, for building and deploying custom agents. Scaffold a new agent or migrate an existing one, run it locally, and deploy it with managed memory, sessions, tracing, and tools.
 sourceOfTruth:
   docs:
     - https://github.com/databricks/databricks-ai-bridge/blob/main/integrations/agentbricks/README.md
     - https://github.com/databricks/databricks-ai-bridge/blob/main/integrations/agentbricks/cli.md
     - https://docs.databricks.com/aws/en/dev-tools/databricks-apps/connect-local
     - https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/
-  note: "The Agent Bricks CLI (agentbricks / databricks-agentbricks) is an experimental CLI in the databricks/databricks-ai-bridge repo (integrations/agentbricks). The README and cli.md there are the canonical, always-current reference; keep this page in sync with them."
+    - https://docs.databricks.com/aws/en/agents/agent-bricks-cli
+  note: "The Agent Bricks CLI (agentbricks / databricks-agentbricks) is a Beta CLI in the databricks/databricks-ai-bridge repo (integrations/agentbricks). The README and cli.md there are the canonical, always-current reference; keep this page in sync with them."
 ---
 
 # Agent Bricks CLI
 
-:::note[Experimental]
+:::note[Beta]
 
-The Agent Bricks CLI and the custom agent APIs it uses are experimental. Commands and behavior can change.
+The Agent Bricks CLI is in [Beta](https://docs.databricks.com/aws/en/release-notes/release-types). Commands and behavior can change.
 
 :::
 

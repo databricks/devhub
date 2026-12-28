@@ -1,6 +1,6 @@
 {
-  "source": "Databricks internal coding benchmark, aggregate results exported 2026-12-03, filtered to the latest model per class, plus Claude Fable 5.1",
-  "run_date": "2026-12-03",
+  "source": "Databricks internal coding benchmark, aggregate results exported 2026-12-19, filtered to the latest model per class, plus Claude Fable 5.1",
+  "run_date": "2026-12-19",
   "meta": {
     "quality_metric": "aggregate_best_score",
     "quality_metric_label": "Aggregate pass rate",
@@ -12,7 +12,7 @@
       "vendor": "Reflection AI",
       "color": "#1e3207",
       "harness": "Claude Code",
-      "quality": 77.7,
+      "quality": 78.3,
       "cost": 0.419,
       "avg_turns": 66.3,
       "avg_latency_min": 13.5
@@ -58,24 +58,28 @@
       "avg_latency_min": 4.8
     },
     {
-      "name": "Claude Sonnet 5.5 (codex)",
+      "name": "Claude Sonnet 5.6 (claude code)",
       "vendor": "Anthropic",
       "color": "#d97757",
-      "harness": "Codex",
-      "quality": 92.6,
-      "cost": 0.45,
-      "avg_turns": 18,
-      "avg_latency_min": 3.7
+      "harness": "Claude Code",
+      "quality": 91.4,
+      "cost": 0.769,
+      "avg_turns": null,
+      "avg_latency_min": null,
+      "added": "2026-12-19",
+      "published_through": "2026-12-13"
     },
     {
-      "name": "DeepSeek V4.1 Flash 1017 (codex)",
+      "name": "DeepSeek V4.1 Flash 1214 (codex)",
       "vendor": "DeepSeek",
       "color": "#6e56f7",
       "harness": "Codex",
-      "quality": 93.1,
-      "cost": 1.021,
-      "avg_turns": 65.1,
-      "avg_latency_min": 43.5
+      "quality": 94.9,
+      "cost": 0.343,
+      "avg_turns": null,
+      "avg_latency_min": null,
+      "added": "2026-12-14",
+      "published_through": "2026-12-13"
     },
     {
       "name": "Gemini 3.8 Flash (codex)",
@@ -144,7 +148,7 @@
       "vendor": "OpenAI",
       "color": "#0a7c7c",
       "harness": "Claude Code",
-      "quality": 88.6,
+      "quality": 89.1,
       "cost": 0.053,
       "avg_turns": 37.1,
       "avg_latency_min": 11
@@ -154,7 +158,7 @@
       "vendor": "OpenAI",
       "color": "#0a7c7c",
       "harness": "Claude Code",
-      "quality": 88.0,
+      "quality": 89.7,
       "cost": 0.12,
       "avg_turns": 15,
       "avg_latency_min": 5.3
@@ -240,16 +244,52 @@
       "avg_latency_min": null
     },
     {
-      "name": "Ergo (claude code)",
+      "name": "Ergo (codex)",
       "vendor": "Amazon",
       "color": "#a65800",
-      "harness": "Claude Code",
-      "quality": 93.1,
-      "cost": 1.088,
-      "avg_turns": 76.3,
-      "avg_latency_min": 25.0,
+      "harness": "Codex",
+      "quality": 93.7,
+      "cost": 2.011,
+      "avg_turns": 97.2,
+      "avg_latency_min": 29.5,
       "added": "2026-12-03",
       "published_through": "2026-11-29"
+    },
+    {
+      "name": "Claude Opus 5.6 (claude code)",
+      "vendor": "Anthropic",
+      "color": "#d97757",
+      "harness": "Claude Code",
+      "quality": 92.6,
+      "cost": 1.285,
+      "avg_turns": null,
+      "avg_latency_min": null,
+      "added": "2026-12-15",
+      "published_through": "2026-12-13"
+    },
+    {
+      "name": "GPT 6.3 Astra (claude code)",
+      "vendor": "OpenAI",
+      "color": "#0a7c7c",
+      "harness": "Claude Code",
+      "quality": 93.1,
+      "cost": 0.94,
+      "avg_turns": null,
+      "avg_latency_min": null,
+      "added": "2026-12-12",
+      "published_through": "2026-12-13"
+    },
+    {
+      "name": "Gemini Helium (claude code)",
+      "vendor": "Google",
+      "color": "#4285f4",
+      "harness": "Claude Code",
+      "quality": 93.1,
+      "cost": 0.51,
+      "avg_turns": null,
+      "avg_latency_min": null,
+      "added": "2026-12-14",
+      "published_through": "2026-12-13"
     }
   ]
 }

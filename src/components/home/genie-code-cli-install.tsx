@@ -23,7 +23,8 @@ import { Icons } from "@/components/icons";
 
 // Same commands as https://docs.databricks.com/aws/en/genie-code/genie-code-cli
 const GENIE_CODE_CLI_INSTALL_COMMANDS = {
-  "mac-linux":
+  macos: "brew install databricks/tap/genie",
+  linux:
     "curl -fsSL https://github.com/databricks/genie-code-cli/releases/latest/download/install.sh | bash",
   windows:
     'powershell -ExecutionPolicy Bypass -c "irm https://github.com/databricks/genie-code-cli/releases/latest/download/install.ps1 | iex"',
@@ -105,7 +106,11 @@ function InstallCommand({
 
 // Rendered only while the popover is open, so reading navigator is safe.
 function InstallPanel({ source }: { source: InstallSource }) {
-  const isWindows = /Windows/i.test(navigator.userAgent);
+  const defaultOs: InstallOs = /Windows/i.test(navigator.userAgent)
+    ? "windows"
+    : /Macintosh/i.test(navigator.userAgent)
+      ? "macos"
+      : "linux";
 
   return (
     <div className="flex flex-col">
@@ -120,13 +125,18 @@ function InstallPanel({ source }: { source: InstallSource }) {
           keeps the gap above the tabs even with the gap below the command. */}
       <div className="[&>.markdown-tabs]:mt-1 [&>.markdown-tabs]:mb-4">
         <Tabs
-          defaultValue={isWindows ? "windows" : "mac-linux"}
+          defaultValue={defaultOs}
           groupId="os"
           tabs={[
             {
-              label: "macOS / Linux",
-              value: "mac-linux",
-              content: <InstallCommand os="mac-linux" source={source} />,
+              label: "macOS",
+              value: "macos",
+              content: <InstallCommand os="macos" source={source} />,
+            },
+            {
+              label: "Linux",
+              value: "linux",
+              content: <InstallCommand os="linux" source={source} />,
             },
             {
               label: "Windows",

@@ -27,6 +27,7 @@ import { useIsNarrow } from "@/lib/ai-trends/use-narrow";
 import { getVendorLogo } from "@/lib/ai-trends/vendor-logos";
 
 import { FamilyFilter } from "./family-filter";
+import { nearestPoint } from "./scatter-hit";
 import {
   computeCostRange,
   costXScale,
@@ -88,6 +89,8 @@ type OverlayItem = {
   di: number;
   pi: number;
   model: string;
+  /** Shows this point's tooltip and dims the other models' points. */
+  show: () => void;
 };
 
 export function ScatterChart({
@@ -557,6 +560,31 @@ export function ScatterChart({
         const overlay = overlayRef.current;
 
         if (overlay && circlesRef.current.length === 0) {
+          // The point a tap or pointer at (clientX, clientY) is on: the nearest
+          // visible center, since the topmost hit button can be a neighbor's
+          // where points overlap; the button's own point when none is near.
+          let shown: OverlayItem | null = null;
+          const pointAt = (
+            clientX: number,
+            clientY: number,
+            own: OverlayItem,
+          ): OverlayItem => {
+            const items = circlesRef.current;
+            const rect = overlay.getBoundingClientRect();
+            const idx = nearestPoint(
+              items.map(({ el, di, pi }) => {
+                const p = chart.getDatasetMeta(di).data[pi];
+                return {
+                  x: p ? p.x : NaN,
+                  y: p ? p.y : NaN,
+                  visible: !!p && el.style.display !== "none",
+                };
+              }),
+              clientX - rect.left,
+              clientY - rect.top,
+            );
+            return idx === null ? own : items[idx];
+          };
           chart.data.datasets.forEach((ds, di) => {
             if (ds.label === "Pareto frontier") return;
             (ds.data as ScatterPoint[]).forEach((pt, pi) => {
@@ -579,6 +607,7 @@ export function ScatterChart({
                 const meta = chart.getDatasetMeta(di);
                 const el = meta.data[pi];
                 if (!el) return;
+                shown = item;
                 setHovered({
                   name: pt.label,
                   harness: pt.harness,
@@ -599,16 +628,36 @@ export function ScatterChart({
               };
 
               const hideTip = () => {
+                shown = null;
                 setHovered(null);
                 circlesRef.current.forEach((item) => {
                   item.el.style.opacity = "";
                 });
               };
 
-              btn.addEventListener("mouseenter", showTip);
+              const item: OverlayItem = {
+                el: btn,
+                di,
+                pi,
+                model: baseName,
+                show: showTip,
+              };
+              const hover = (e: MouseEvent) => {
+                const target = pointAt(e.clientX, e.clientY, item);
+                if (target !== shown) target.show();
+              };
+
+              btn.addEventListener("mouseenter", hover);
+              btn.addEventListener("mousemove", hover);
               btn.addEventListener("mouseleave", hideTip);
               btn.addEventListener("focus", showTip);
-              btn.addEventListener("click", showTip);
+              btn.addEventListener("click", (e) => {
+                // A keyboard click (Enter or Space) has no position: its own point.
+                const target =
+                  e.detail === 0 ? item : pointAt(e.clientX, e.clientY, item);
+                if (target !== item) target.el.focus({ preventScroll: true });
+                target.show();
+              });
               btn.addEventListener("blur", hideTip);
               btn.addEventListener("keydown", (e) => {
                 if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -625,7 +674,7 @@ export function ScatterChart({
               });
 
               overlay.appendChild(btn);
-              circlesRef.current.push({ el: btn, di, pi, model: baseName });
+              circlesRef.current.push(item);
             });
           });
         }

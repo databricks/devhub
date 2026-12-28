@@ -128,13 +128,13 @@ agentbricks memory pipeline create \
   --instructions @instructions.md
 ```
 
-The command prints the pipeline's resource name, `memory-pipelines/<pipeline-id>`. The pipeline uses a default model unless you pass `--model` with a [supported model](https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models). To run it about every 24 hours instead of only on demand, add `--trigger scheduled`. You can change the model, trigger, and instructions later with `agentbricks memory pipeline update`.
+The command prints the pipeline's resource name, `memory-pipelines/<pipeline-id>`. The pipeline uses a default model unless you pass `--model` with a [supported model](https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models). To run it about every 24 hours instead of only on demand, add `--trigger scheduled`. To have it run on its own as conversations accumulate, add `--trigger always-on` instead: it processes an actor once one of their sessions has 10 or more new items, or has at least one new item and no activity for 30 minutes. You can change the model, trigger, and instructions later with `agentbricks memory pipeline update`.
 
-To distill the sessions now, start a run, then check its `state` with the Databricks CLI:
+To distill the sessions now, start a run, then check its `state`:
 
 ```bash
 agentbricks --profile <profile> memory pipeline run <pipeline-id>
-databricks --profile <profile> api get /api/2.0/agents/memory-pipelines/<pipeline-id>/runs/<run-id>
+agentbricks --profile <profile> memory pipeline runs get memory-pipelines/<pipeline-id>/runs/<run-id>
 ```
 
 `run` prints the run's resource name, `memory-pipelines/<pipeline-id>/runs/<run-id>`. When the run reaches `SUCCEEDED`, the agent recalls the new entries with the same list and search calls as any other memory. Only one run of a pipeline can be in progress at a time.

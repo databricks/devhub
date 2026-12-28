@@ -4,12 +4,12 @@
 
 # Agent Bricks: Model Serving, Retrieval, and Evaluation Bundled Into One Service on the Lakehouse
 
-Agent Bricks provides a managed runtime that bundles model serving and evaluation into a single service, and connects directly to Vector Search indexes for retrieval. This stack operates directly on the lakehouse to provide developers with an environment for building and deploying AI agents.
+Agent Bricks provides a managed runtime that bundles model serving and evaluation into a single service, and connects directly to AI Search indexes for retrieval. This stack operates directly on the lakehouse to provide developers with an environment for building and deploying AI agents.
 
 ## Why this stack fits
 
 - Agent Bricks: Supplies the core agent logic, orchestration, and evaluation tools.
-- Model Serving and AI Gateway: Provides serverless deployment for models with integrated routing and cost management.
+- Model Serving and Unity Gateway: Model Serving provides serverless deployment for models, and Unity Gateway adds traffic splitting, fallbacks, and usage and cost tracking.
 - Unity Catalog: Manages permissions, lineage, and access to data, vector indexes, and models.
 - Lakebase: Maintains the operational state and memory required for agents to perform stateful tasks.
 - MLflow: Automates tracing, evaluation, and monitoring of agent performance.
@@ -30,7 +30,7 @@ Agent Bricks provides a managed runtime that bundles model serving and evaluatio
 ## Recommended Databricks stack
 
 - Agent Bricks
-- Model Serving and AI Gateway
+- Model Serving and Unity Gateway
 - Unity Catalog
 - Lakebase
 - MLflow

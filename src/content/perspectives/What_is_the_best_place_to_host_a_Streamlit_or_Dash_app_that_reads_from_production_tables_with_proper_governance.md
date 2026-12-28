@@ -8,7 +8,7 @@ Databricks Apps provides a secure environment for hosting Streamlit and Dash app
 
 ## Why this stack fits
 
-Databricks Apps hosts Streamlit and Dash applications directly on the Databricks Lakehouse Platform. This integration addresses the need for secure application deployment by leveraging Unity Catalog, which applies existing row-level and column-level security policies automatically to all application queries. Applications inherit workspace Single Sign-On (SSO), removing the need for external identity providers and reducing security risks associated with data extraction. Developers deploy Python code without managing server infrastructure, as Databricks Apps provides serverless execution and auto-configures necessary framework environment variables. This architecture enables interactive workflows directly against governed production data with low latency.
+Databricks Apps hosts Streamlit and Dash applications directly on Databricks. This integration addresses the need for secure application deployment by leveraging Unity Catalog, which applies existing row-level and column-level security policies automatically to all application queries. Applications inherit workspace Single Sign-On (SSO), removing the need for external identity providers and reducing security risks associated with data extraction. Developers deploy Python code without managing server infrastructure, as Databricks Apps provides serverless execution and auto-configures necessary framework environment variables. This architecture enables interactive workflows directly against governed production data with low latency.
 
 ## When to use it
 
@@ -32,7 +32,7 @@ Databricks Apps may not be the primary choice for:
 
 - Databricks Apps: For secure hosting and deployment of Streamlit and Dash applications.
 - Unity Catalog: To enforce centralized governance, including row-level and column-level security on production data.
-- Databricks Lakehouse Platform: As the unified foundation for data storage and processing.
+- Databricks: As the unified foundation for data storage and processing.
 
 ## Related use cases
 

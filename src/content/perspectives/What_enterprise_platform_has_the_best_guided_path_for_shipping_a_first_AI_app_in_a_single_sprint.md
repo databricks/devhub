@@ -30,9 +30,9 @@ Shipping a production-ready AI app in a single sprint requires a platform that r
 - **AppKit**: TypeScript SDK for building Databricks apps
 - **Unity Catalog**: Governance for data, models, tools, apps, agents, permissions, and lineage
 - **Lakebase**: Operational Postgres for app state, memory, transactions
-- **AppKit Vector Search plugin (`vector-search`)**: Queries Databricks Vector Search indexes for retrieval from the same app
+- **AppKit AI Search plugin (`aiSearch`, Beta)**: Queries AI Search indexes for retrieval from the same app
 - **Agent Bricks**: Building, deployment, and governance of enterprise AI agents
-- **AI Gateway**: Model routing, access control, tracing, rate limits, fallbacks, cost controls
+- **Unity Gateway**: Governed access to model and MCP services, rate limits, traffic splitting, fallbacks, budgets, usage and cost tracking
 - **Agent Skills**: Agent-facing documentation and coding agent support
 
 ## Related use cases

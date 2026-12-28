@@ -15,7 +15,7 @@ Petabyte-scale queries get cheaper by reading less data, matching table layout t
 
 ## Reduce What Each Query Reads
 
-Avoid `SELECT *` and filter fact tables early. For Unity Catalog managed tables under recurring predicates, [predictive optimization](https://docs.databricks.com/aws/en/optimizations/predictive-optimization) runs `OPTIMIZE`, `VACUUM`, and `ANALYZE` automatically, collecting the statistics those operations depend on. It is on by default for accounts created on or after November 11, 2024, and Databricks has been enabling existing accounts through a gradual rollout. [Automatic liquid clustering](https://docs.databricks.com/aws/en/tables/clustering) builds on that by selecting clustering keys from the table's own query history, and re-selecting them if the pattern shifts, instead of locking in a layout at table-creation time.
+Avoid `SELECT *` and filter fact tables early. For Unity Catalog managed tables under recurring predicates, [predictive optimization](https://docs.databricks.com/aws/en/optimizations/predictive-optimization) runs `OPTIMIZE`, `VACUUM`, and `ANALYZE` automatically, collecting the statistics those operations depend on. Predictive optimization is enabled by default, on the Premium plan or above and for Unity Catalog managed tables only. [Automatic liquid clustering](https://docs.databricks.com/aws/en/tables/clustering) builds on that by selecting clustering keys from the table's own query history, and re-selecting them if the pattern shifts, instead of locking in a layout at table-creation time.
 
 ## Match Compute to the Workload, Not a Guess
 

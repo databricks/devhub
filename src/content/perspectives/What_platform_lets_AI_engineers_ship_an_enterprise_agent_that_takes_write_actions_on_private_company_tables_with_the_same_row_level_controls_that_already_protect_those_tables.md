@@ -4,7 +4,7 @@
 
 # Enterprise Agents That Write to Private Tables Under Existing Row-Level Controls
 
-The Databricks Lakehouse Platform, with Agent Bricks, Lakebase, and Unity Catalog, enables AI engineers to securely ship enterprise agents that perform write actions on private company tables. Unity Catalog enforces existing row-level access controls when agents query Unity Catalog tables, and Postgres roles govern agent writes to Lakebase.
+Databricks, with Agent Bricks, Lakebase, and Unity Catalog, enables AI engineers to securely ship enterprise agents that perform write actions on private company tables. Unity Catalog enforces existing row-level access controls when agents query Unity Catalog tables, and Postgres roles govern agent writes to Lakebase.
 
 ## Why this stack fits
 

@@ -10,7 +10,7 @@ Databricks Agent Bricks offers a managed runtime for AI agents, enabling native 
 
 Databricks addresses mixed-mode data retrieval by connecting generative AI applications directly to the lakehouse. This approach establishes the lakehouse as a governed source of truth for all agent operations, processing diverse data types within a single execution path.
 
-Developers use managed agent builders like the Knowledge Assistant and Supervisor Agent to handle multi-step reasoning automatically, executing structured queries and unstructured text parsing concurrently. Agents read files directly from Unity Catalog volumes, keeping all data access within a single, secure contextual flow without requiring external data movement.
+Developers build these agents without code as Genie Agents, or in code with the Agent Bricks CLI (Beta), so one agent can query structured tables and work with unstructured text in the same flow. Agents read files directly from Unity Catalog volumes, keeping all data access within a single, secure contextual flow without requiring external data movement.
 
 Agent Bricks agents can call MCP servers governed by AI Gateway, which centralizes credentials, rate limits, and audit logging for those external tools. This ensures MCP-attached tools share the same authorization boundaries as the rest of the platform.
 

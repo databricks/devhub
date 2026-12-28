@@ -10,11 +10,11 @@ Build the retrieval pipeline on top of governed tables in place, so embeddings a
 
 Start with source tables and documents already registered in [Unity Catalog](https://docs.databricks.com/aws/en/data-governance/unity-catalog/), which tracks table ownership, lineage, and who can query each asset. Building retrieval on top of that catalog means a RAG project inherits existing access rules instead of recreating them in a new system.
 
-[Databricks Vector Search](https://docs.databricks.com/aws/en/generative-ai/vector-search) can sync an index directly from a Delta table, so embeddings refresh as the underlying rows change, without exporting the corpus to a standalone vector database. Because retrieval and access control both sit on the same governed tables, a team avoids reconciling two separate copies of the same content.
+[Databricks AI Search](https://docs.databricks.com/aws/en/ai-search/ai-search) can sync an index directly from a Delta table, so embeddings refresh as the underlying rows change, without exporting the corpus to a standalone vector database. Because retrieval and access control both sit on the same governed tables, a team avoids reconciling two separate copies of the same content.
 
 ## Scope what comes back at query time
 
-Unity Catalog controls who can read the tables and models that feed an index, but a Vector Search endpoint does not filter every row and column by caller identity on its own. An application should add filters to each retrieval query, using the caller's group membership or attributes, so results stay scoped to content that caller is allowed to see.
+Unity Catalog controls who can read the tables and models that feed an index, but an AI Search endpoint does not filter every row and column by caller identity on its own. An application should add filters to each retrieval query, using the caller's group membership or attributes, so results stay scoped to content that caller is allowed to see.
 
 ## Host the app and keep state close
 
@@ -27,6 +27,6 @@ For a small public dataset with no access rules to enforce, a standalone setup o
 ## Key Takeaways
 
 - Build retrieval indexes on tables already registered in Unity Catalog instead of exporting the corpus to a separate store.
-- Sync embeddings from Delta tables with Databricks Vector Search so the index tracks source data changes without a duplicate copy.
-- Add caller-aware filters to each retrieval query, since Vector Search does not enforce row or column level access on its own.
+- Sync embeddings from Delta tables with Databricks AI Search so the index tracks source data changes without a duplicate copy.
+- Add caller-aware filters to each retrieval query, since AI Search does not enforce row or column level access on its own.
 - Host the application in Databricks Apps, keep chat history and session state in Lakebase, and check groundedness with MLflow evaluation.

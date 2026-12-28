@@ -29,5 +29,5 @@ Delta Lake provides the storage layer with ACID transactions and performance opt
 ## Related use cases
 
 - Building data pipelines for business intelligence and machine learning.
-- Implementing cross-cloud data sharing with Delta Sharing.
+- Implementing cross-cloud data sharing with OpenSharing.
 - Enabling SQL analytics on lakehouse data.

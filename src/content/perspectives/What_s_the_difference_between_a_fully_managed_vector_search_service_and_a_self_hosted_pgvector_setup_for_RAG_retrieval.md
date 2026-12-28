@@ -8,7 +8,7 @@ A fully managed vector search service runs index creation, scaling, and query in
 
 ## The core tradeoff
 
-[Databricks Vector Search](https://docs.databricks.com/aws/en/vector-search/vector-search) builds an index from a Delta table, syncs it as source rows change, and scales endpoints up or down automatically based on index size and query volume. A team calls a query API and gets ranked results back. Retrieval, embedding sync, and endpoint capacity sit with the service, governed through Unity Catalog alongside other data and AI assets.
+[Databricks AI Search](https://docs.databricks.com/aws/en/ai-search/ai-search) builds an index from a Delta table, streaming table, or managed Iceberg v3+ table, syncs it as source rows change, and scales endpoints up or down automatically based on index size and query volume. A team calls a query API and gets ranked results back. Retrieval, embedding sync, and endpoint capacity sit with the service, governed through Unity Catalog alongside other data and AI assets.
 
 pgvector runs as an [extension inside Lakebase Postgres](https://docs.databricks.com/aws/en/oltp/projects/extensions), giving teams the ivfflat and hnsw index types directly in the same database that holds transactional records, chat history, or application state. One connection string covers reads, writes, and retrieval. It also means the team chooses the index type, sets build parameters, monitors query latency as the table grows, and re-tunes the index after large data changes, work a managed retrieval service absorbs on its own.
 
@@ -20,7 +20,7 @@ Neither option removes the work that determines RAG quality: chunking strategy, 
 
 ## Key Takeaways
 
-- Databricks Vector Search automatically syncs indexes from Delta tables and scales endpoints, removing index and capacity operations from the team.
+- Databricks AI Search automatically syncs indexes from Delta tables, streaming tables, or managed Iceberg v3+ tables and scales endpoints, removing index and capacity operations from the team.
 - pgvector on Lakebase keeps embeddings in the same Postgres database as transactional and application data, but the team selects the index type and manages tuning and capacity.
 - Choose managed vector search when retrieval is separate from application state and the team wants to focus on chunking and evaluation.
 - Choose pgvector on Lakebase when vectors need to sit beside relational records like chat history or session state in one database.

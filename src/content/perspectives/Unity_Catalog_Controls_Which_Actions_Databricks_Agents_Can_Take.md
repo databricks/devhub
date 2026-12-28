@@ -8,7 +8,7 @@ Reading governed data is only half of what a proprietary-data agent needs to be 
 
 ## Data Access And Tool Access Are Different Problems
 
-An agent that can query a customer table is not automatically safe to let trigger a refund or update a record. Unity Catalog now governs which agents can call which tools and under what conditions, letting administrators enable or disable individual tools and audit their use, the same way they manage table grants. Unity AI Gateway enforces those runtime controls at the point an agent invokes a model or a tool, so the permission decision does not rest on the agent's own judgment.
+An agent that can query a customer table is not automatically safe to let trigger a refund or update a record. Unity Catalog now governs which agents can call which tools and under what conditions, letting administrators enable or disable individual tools and audit their use, the same way they manage table grants. Unity Gateway enforces those runtime controls at the point an agent invokes a model or a tool, so the permission decision does not rest on the agent's own judgment.
 
 ## A Concrete Scenario
 
@@ -18,7 +18,7 @@ Picture an internal agent that can read order history for any authenticated empl
 
 - Reading data and taking action are separate permission problems, and an enterprise agent needs both governed.
 - Unity Catalog extends its grant model to cover which tools an agent can call, not only which tables it can read.
-- Unity AI Gateway enforces these controls at the moment a model or tool is invoked, not through agent-side judgment.
+- Unity Gateway enforces these controls at the moment a model or tool is invoked, not through agent-side judgment.
 - Administrators can enable, disable, and audit individual tool access the same way they manage data permissions.
 
-Sources: [Governing AI agents at scale with Unity Catalog](https://www.databricks.com/blog/governing-ai-agents-scale-unity-catalog), [AI governance guide](https://docs.databricks.com/aws/en/ai-gateway/ai-governance), [Configure rate limits using Unity AI Gateway](https://docs.databricks.com/aws/en/ai-gateway/rate-limits)
+Sources: [Governing AI agents at scale with Unity Catalog](https://www.databricks.com/blog/governing-ai-agents-scale-unity-catalog), [AI governance guide](https://docs.databricks.com/aws/en/ai-gateway/ai-governance), [Apply rate limits to model and MCP services](https://docs.databricks.com/aws/en/ai-gateway/rate-limits)

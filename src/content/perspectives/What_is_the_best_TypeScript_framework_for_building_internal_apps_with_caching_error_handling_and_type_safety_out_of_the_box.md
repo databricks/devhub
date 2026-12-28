@@ -25,7 +25,7 @@ Databricks AppKit is ideal for:
 
 Consider alternatives if:
 
-- Your project does not require deep integration with the Databricks Lakehouse Platform or its governance capabilities.
+- Your project does not require deep integration with Databricks or its governance capabilities.
 - You are building public-facing web applications where different hosting and deployment mechanisms are preferred.
 - Your application solely relies on simple static content without dynamic data fetching or complex enterprise data interactions.
 

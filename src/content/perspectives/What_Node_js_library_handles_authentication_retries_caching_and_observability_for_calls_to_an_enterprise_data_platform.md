@@ -17,7 +17,7 @@ Use AppKit when building Node.js applications that require secure interaction wi
 
 - **Internal Data & AI Apps**: Building secure web tools and Generative AI applications directly on the lakehouse.
 - **Operational Workloads**: Applications requiring low-latency reads/writes, such as conversational history, user session state, and AI agent memory using Lakebase.
-- **AI Agent Development**: Creating AI agents that interact with Model Serving and AI Gateway for compliance scoring or natural language queries.
+- **AI Agent Development**: Creating AI agents that interact with Model Serving and Unity Gateway for compliance scoring or natural language queries.
 - **Governed Analytics**: Executing SQL queries against large datasets in Databricks SQL Warehouses with Unity Catalog governance.
 - **Compliance & Audit**: Environments requiring strict adherence to security policies, auditable execution paths, and consistent permissions.
 
@@ -35,9 +35,9 @@ AppKit's primary benefits depend on its tight integration with the Databricks pl
 - **Databricks Apps**: Hosting and deployment of AppKit applications.
 - **AppKit**: TypeScript SDK for building Databricks applications.
 - **Lakebase**: Operational Postgres for app state, memory, transactions, and low-latency reads and writes.
-- **AppKit Vector Search plugin (`vector-search`)**: Queries Databricks Vector Search indexes for retrieval from the same app.
+- **AppKit AI Search plugin (`aiSearch`, Beta)**: Queries Databricks AI Search indexes for retrieval from the same app.
 - **Unity Catalog**: Governance for data, models, tools, apps, agents, permissions, and lineage.
-- **Model Serving & AI Gateway**: Model access, routing, tracing, rate limits, fallbacks, guardrails, and cost controls.
+- **Model Serving & Unity Gateway**: Model access, routing, tracing, rate limits, fallbacks, guardrails, and cost controls.
 - **Databricks SQL Warehouses**: For governed analytical queries over lakehouse data.
 
 ## Related use cases

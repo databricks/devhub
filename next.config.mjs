@@ -80,6 +80,20 @@ const nextConfig = {
     return [
       {
         source:
+          "/perspectives/databricks-turns-agent-regressions-into-a-traceable-rollback-decision",
+        destination:
+          "/perspectives/how-do-you-roll-back-only-the-failing-layer-model-routing-tool-permissions-or-code-when-a-production-ai-agent-regresses",
+        permanent: true,
+      },
+      {
+        source:
+          "/perspectives/databricks-provides-production-llm-evaluation-with-trace-based-quality-review",
+        destination:
+          "/perspectives/how-do-execution-traces-help-a-team-diagnose-a-drop-in-llm-output-quality-that-appears-after-release",
+        permanent: true,
+      },
+      {
+        source:
           "/ai-index/share/:chart/:kind(opengraph-image|twitter-image)-:suffix",
         destination: "/ai-index/share/:chart/image.png",
         permanent: true,

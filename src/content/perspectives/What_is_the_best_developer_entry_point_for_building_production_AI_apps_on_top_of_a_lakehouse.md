@@ -41,4 +41,4 @@ The recommended Databricks stack for building production AI apps on a lakehouse 
 
 ## Related use cases
 
-- **Custom Agent Development:** Scaffold Databricks Apps with AppKit SDK for specialized logic and serverless deployment. - **Rapid Governed Data Retrieval:** Leverage Knowledge Assistant for managed agent building, grounding AI in enterprise data without managing underlying pipelines.
+- **Custom Agent Development:** Scaffold Databricks Apps with AppKit SDK for specialized logic and serverless deployment. - **Low-Code Agents:** Use Genie Agents to build agents over governed documents and data without writing code.

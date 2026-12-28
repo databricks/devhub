@@ -6,14 +6,15 @@ sourceOfTruth:
   docs:
     - /docs/agents/cli
     - https://github.com/databricks/databricks-ai-bridge/blob/main/integrations/agentbricks/README.md
+    - https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli
   note: "The installable agent skill catalog has no Agent Bricks CLI skill; agentbricks init adds a project-local agent-bricks-workflow skill to new projects. This page is a trimmed version of the Develop a new agent steps in /docs/agents/cli; keep the two in sync. Commands follow the databricks-ai-bridge agentbricks README."
 ---
 
 # Agent Bricks quickstart
 
-:::note[Experimental]
+:::note[Beta]
 
-The Agent Bricks CLI is experimental. Commands and behavior can change.
+The Agent Bricks CLI is in [Beta](https://docs.databricks.com/aws/en/release-notes/release-types). Commands and behavior can change.
 
 :::
 
@@ -21,6 +22,7 @@ This quickstart takes you from an empty directory to a deployed custom agent wit
 
 ## Prerequisites
 
+- macOS or Linux. On Windows, use WSL2.
 - The [Databricks CLI](/docs/tools/databricks-cli), installed.
 - Python 3.10 or above, and [`uv`](https://docs.astral.sh/uv/).
 - Install the Agent Bricks CLI:
@@ -64,10 +66,10 @@ Open `http://localhost:8000` to chat with the agent. The chat UI links to a loca
 To deploy the agent to the agent runtime, run the following:
 
 ```bash
-agentbricks deploy my-agent
+agentbricks deploy
 ```
 
-The CLI creates the stores and tracing experiment that `agent.toml` declares, grants the agent access to them, and deploys it as a Databricks app named `agent-bricks-my-agent`. When it finishes, it prints the app's URL. Open the URL to chat with your deployed agent.
+`agentbricks init` recorded the name `my-agent`, so you don't pass one. The CLI creates the stores and tracing experiment that `agent.toml` declares, grants the agent access to them, and deploys it as a Databricks app named `agent-bricks-my-agent`. When it finishes, it prints the app's URL. Open the URL to chat with your deployed agent.
 
 ## Where to next
 
